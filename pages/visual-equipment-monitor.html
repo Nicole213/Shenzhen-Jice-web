@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备监控</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #eef4fb 0%, #f8fbff 46%, #f4f6f9 100%);
+            --panel: rgba(255, 255, 255, 0.96);
+            --line: rgba(145, 158, 171, 0.14);
+            --text-main: #203247;
+            --text-sub: #6f8196;
+            --primary: #2f6fed;
+            --success: #1a9b68;
+            --warning: #f3a63b;
+            --danger: #e94b4b;
+            --idle: #8c9aae;
+            --shadow: 0 18px 36px rgba(18, 38, 63, 0.08);
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .visual-equipment-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            align-items: flex-end;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .panel-card {
+            background: var(--panel);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .query-body {
+            padding: 18px 20px 16px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: minmax(260px, 320px) 180px;
+            gap: 14px 12px;
+            align-items: center;
+        }
+
+        .filter-input,
+        .filter-select {
+            width: 100%;
+            height: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .filter-input::placeholder {
+            color: #97a4b4;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+            background: #fff;
+        }
+
+        .status-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .status-tab {
+            display: inline-flex;
+            align-items: center;
+            min-height: 30px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: rgba(145, 158, 171, 0.10);
+            color: #64788e;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .status-tab:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 14px rgba(18, 38, 63, 0.06);
+        }
+
+        .status-tab.active {
+            border-color: rgba(47, 111, 237, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(47, 111, 237, 0.08);
+        }
+
+        .status-tab.all {
+            background: rgba(47, 111, 237, 0.10);
+            color: var(--primary);
+        }
+
+        .status-tab.running {
+            background: rgba(26, 155, 104, 0.10);
+            color: var(--success);
+        }
+
+        .status-tab.waiting {
+            background: rgba(145, 158, 171, 0.12);
+            color: var(--idle);
+        }
+
+        .status-tab.paused {
+            background: rgba(243, 166, 59, 0.12);
+            color: var(--warning);
+        }
+
+        .status-tab.alarm {
+            background: rgba(233, 75, 75, 0.10);
+            color: var(--danger);
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 320px);
+            gap: 14px;
+            justify-content: start;
+        }
+
+        .device-card {
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 16px 30px rgba(18, 38, 63, 0.06);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 320px;
+            box-sizing: border-box;
+            min-height: 304px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .device-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 36px rgba(18, 38, 63, 0.10);
+            border-color: rgba(47, 111, 237, 0.16);
+        }
+
+        .device-card.running {
+            background:
+                linear-gradient(180deg, rgba(236, 249, 242, 0.55), rgba(255, 255, 255, 0.96) 26%),
+                rgba(255, 255, 255, 0.98);
+        }
+
+        .device-card.manual {
+            background:
+                linear-gradient(180deg, rgba(255, 245, 230, 0.60), rgba(255, 255, 255, 0.96) 26%),
+                rgba(255, 255, 255, 0.98);
+        }
+
+        .device-card.alarm {
+            background:
+                linear-gradient(180deg, rgba(255, 236, 236, 0.56), rgba(255, 255, 255, 0.96) 26%),
+                rgba(255, 255, 255, 0.98);
+        }
+
+        .device-card.waiting {
+            background:
+                linear-gradient(180deg, rgba(241, 244, 248, 0.86), rgba(255, 255, 255, 0.98) 30%),
+                rgba(255, 255, 255, 0.98);
+        }
+
+        .device-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .device-name {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #25384d;
+        }
+
+        .device-id {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 62px;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 8px 14px rgba(18, 38, 63, 0.08);
+        }
+
+        .status-badge.running {
+            background: linear-gradient(180deg, #29d476 0%, #17b15d 100%);
+        }
+
+        .status-badge.waiting {
+            background: linear-gradient(180deg, #aab6c5 0%, #8796aa 100%);
+        }
+
+        .status-badge.manual {
+            background: linear-gradient(180deg, #f6c162 0%, #ec9e2f 100%);
+        }
+
+        .status-badge.alarm {
+            background: linear-gradient(180deg, #ff5d5d 0%, #ea2f2f 100%);
+        }
+
+        .device-visual {
+            height: 112px;
+            border-radius: 14px;
+            border: 1px solid rgba(145, 158, 171, 0.12);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(243, 247, 252, 0.90)),
+                repeating-linear-gradient(90deg, rgba(177, 191, 207, 0.08) 0 1px, transparent 1px 40px),
+                repeating-linear-gradient(180deg, rgba(177, 191, 207, 0.08) 0 1px, transparent 1px 40px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .device-visual::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(47, 111, 237, 0.08), transparent 24%),
+                radial-gradient(circle at 88% 72%, rgba(26, 155, 104, 0.08), transparent 26%);
+            pointer-events: none;
+        }
+
+        .device-visual svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .device-visual .art {
+            animation: artFloat 3.6s ease-in-out infinite;
+            transform-origin: center center;
+        }
+
+        .metric-strip,
+        .device-stats,
+        .device-message {
+            background: #f7fafe;
+            border: 1px solid rgba(145, 158, 171, 0.10);
+            border-radius: 12px;
+        }
+
+        .metric-strip {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #4c6076;
+        }
+
+        .metric-strip strong {
+            color: #21354b;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .device-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        .device-stat {
+            padding: 10px 8px 8px;
+            text-align: center;
+        }
+
+        .device-stat + .device-stat {
+            border-left: 1px solid rgba(145, 158, 171, 0.10);
+        }
+
+        .device-stat span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .device-stat strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1;
+            color: #22374c;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .device-message {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #5a6e84;
+        }
+
+        .device-message.alarm {
+            color: #b53b3b;
+            background: rgba(255, 243, 243, 0.96);
+            border-color: rgba(233, 75, 75, 0.14);
+        }
+
+        .device-message.manual {
+            color: #9b6312;
+            background: rgba(255, 247, 236, 0.96);
+            border-color: rgba(243, 166, 59, 0.16);
+        }
+
+        .device-message.running {
+            color: #2d6f54;
+            background: rgba(240, 250, 245, 0.96);
+            border-color: rgba(26, 155, 104, 0.14);
+        }
+
+        .empty-state {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px dashed rgba(145, 158, 171, 0.32);
+            border-radius: 18px;
+            padding: 48px 24px;
+            width: 100%;
+            box-sizing: border-box;
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #7e8ea1;
+            font-size: 14px;
+        }
+
+        @keyframes artFloat {
+            0%,
+            100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @media (max-width: 1080px) {
+            .filter-grid {
+                grid-template-columns: 1fr 180px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .page-container.visual-equipment-page {
+                padding: 16px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .device-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .device-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container visual-equipment-page">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">设备监控</h2>
+            </div>
+        </div>
+
+        <section class="panel-card">
+            <div class="query-body">
+                <div class="filter-grid">
+                    <input id="deviceKeyword" class="filter-input" type="text" placeholder="输入机器名称">
+                    <select id="statusSelect" class="filter-select">
+                        <option value="all">全部状态</option>
+                        <option value="running">运行中</option>
+                        <option value="waiting">等待</option>
+                        <option value="manual">手动</option>
+                        <option value="alarm">报警</option>
+                    </select>
+                </div>
+                <div id="statusTabs" class="status-tabs"></div>
+            </div>
+        </section>
+
+        <section id="deviceGrid" class="device-grid"></section>
+    </div>
+
+    <script>
+        const deviceList = [
+            {
+                name: '堆垛机01',
+                id: 'stacker01',
+                status: 'running',
+                runtime: '12.6',
+                processed: '1680',
+                downtime: '0.2',
+                message: '巷道任务执行中',
+                art: 'stacker'
+            },
+            {
+                name: '堆垛机02',
+                id: 'stacker02',
+                status: 'waiting',
+                runtime: '9.4',
+                processed: '1542',
+                downtime: '0.6',
+                message: '等待下发入库任务',
+                art: 'stacker'
+            },
+            {
+                name: '化成设备01',
+                id: 'formation01',
+                status: 'running',
+                runtime: '18.2',
+                processed: '1280',
+                downtime: '0',
+                message: '化成工步运行中',
+                art: 'formation'
+            },
+            {
+                name: '化成设备02',
+                id: 'formation02',
+                status: 'manual',
+                runtime: '16.7',
+                processed: '1206',
+                downtime: '0.8',
+                message: '手动切换工艺参数',
+                art: 'formation-alt'
+            },
+            {
+                name: '换盘机01',
+                id: 'switcher01',
+                status: 'running',
+                runtime: '6.8',
+                processed: '932',
+                downtime: '0.1',
+                message: '注塑托盘转拘束托盘中',
+                art: 'switcher'
+            },
+            {
+                name: '拔钉设备01',
+                id: 'pinremove01',
+                status: 'alarm',
+                runtime: '5.1',
+                processed: '518',
+                downtime: '1.4',
+                message: '拔钉定位异常，待人工处理',
+                art: 'pinremove'
+            },
+            {
+                name: '拘束设备01',
+                id: 'binder01',
+                status: 'running',
+                runtime: '7.3',
+                processed: '874',
+                downtime: '0.2',
+                message: '拘束工位自动作业中',
+                art: 'binder'
+            },
+            {
+                name: '插钉设备01',
+                id: 'pininsert01',
+                status: 'waiting',
+                runtime: '4.6',
+                processed: '505',
+                downtime: '0.5',
+                message: '等待上游托盘到位',
+                art: 'pininsert'
+            },
+            {
+                name: '分容设备01',
+                id: 'grading01',
+                status: 'running',
+                runtime: '13.8',
+                processed: '2456',
+                downtime: '0.3',
+                message: '分容检测中',
+                art: 'grading'
+            },
+            {
+                name: '分容设备02',
+                id: 'grading02',
+                status: 'alarm',
+                runtime: '10.2',
+                processed: '2188',
+                downtime: '1.6',
+                message: 'OCV检测通道异常报警',
+                art: 'grading'
+            }
+        ];
+
+        const filters = {
+            keyword: '',
+            selectStatus: 'all',
+            tabStatus: 'all'
+        };
+
+        const statusMeta = {
+            running: { label: '运行中', tab: '运行', badge: 'running' },
+            waiting: { label: '等待', tab: '等待', badge: 'waiting' },
+            manual: { label: '手动', tab: '暂停', badge: 'manual' },
+            alarm: { label: '报警', tab: '报警', badge: 'alarm' }
+        };
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTabKey(status) {
+            if (status === 'manual') return 'paused';
+            return status;
+        }
+
+        function getStatusCounts() {
+            const counts = { all: deviceList.length, running: 0, waiting: 0, paused: 0, alarm: 0 };
+            deviceList.forEach(device => {
+                const key = getTabKey(device.status);
+                counts[key] = (counts[key] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function renderStatusTabs() {
+            const counts = getStatusCounts();
+            const tabs = [
+                { key: 'all', label: '全部', count: counts.all, className: 'all' },
+                { key: 'running', label: '运行', count: counts.running, className: 'running' },
+                { key: 'waiting', label: '等待', count: counts.waiting, className: 'waiting' },
+                { key: 'paused', label: '暂停', count: counts.paused, className: 'paused' },
+                { key: 'alarm', label: '报警', count: counts.alarm, className: 'alarm' }
+            ];
+
+            const tabsEl = document.getElementById('statusTabs');
+            tabsEl.innerHTML = tabs.map(tab => `
+                <button
+                    class="status-tab ${escapeHtml(tab.className)} ${filters.tabStatus === tab.key ? 'active' : ''}"
+                    type="button"
+                    data-tab-key="${escapeHtml(tab.key)}"
+                >
+                    ${escapeHtml(tab.label)}(${tab.count})
+                </button>
+            `).join('');
+
+            tabsEl.querySelectorAll('[data-tab-key]').forEach(button => {
+                button.addEventListener('click', function() {
+                    filters.tabStatus = this.getAttribute('data-tab-key');
+                    renderStatusTabs();
+                    renderDeviceCards();
+                });
+            });
+        }
+
+        function filterDevices() {
+            const keyword = filters.keyword.trim().toLowerCase();
+            return deviceList.filter(device => {
+                const matchesKeyword = !keyword
+                    || device.name.toLowerCase().includes(keyword)
+                    || device.id.toLowerCase().includes(keyword);
+                const matchesSelect = filters.selectStatus === 'all' || device.status === filters.selectStatus;
+                const matchesTab = filters.tabStatus === 'all' || getTabKey(device.status) === filters.tabStatus;
+                return matchesKeyword && matchesSelect && matchesTab;
+            });
+        }
+
+        function getStatusLabel(status) {
+            return statusMeta[status] ? statusMeta[status].label : status;
+        }
+
+        function renderArtwork(type) {
+            const artMap = {
+                stacker: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(24 20)">
+                            <rect x="26" y="78" width="220" height="10" rx="5" fill="#748594"></rect>
+                            <rect x="196" y="14" width="12" height="64" rx="4" fill="#4b5c6a"></rect>
+                            <rect x="86" y="18" width="118" height="8" rx="4" fill="#607181"></rect>
+                            <rect x="206" y="30" width="42" height="34" rx="6" fill="#c8d2dd" stroke="#8797a7"></rect>
+                            <rect x="216" y="38" width="22" height="14" rx="3" fill="#5a70e1"></rect>
+                            <rect x="40" y="30" width="16" height="48" rx="4" fill="#5c6c7b"></rect>
+                            <rect x="64" y="30" width="16" height="48" rx="4" fill="#5c6c7b"></rect>
+                            <g fill="#e6edf5" stroke="#7c8d9c">
+                                ${Array.from({ length: 4 }, (_, index) => `<rect x="${34 + index * 16}" y="46" width="12" height="26" rx="2"></rect>`).join('')}
+                            </g>
+                            <circle cx="210" cy="92" r="12" fill="#2d3d4c"></circle>
+                            <circle cx="86" cy="92" r="10" fill="#2d3d4c"></circle>
+                            <circle cx="238" cy="92" r="10" fill="#2d3d4c"></circle>
+                            <rect x="208" y="20" width="4" height="18" rx="2" fill="#33cd72"></rect>
+                        </g>
+                    </svg>
+                `,
+                formation: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(20 20)">
+                            <rect x="12" y="32" width="228" height="54" rx="6" fill="#96a6b5"></rect>
+                            <g fill="#24d9de">
+                                ${Array.from({ length: 12 }, (_, index) => `<rect x="${18 + index * 16}" y="22" width="12" height="56" rx="3"></rect>`).join('')}
+                            </g>
+                            <rect x="10" y="16" width="232" height="10" rx="5" fill="#d2c13a"></rect>
+                            <rect x="10" y="86" width="232" height="8" rx="4" fill="#687987"></rect>
+                            <rect x="248" y="26" width="34" height="50" rx="5" fill="#cfd7df"></rect>
+                            <rect x="256" y="38" width="18" height="12" rx="2" fill="#8fe1a0"></rect>
+                        </g>
+                    </svg>
+                `,
+                'formation-alt': `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(18 18)">
+                            <rect x="10" y="30" width="238" height="58" rx="7" fill="#8b99a9"></rect>
+                            <g fill="#6cc7f1">
+                                ${Array.from({ length: 10 }, (_, index) => `<rect x="${20 + index * 20}" y="18" width="14" height="60" rx="3"></rect>`).join('')}
+                            </g>
+                            <g fill="#86e34b">
+                                ${Array.from({ length: 4 }, (_, index) => `<rect x="${28 + index * 56}" y="22" width="18" height="52" rx="3"></rect>`).join('')}
+                            </g>
+                            <rect x="252" y="34" width="26" height="44" rx="5" fill="#d7deea"></rect>
+                            <rect x="0" y="88" width="284" height="8" rx="4" fill="#5f6e7d"></rect>
+                        </g>
+                    </svg>
+                `,
+                switcher: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(66 14)">
+                            <circle cx="88" cy="52" r="42" fill="#ffc96d" stroke="#d79131" stroke-width="5"></circle>
+                            <circle cx="88" cy="52" r="24" fill="#ffe2a8" stroke="#d79131" stroke-width="4"></circle>
+                            <circle cx="88" cy="52" r="8" fill="#dde6ef"></circle>
+                            <rect x="22" y="46" width="36" height="12" rx="6" fill="#7a8b9a"></rect>
+                            <rect x="118" y="46" width="36" height="12" rx="6" fill="#7a8b9a"></rect>
+                            <rect x="82" y="6" width="12" height="24" rx="6" fill="#7a8b9a"></rect>
+                            <rect x="82" y="74" width="12" height="24" rx="6" fill="#7a8b9a"></rect>
+                            <rect x="24" y="100" width="128" height="8" rx="4" fill="#70808f"></rect>
+                        </g>
+                    </svg>
+                `,
+                pinremove: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(48 12)">
+                            <rect x="12" y="18" width="148" height="72" rx="18" fill="#d8e2ec" stroke="#8e9fad"></rect>
+                            <rect x="32" y="26" width="14" height="52" rx="7" fill="#95a6b6"></rect>
+                            <rect x="126" y="26" width="14" height="52" rx="7" fill="#95a6b6"></rect>
+                            <rect x="32" y="24" width="108" height="12" rx="6" fill="#7f90a1"></rect>
+                            <rect x="80" y="34" width="24" height="34" rx="10" fill="#5f7cf1"></rect>
+                            <rect x="88" y="64" width="8" height="22" rx="4" fill="#b0becb"></rect>
+                            <rect x="52" y="82" width="68" height="12" rx="6" fill="#f3a63b"></rect>
+                            <rect x="170" y="20" width="10" height="14" rx="5" fill="#ea4040"></rect>
+                        </g>
+                    </svg>
+                `,
+                binder: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(62 18)">
+                            <rect x="18" y="22" width="140" height="70" rx="18" fill="#d6e0ea" stroke="#8c9eac"></rect>
+                            <rect x="48" y="34" width="80" height="42" rx="10" fill="#546b7d"></rect>
+                            <rect x="26" y="40" width="14" height="30" rx="7" fill="#ef9a34"></rect>
+                            <rect x="136" y="40" width="14" height="30" rx="7" fill="#ef9a34"></rect>
+                            <rect x="30" y="98" width="120" height="8" rx="4" fill="#738392"></rect>
+                            <rect x="150" y="18" width="8" height="12" rx="4" fill="#2fd270"></rect>
+                        </g>
+                    </svg>
+                `,
+                pininsert: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(48 12)">
+                            <rect x="12" y="18" width="148" height="72" rx="18" fill="#d8e2ec" stroke="#8e9fad"></rect>
+                            <rect x="32" y="26" width="14" height="52" rx="7" fill="#95a6b6"></rect>
+                            <rect x="126" y="26" width="14" height="52" rx="7" fill="#95a6b6"></rect>
+                            <rect x="32" y="24" width="108" height="12" rx="6" fill="#7f90a1"></rect>
+                            <rect x="80" y="34" width="24" height="34" rx="10" fill="#2dc989"></rect>
+                            <rect x="88" y="64" width="8" height="22" rx="4" fill="#b0becb"></rect>
+                            <rect x="52" y="82" width="68" height="12" rx="6" fill="#f3a63b"></rect>
+                            <rect x="170" y="18" width="10" height="12" rx="5" fill="#aab6c5"></rect>
+                        </g>
+                    </svg>
+                `,
+                grading: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(24 18)">
+                            <rect x="20" y="70" width="228" height="12" rx="6" fill="#6f8090"></rect>
+                            <rect x="20" y="24" width="152" height="12" rx="6" fill="#8c9dad"></rect>
+                            <rect x="164" y="24" width="12" height="58" rx="6" fill="#738494"></rect>
+                            <rect x="180" y="40" width="44" height="28" rx="6" fill="#dce5ed" stroke="#96a7b8"></rect>
+                            <rect x="180" y="92" width="54" height="16" rx="8" fill="#dce5ed"></rect>
+                            <rect x="242" y="60" width="36" height="22" rx="6" fill="#ffd07f" stroke="#dc9a31"></rect>
+                            <g fill="#75bf24">
+                                <polygon points="48,30 90,30 82,22 82,26 48,26"></polygon>
+                                <polygon points="64,76 116,76 108,68 108,72 64,72"></polygon>
+                                <polygon points="126,76 178,76 170,68 170,72 126,72"></polygon>
+                                <polygon points="188,76 240,76 232,68 232,72 188,72"></polygon>
+                            </g>
+                        </g>
+                    </svg>
+                `,
+                transform: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art">
+                            <defs>
+                                <linearGradient id="transform-shell" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#9caab7"></stop>
+                                    <stop offset="100%" stop-color="#556473"></stop>
+                                </linearGradient>
+                            </defs>
+                            <g transform="translate(16 86)">
+                                ${Array.from({ length: 24 }, (_, index) => {
+                                    const x = index * 10.8;
+                                    const y = -index * 2.8;
+                                    return `
+                                        <g transform="translate(${x} ${y})">
+                                            <polygon points="0,18 10,12 22,18 12,24" fill="#6b7886"></polygon>
+                                            <polygon points="0,18 0,26 12,32 12,24" fill="url(#transform-shell)"></polygon>
+                                            <polygon points="12,24 22,18 22,26 12,32" fill="#7d8b98"></polygon>
+                                        </g>
+                                    `;
+                                }).join('')}
+                            </g>
+                        </g>
+                    </svg>
+                `,
+                obseal: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(24 20)">
+                            <rect x="0" y="44" width="220" height="48" rx="6" fill="#93a3b1"></rect>
+                            <rect x="8" y="18" width="96" height="54" rx="6" fill="#4f626f"></rect>
+                            <rect x="112" y="18" width="72" height="54" rx="6" fill="#4f626f"></rect>
+                            <rect x="190" y="20" width="44" height="52" rx="4" fill="#d5dce3"></rect>
+                            <g fill="#16d8df">
+                                ${Array.from({ length: 7 }, (_, index) => `<rect x="${14 + index * 12}" y="26" width="8" height="38" rx="2"></rect>`).join('')}
+                                ${Array.from({ length: 5 }, (_, index) => `<rect x="${118 + index * 12}" y="26" width="8" height="38" rx="2"></rect>`).join('')}
+                                ${Array.from({ length: 3 }, (_, index) => `<rect x="${198 + index * 10}" y="46" width="7" height="16" rx="2"></rect>`).join('')}
+                            </g>
+                            <g fill="#c7d2dd">
+                                ${Array.from({ length: 10 }, (_, index) => `<rect x="${index * 22}" y="8" width="20" height="12" transform="skewX(20)"></rect>`).join('')}
+                            </g>
+                            <rect x="240" y="46" width="30" height="40" rx="3" fill="#435463"></rect>
+                            <g fill="#1ed9e0">
+                                <rect x="246" y="54" width="18" height="10" rx="2"></rect>
+                                <rect x="246" y="68" width="18" height="10" rx="2"></rect>
+                            </g>
+                        </g>
+                    </svg>
+                `,
+                ocv: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(58 14)">
+                            <rect x="0" y="18" width="138" height="78" fill="none" stroke="#586673" stroke-width="4"></rect>
+                            <rect x="18" y="56" width="34" height="36" rx="4" fill="#f4f7fb" stroke="#6e7d8a"></rect>
+                            <rect x="86" y="50" width="30" height="24" rx="3" fill="#bcc8d4"></rect>
+                            <rect x="70" y="74" width="54" height="18" rx="3" fill="#ecf2f8"></rect>
+                            <rect x="62" y="40" width="66" height="8" rx="3" fill="#96a5b5"></rect>
+                            <g stroke="#4f5f6c" stroke-width="3">
+                                ${Array.from({ length: 6 }, (_, index) => `<line x1="${index * 22}" y1="18" x2="${index * 22}" y2="96"></line>`).join('')}
+                                ${Array.from({ length: 5 }, (_, index) => `<line x1="0" y1="${18 + index * 18}" x2="138" y2="${18 + index * 18}"></line>`).join('')}
+                            </g>
+                            <rect x="90" y="30" width="26" height="6" rx="2" fill="#90d89e"></rect>
+                            <rect x="22" y="62" width="26" height="20" rx="2" fill="#5d70e7"></rect>
+                        </g>
+                    </svg>
+                `,
+                injecting: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(18 18)">
+                            <rect x="38" y="12" width="170" height="78" rx="4" fill="#d5ddce"></rect>
+                            <rect x="24" y="74" width="36" height="12" rx="2" fill="#444f5a"></rect>
+                            <rect x="0" y="78" width="44" height="6" rx="3" fill="#8897a6"></rect>
+                            <rect x="120" y="34" width="54" height="30" fill="#6d7d59"></rect>
+                            <g fill="#7a8f6b">
+                                ${Array.from({ length: 9 }, (_, index) => `<rect x="${46 + (index % 3) * 38}" y="${20 + Math.floor(index / 3) * 18}" width="28" height="12"></rect>`).join('')}
+                            </g>
+                            <g fill="#566650">
+                                ${Array.from({ length: 10 }, (_, index) => `<rect x="${48 + index * 14}" y="20" width="6" height="62"></rect>`).join('')}
+                                ${Array.from({ length: 4 }, (_, index) => `<rect x="40" y="${18 + index * 20}" width="164" height="4"></rect>`).join('')}
+                            </g>
+                            <rect x="210" y="24" width="52" height="54" rx="4" fill="#c3c9b7"></rect>
+                            <rect x="220" y="34" width="32" height="24" rx="2" fill="#7f896f"></rect>
+                        </g>
+                    </svg>
+                `,
+                sorting: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(14 18)">
+                            <rect x="16" y="30" width="220" height="60" rx="5" fill="#8f9eb0"></rect>
+                            <g>
+                                ${Array.from({ length: 9 }, (_, index) => `<rect x="${24 + index * 22}" y="18" width="18" height="72" rx="3" fill="${index % 3 === 0 ? '#9ce233' : index % 3 === 1 ? '#6cc4f0' : '#5c79e1'}"></rect>`).join('')}
+                            </g>
+                            <rect x="240" y="26" width="36" height="50" rx="4" fill="#d7deea"></rect>
+                            <rect x="0" y="82" width="278" height="8" rx="4" fill="#5b6a79"></rect>
+                            <g fill="#e5a3da">
+                                ${Array.from({ length: 6 }, (_, index) => `<rect x="${18 + index * 28}" y="92" width="20" height="10" rx="2"></rect>`).join('')}
+                            </g>
+                        </g>
+                    </svg>
+                `,
+                heming: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(16 26)">
+                            <rect x="16" y="18" width="194" height="54" rx="4" fill="#475764"></rect>
+                            <rect x="10" y="10" width="204" height="14" rx="3" fill="#d5c234"></rect>
+                            <rect x="10" y="72" width="204" height="10" rx="3" fill="#5d6c7b"></rect>
+                            <g fill="#15c9cf">
+                                ${Array.from({ length: 14 }, (_, index) => `<rect x="${18 + index * 13}" y="30" width="9" height="32" rx="2"></rect>`).join('')}
+                            </g>
+                            <rect x="214" y="24" width="38" height="48" rx="4" fill="#20313f"></rect>
+                            <rect x="224" y="34" width="18" height="12" rx="2" fill="#e54646"></rect>
+                            <rect x="224" y="50" width="18" height="14" rx="2" fill="#8fc5ff"></rect>
+                        </g>
+                    </svg>
+                `,
+                sensor: `
+                    <svg viewBox="0 0 320 130" aria-hidden="true">
+                        <g class="art" transform="translate(56 18)">
+                            <rect x="18" y="42" width="116" height="40" rx="8" fill="#d9dee4" stroke="#8b98a5"></rect>
+                            <rect x="32" y="22" width="58" height="26" rx="6" fill="#eff3f7" stroke="#9ca8b5"></rect>
+                            <rect x="126" y="28" width="18" height="46" rx="5" fill="#bbc5d0"></rect>
+                            <rect x="154" y="18" width="44" height="58" rx="8" fill="#edf2f7" stroke="#9aa6b4"></rect>
+                            <rect x="164" y="30" width="24" height="12" rx="3" fill="#5f74ea"></rect>
+                            <rect x="164" y="48" width="24" height="16" rx="3" fill="#d9e3ec"></rect>
+                            <circle cx="200" cy="22" r="4" fill="#6dd84d"></circle>
+                            <rect x="0" y="78" width="210" height="8" rx="4" fill="#9aa6b4"></rect>
+                        </g>
+                    </svg>
+                `
+            };
+
+            return artMap[type] || artMap.sensor;
+        }
+
+        function renderDeviceCard(device) {
+            const statusClass = escapeHtml(device.status);
+            const messageClass = device.status === 'alarm'
+                ? 'alarm'
+                : device.status === 'manual'
+                    ? 'manual'
+                    : device.status === 'running'
+                        ? 'running'
+                        : '';
+
+            return `
+                <article class="device-card ${statusClass}">
+                    <div class="device-head">
+                        <div>
+                            <h3 class="device-name">${escapeHtml(device.name)}</h3>
+                            <div class="device-id">ID: ${escapeHtml(device.id)}</div>
+                        </div>
+                        <span class="status-badge ${statusClass}">${escapeHtml(getStatusLabel(device.status))}</span>
+                    </div>
+                    <div class="device-visual">${renderArtwork(device.art)}</div>
+                    <div class="metric-strip">累计运行时长:<strong>${escapeHtml(device.runtime)}</strong></div>
+                    <div class="device-stats">
+                        <div class="device-stat">
+                            <span>累计加工数量</span>
+                            <strong>${escapeHtml(device.processed)}</strong>
+                        </div>
+                        <div class="device-stat">
+                            <span>停机时间</span>
+                            <strong>${escapeHtml(device.downtime)}</strong>
+                        </div>
+                    </div>
+                    <div class="device-message ${messageClass}">${escapeHtml(device.message)}</div>
+                </article>
+            `;
+        }
+
+        function renderDeviceCards() {
+            const grid = document.getElementById('deviceGrid');
+            const list = filterDevices();
+
+            if (!list.length) {
+                grid.innerHTML = '<div class="empty-state">未找到符合条件的设备，请调整筛选条件后重试。</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(renderDeviceCard).join('');
+        }
+
+        function bindEvents() {
+            const keywordInput = document.getElementById('deviceKeyword');
+            const statusSelect = document.getElementById('statusSelect');
+
+            keywordInput.addEventListener('input', function() {
+                filters.keyword = this.value;
+                renderDeviceCards();
+            });
+
+            statusSelect.addEventListener('change', function() {
+                filters.selectStatus = this.value;
+                renderDeviceCards();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStatusTabs();
+            renderDeviceCards();
+            bindEvents();
+        });
+    </script>
+</body>
+</html>

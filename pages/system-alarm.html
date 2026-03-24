@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统报警</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #eef4fb 0%, #f8fbff 46%, #f4f6f9 100%);
+            --panel: rgba(255, 255, 255, 0.96);
+            --line: rgba(145, 158, 171, 0.14);
+            --text-main: #203247;
+            --text-sub: #6f8196;
+            --primary: #2f6fed;
+            --danger: #d14343;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .system-alarm-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            align-items: flex-end;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .panel-card {
+            background: var(--panel);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(18, 38, 63, 0.08);
+        }
+
+        .query-body,
+        .table-body {
+            padding: 20px 22px 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 420px) minmax(320px, 420px) auto;
+            gap: 14px 16px;
+            align-items: end;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .filter-input {
+            height: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .filter-input::placeholder {
+            color: #97a4b4;
+        }
+
+        .filter-input:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+            background: #fff;
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+        }
+
+        .date-range span {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 13px;
+        }
+
+        .query-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #245fd2;
+        }
+
+        .btn-secondary {
+            background: #eef3f8;
+            color: #506275;
+        }
+
+        .btn-secondary:hover {
+            background: #e4ebf3;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 960px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.55;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #edf3fb;
+            color: #44576d;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .data-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.72);
+        }
+
+        .data-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.05);
+        }
+
+        .datetime-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            white-space: normal;
+            font-variant-numeric: tabular-nums;
+            color: #2d4055;
+        }
+
+        .datetime-cell .date-line {
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .datetime-cell .time-line {
+            line-height: 1.2;
+            color: var(--text-sub);
+        }
+
+        .exception-content {
+            color: #33485d;
+            white-space: normal;
+            word-break: break-all;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 52px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-sub);
+            background: linear-gradient(180deg, rgba(249, 251, 254, 0.92), rgba(255, 255, 255, 0.98));
+            border: 1px dashed rgba(145, 158, 171, 0.22);
+            border-radius: 16px;
+        }
+
+        @media (max-width: 1080px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .query-actions {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container.system-alarm-page {
+                padding: 14px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .query-actions {
+                grid-column: span 1;
+            }
+
+            .query-body,
+            .table-body {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .date-range {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container system-alarm-page">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">系统报警</h2>
+            </div>
+        </div>
+
+        <section class="panel-card">
+            <div class="query-body">
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label for="exceptionContentQuery">异常内容</label>
+                        <input id="exceptionContentQuery" class="filter-input" type="text" placeholder="请输入异常内容">
+                    </div>
+                    <div class="filter-item">
+                        <label>记录时间</label>
+                        <div class="date-range">
+                            <input id="recordStartDate" class="filter-input" type="date">
+                            <span>至</span>
+                            <input id="recordEndDate" class="filter-input" type="date">
+                        </div>
+                    </div>
+                    <div class="query-actions">
+                        <button class="btn btn-primary" type="button" onclick="applyFilters()">查询</button>
+                        <button class="btn btn-secondary" type="button" onclick="resetFilters()">重置</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="table-body">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 28%;">记录时间</th>
+                                <th style="width: 72%;">异常内容</th>
+                            </tr>
+                        </thead>
+                        <tbody id="systemAlarmTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="empty-state">暂无符合条件的系统报警数据</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const systemAlarmRecords = [
+            {
+                recordTime: '2026-03-19 09:18:22',
+                exceptionContent: 'MES 接口调用超时，化成工单同步失败，请检查接口服务状态。'
+            },
+            {
+                recordTime: '2026-03-19 08:56:10',
+                exceptionContent: 'WMS 与 PLC 心跳中断超过 30 秒，设备联机状态已切换为离线。'
+            },
+            {
+                recordTime: '2026-03-18 18:12:47',
+                exceptionContent: '库存任务下发失败，任务编号 TASK-20260318-0871 未成功写入调度队列。'
+            },
+            {
+                recordTime: '2026-03-18 15:05:31',
+                exceptionContent: '数据库连接池达到上限，部分查询请求响应延迟升高。'
+            },
+            {
+                recordTime: '2026-03-17 13:28:06',
+                exceptionContent: '用户权限校验异常，角色缓存未命中，已触发自动重载。'
+            },
+            {
+                recordTime: '2026-03-17 09:40:53',
+                exceptionContent: '静置时间补偿服务执行失败，托盘编码 TP-HTJZ-0208 数据回写异常。'
+            }
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderDateTimeCell(dateTimeText) {
+            if (!dateTimeText) {
+                return '-';
+            }
+
+            const segments = String(dateTimeText).split(' ');
+            return `
+                <div class="datetime-cell">
+                    <span class="date-line">${escapeHtml(segments[0] || '-')}</span>
+                    <span class="time-line">${escapeHtml(segments[1] || '')}</span>
+                </div>
+            `;
+        }
+
+        function renderTable(records) {
+            const tableBody = document.getElementById('systemAlarmTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const tableElement = tableBody.closest('table');
+
+            if (!records.length) {
+                tableBody.innerHTML = '';
+                tableElement.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tableElement.style.display = 'table';
+            emptyState.style.display = 'none';
+
+            tableBody.innerHTML = records.map(record => `
+                <tr>
+                    <td>${renderDateTimeCell(record.recordTime)}</td>
+                    <td class="exception-content">${escapeHtml(record.exceptionContent)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function getFilters() {
+            return {
+                exceptionContent: document.getElementById('exceptionContentQuery').value.trim().toLowerCase(),
+                startDate: document.getElementById('recordStartDate').value,
+                endDate: document.getElementById('recordEndDate').value
+            };
+        }
+
+        function getFilteredRecords() {
+            const filters = getFilters();
+
+            return systemAlarmRecords.filter(record => {
+                if (filters.exceptionContent && !record.exceptionContent.toLowerCase().includes(filters.exceptionContent)) {
+                    return false;
+                }
+
+                const recordDate = record.recordTime.slice(0, 10);
+                if (filters.startDate && recordDate < filters.startDate) {
+                    return false;
+                }
+
+                if (filters.endDate && recordDate > filters.endDate) {
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        function applyFilters() {
+            renderTable(getFilteredRecords());
+        }
+
+        function resetFilters() {
+            document.getElementById('exceptionContentQuery').value = '';
+            document.getElementById('recordStartDate').value = '';
+            document.getElementById('recordEndDate').value = '';
+            renderTable(systemAlarmRecords);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable(systemAlarmRecords);
+
+            document.getElementById('exceptionContentQuery').addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

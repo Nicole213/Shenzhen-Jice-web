@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库位地图</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --page-bg: linear-gradient(180deg, #f5f8fc 0%, #edf2f7 100%);
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --card-border: rgba(145, 158, 171, 0.16);
+            --shadow-soft: 0 16px 40px rgba(31, 52, 83, 0.08);
+            --text-main: #223142;
+            --text-muted: #6b7b8c;
+            --empty: #eef2f6;
+            --empty-text: #6d7c8c;
+            --loaded: #dff0ff;
+            --loaded-text: #1e6ed8;
+            --empty-pallet: #fff0d8;
+            --empty-pallet-text: #b56b11;
+            --allocated: #dff7ec;
+            --allocated-text: #1f8b5e;
+            --locked: #ffe1e1;
+            --locked-text: #c65353;
+        }
+
+        body {
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .page-container {
+            min-height: 100vh;
+            height: auto;
+            padding: 24px;
+        }
+
+        .page-header {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            box-shadow: var(--shadow-soft);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(14px);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .page-header {
+            display: none;
+        }
+
+        .location-map-page {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .shell-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(31, 52, 83, 0.05);
+            overflow: hidden;
+            backdrop-filter: blur(14px);
+        }
+
+        .shell-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px 24px 12px;
+        }
+
+        .shell-title {
+            margin: 0;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .shell-desc {
+            margin: 6px 0 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .area-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            padding: 0;
+        }
+
+        .area-card {
+            position: relative;
+            border: 1px solid #e7ebf1;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .area-card:hover {
+            border-color: rgba(75, 107, 251, 0.24);
+            box-shadow: 0 10px 20px rgba(75, 107, 251, 0.08);
+        }
+
+        .area-card.active {
+            border-color: rgba(75, 107, 251, 0.35);
+            box-shadow: 0 12px 22px rgba(75, 107, 251, 0.12);
+        }
+
+        .area-card.active::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            box-shadow: inset 0 0 0 1px rgba(75, 107, 251, 0.18);
+            pointer-events: none;
+        }
+
+        .area-card-name {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #566272;
+        }
+
+        .area-card-stats {
+            display: block;
+        }
+
+        .area-stat {
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+
+        .area-stat-label {
+            display: none;
+        }
+
+        .area-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #5a78ff;
+        }
+
+        .control-panel {
+            padding: 0 0 0 12px;
+        }
+
+        .query-form {
+            display: block;
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 14px 0;
+        }
+
+        .toolbar-filters {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .query-row {
+            gap: 10px;
+        }
+
+        .query-item {
+            gap: 0;
+        }
+
+        .query-item label {
+            display: none;
+        }
+
+        .query-input,
+        .query-select {
+            min-width: 110px;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid #d8dee7;
+            border-radius: 4px;
+            background: #ffffff;
+            color: #657386;
+            font-size: 13px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: rgba(75, 107, 251, 0.58);
+            box-shadow: 0 0 0 3px rgba(75, 107, 251, 0.08);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: 0;
+        }
+
+        .btn {
+            border-radius: 4px;
+            min-width: 52px;
+            height: 32px;
+            padding: 0 14px;
+            font-size: 13px;
+        }
+
+        .status-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #546274;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 0;
+            border: none;
+        }
+
+        .legend-dot.empty {
+            background: #dddddd;
+        }
+
+        .legend-dot.loaded {
+            background: #57b48d;
+        }
+
+        .legend-dot.empty-pallet {
+            background: #ffc107;
+        }
+
+        .legend-dot.allocated {
+            background: #86bfd2;
+        }
+
+        .legend-dot.locked {
+            background: #f28c8c;
+        }
+
+        .map-shell {
+            padding: 14px 0 0 12px;
+        }
+
+        .overview-metrics {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .metric-pill {
+            min-width: auto;
+            padding: 6px 10px;
+            border-radius: 14px;
+            background: #f3f6fb;
+            border: 1px solid #e4e9f1;
+            text-align: center;
+        }
+
+        .metric-pill span {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 11px;
+            color: #8a96a7;
+        }
+
+        .metric-pill strong {
+            font-size: 13px;
+            color: #4a5668;
+        }
+
+        .rows-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .row-shell {
+            border: none;
+            border-radius: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .row-header {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0 12px;
+            border-bottom: none;
+            background: transparent;
+        }
+
+        .row-header h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #5a6475;
+        }
+
+        .row-header span {
+            font-size: 12px;
+            color: #8a96a7;
+        }
+
+        .row-grid-wrap {
+            overflow-x: auto;
+            padding: 0 0 10px;
+            width: 100%;
+        }
+
+        .side-map-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+            min-width: 100%;
+            width: 100%;
+        }
+
+        .level-track {
+            display: grid;
+            gap: 10px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .location-cell,
+        .location-cell-placeholder {
+            min-height: 122px;
+            width: auto;
+            border-radius: 2px;
+            padding: 10px 12px 10px;
+            border: 1px solid #e4ebf3;
+            box-shadow: none;
+        }
+
+        .location-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+            background: #edf4fb;
+        }
+
+        .location-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 16px rgba(31, 52, 83, 0.08);
+            border-color: rgba(75, 107, 251, 0.24);
+        }
+
+        .location-cell.selected {
+            border-color: rgba(75, 107, 251, 0.42);
+            box-shadow: inset 0 0 0 1px rgba(75, 107, 251, 0.18), 0 10px 18px rgba(75, 107, 251, 0.12);
+        }
+
+        .location-cell.empty {
+            background: #f2f4f7;
+        }
+
+        .location-cell.locked {
+            border-color: #efb1b1;
+            background: #fdf3f3;
+        }
+
+        .location-cell.is-dimmed {
+            opacity: 0.22;
+        }
+
+        .location-cell-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .location-code {
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.25;
+            color: #56708e;
+        }
+
+        .location-status-chip {
+            flex-shrink: 0;
+            padding: 1px 6px;
+            border-radius: 0;
+            background: #dddddd;
+            font-size: 10px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .location-status-chip.empty {
+            background: #aeb7c2;
+        }
+
+        .location-status-chip.loaded {
+            background: #57b48d;
+        }
+
+        .location-status-chip.empty-pallet {
+            background: #ffc107;
+            color: #8a5a00;
+        }
+
+        .location-status-chip.allocated {
+            background: #86bfd2;
+        }
+
+        .location-status-chip.locked {
+            background: #f28c8c;
+        }
+
+        .cell-line {
+            display: flex;
+            justify-content: flex-start;
+            gap: 4px;
+            font-size: 11px;
+            line-height: 1.3;
+            color: #47617d;
+        }
+
+        .cell-line span:first-child {
+            opacity: 1;
+        }
+
+        .cell-line strong {
+            font-weight: 500;
+            text-align: left;
+            color: #47617d;
+            word-break: break-all;
+        }
+
+        .location-cell-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f7fb;
+            color: #b8c2ce;
+            font-size: 11px;
+            border-style: dashed;
+        }
+
+        .empty-state {
+            padding: 40px 24px;
+            border: 1px dashed rgba(145, 158, 171, 0.28);
+            border-radius: 16px;
+            background: rgba(247, 249, 252, 0.94);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #4d5d6f;
+            border: 1px solid #d8dee7;
+        }
+
+        .btn-outline.lock-btn {
+            color: #c24444;
+            border-color: rgba(214, 77, 77, 0.18);
+            background: rgba(255, 245, 245, 0.98);
+        }
+
+        .btn-outline.clear-btn {
+            color: #b56b11;
+            border-color: rgba(255, 193, 7, 0.28);
+            background: rgba(255, 248, 230, 0.98);
+        }
+
+        .btn-outline.insert-btn {
+            color: #1f8b5e;
+            border-color: rgba(31, 139, 94, 0.18);
+            background: rgba(239, 251, 245, 0.98);
+        }
+
+        .btn-outline.unlock-btn {
+            color: #2f6fed;
+            border-color: rgba(47, 111, 237, 0.18);
+            background: rgba(242, 247, 255, 0.98);
+        }
+
+        .btn-outline:disabled {
+            color: #97a4b4;
+            border-color: #e4e9f1;
+            background: #f6f8fb;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .confirm-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            background: linear-gradient(180deg, rgba(247, 250, 253, 0.98), rgba(255, 255, 255, 1));
+        }
+
+        .confirm-message {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+
+        .confirm-message strong {
+            color: #30465c;
+        }
+
+        .confirm-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail-action-strip {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .detail-action-strip.between {
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .detail-action-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .channel-selection-summary {
+            font-size: 12px;
+            color: #677789;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.38);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            width: min(1140px, calc(100vw - 32px));
+            max-height: calc(100vh - 40px);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 24px 60px rgba(18, 38, 63, 0.18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.16);
+            background: linear-gradient(135deg, rgba(47, 111, 237, 0.08), rgba(255, 255, 255, 0.98));
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .close {
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            color: #7f8b97;
+        }
+
+        .close:hover {
+            color: #30465c;
+        }
+
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #f4f8fc 0%, #ffffff 100%);
+        }
+
+        .detail-section {
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            background: #ffffff;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .detail-section + .detail-section {
+            margin-top: 16px;
+        }
+
+        .detail-section-title {
+            margin: 0 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.2px;
+        }
+
+        .detail-section-toggle {
+            width: 100%;
+            padding: 0;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .detail-section-toggle .detail-section-title {
+            margin: 0;
+        }
+
+        .detail-section-toggle-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #5f7084;
+            white-space: nowrap;
+        }
+
+        .detail-section-toggle-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+            margin-top: -2px;
+        }
+
+        .clear-collapse-section.collapsed .detail-section-toggle-indicator::before {
+            transform: rotate(-45deg);
+            margin-top: 2px;
+        }
+
+        .detail-section-content {
+            margin-top: 14px;
+        }
+
+        .clear-collapse-section.collapsed .detail-section-content {
+            display: none;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .detail-info-grid.cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .detail-info-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .detail-info-card {
+            min-height: 74px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f7fafd;
+            border: 1px solid rgba(145, 158, 171, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            line-height: 1.2;
+            color: #728396;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .detail-badge-chip,
+        .detail-process-chip {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .detail-badge-chip.empty {
+            background: rgba(145, 158, 171, 0.16);
+            color: #6b7b8b;
+        }
+
+        .detail-badge-chip.normal {
+            background: rgba(47, 111, 237, 0.12);
+            color: #2f6fed;
+        }
+
+        .detail-badge-chip.loaded {
+            background: rgba(47, 111, 237, 0.12);
+            color: #2f6fed;
+        }
+
+        .detail-badge-chip.full {
+            background: rgba(31, 139, 94, 0.14);
+            color: #1f8b5e;
+        }
+
+        .detail-badge-chip.empty-pallet {
+            background: rgba(86, 173, 199, 0.16);
+            color: #1b839c;
+        }
+
+        .detail-badge-chip.allocated {
+            background: rgba(240, 163, 47, 0.16);
+            color: #a96b07;
+        }
+
+        .detail-badge-chip.locked {
+            background: rgba(214, 77, 77, 0.14);
+            color: #c24444;
+        }
+
+        .detail-badge-chip.neutral {
+            background: rgba(145, 158, 171, 0.16);
+            color: #728396;
+        }
+
+        .detail-process-chip.current {
+            background: rgba(47, 111, 237, 0.12);
+            color: #2f6fed;
+        }
+
+        .detail-process-chip.next {
+            background: rgba(31, 139, 94, 0.12);
+            color: #1f8b5e;
+        }
+
+        .detail-process-chip.muted {
+            background: rgba(145, 158, 171, 0.16);
+            color: #728396;
+        }
+
+        .channel-detail-table-wrap {
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 16px;
+            overflow: auto;
+            max-height: 420px;
+            background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+        }
+
+        .channel-detail-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .channel-detail-table th,
+        .channel-detail-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.14);
+            font-size: 13px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .channel-detail-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #eef4fb;
+            color: #4a6179;
+            font-weight: 700;
+        }
+
+        .channel-detail-table td.channel-no-cell {
+            width: 9%;
+            color: #607487;
+            font-weight: 600;
+        }
+
+        .channel-detail-table td.channel-barcode-cell {
+            color: var(--text-main);
+        }
+
+        .channel-detail-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.78);
+        }
+
+        .channel-detail-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.06);
+        }
+
+        .channel-detail-table .channel-select-col {
+            width: 72px;
+            min-width: 72px;
+            text-align: center;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .channel-detail-table .channel-select-col {
+            z-index: 2;
+        }
+
+        .channel-select-all {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #556579;
+        }
+
+        .channel-row-checkbox {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: #2f6fed;
+            cursor: pointer;
+        }
+
+        .channel-row-checkbox:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
+        .channel-inline-select {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .channel-detail-table td.is-selected {
+            background: rgba(47, 111, 237, 0.1) !important;
+        }
+
+        .channel-barcode-input {
+            width: 100%;
+            min-width: 132px;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #d8dee7;
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .channel-barcode-input:focus {
+            outline: none;
+            border-color: rgba(47, 111, 237, 0.58);
+            box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.08);
+        }
+
+        .channel-barcode-input::placeholder {
+            color: #98a6b6;
+        }
+
+        .modal-footer {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid rgba(145, 158, 171, 0.16);
+            background: #f8fafc;
+        }
+
+        @media (max-width: 960px) {
+            .page-container {
+                padding: 16px;
+            }
+
+            .page-header,
+            .shell-header,
+            .control-panel,
+            .map-shell {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .area-card-grid {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .overview-metrics {
+                justify-content: flex-start;
+            }
+
+            .modal-content {
+                width: calc(100vw - 20px);
+            }
+
+            .detail-section {
+                padding: 16px;
+            }
+
+            .detail-info-grid.cols-2,
+            .detail-info-grid.cols-3,
+            .confirm-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .query-actions {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">库位地图</h2>
+                <div class="page-subtitle">按库区查看启用库位分布，支持排号、列号、状态和托盘编码快速定位。</div>
+            </div>
+        </div>
+
+        <div class="location-map-page">
+            <section>
+                <div class="area-card-grid" id="areaCardGrid"></div>
+            </section>
+
+            <section class="shell-card">
+                <div class="control-panel">
+                    <div class="query-form">
+                        <div class="toolbar-row">
+                            <div class="toolbar-filters">
+                                <div class="query-item">
+                                    <label for="rowQuery">排号</label>
+                                    <select id="rowQuery" class="query-select">
+                                        <option value="">请选择排号</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label for="columnQuery">列号</label>
+                                    <select id="columnQuery" class="query-select">
+                                        <option value="">请选择列号</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label for="statusQuery">库位状态</label>
+                                    <select id="statusQuery" class="query-select">
+                                        <option value="">库位状态</option>
+                                        <option value="empty">空库位</option>
+                                        <option value="loaded">实托</option>
+                                        <option value="empty-pallet">空托</option>
+                                        <option value="allocated">已分配</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label for="lockStatusQuery">锁定状态</label>
+                                    <select id="lockStatusQuery" class="query-select">
+                                        <option value="">锁定状态</option>
+                                        <option value="normal">正常</option>
+                                        <option value="locked">锁定</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label for="palletQuery">托盘编码</label>
+                                    <input type="text" id="palletQuery" class="query-input" placeholder="托盘编码">
+                                </div>
+                                <div class="query-actions">
+                                    <button class="btn btn-primary" onclick="applyFilters()">查询</button>
+                                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                                </div>
+                            </div>
+                            <div class="toolbar-right">
+                                <button id="insertInventoryBtn" class="btn btn-outline insert-btn" type="button" onclick="openInsertInventoryModal()" disabled>插入库存</button>
+                                <button id="clearInventoryBtn" class="btn btn-outline clear-btn" type="button" onclick="openClearInventoryModal()" disabled>清除库存</button>
+                                <button id="lockLocationBtn" class="btn btn-outline lock-btn" type="button" onclick="openLocationLockModal('lock')" disabled>库位锁定</button>
+                                <button id="unlockLocationBtn" class="btn btn-outline unlock-btn" type="button" onclick="openLocationLockModal('unlock')" disabled>库位解锁</button>
+                                <div class="status-legend">
+                                    <div class="legend-item"><span class="legend-dot empty"></span><span>空闲</span></div>
+                                    <div class="legend-item"><span class="legend-dot empty-pallet"></span><span>空托</span></div>
+                                    <div class="legend-item"><span class="legend-dot loaded"></span><span>实托</span></div>
+                                    <div class="legend-item"><span class="legend-dot allocated"></span><span>已分配</span></div>
+                                    <div class="legend-item"><span class="legend-dot locked"></span><span>库位锁定</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="shell-card">
+                <div class="map-shell">
+                    <div class="rows-container" id="rowsContainer"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="locationDetailModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>库位详情</h4>
+                <span class="close" onclick="closeLocationDetail()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h5 class="detail-section-title">库位信息</h5>
+                    <div class="detail-info-grid cols-2">
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="detailLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位状态</div>
+                            <div class="detail-value detail-badge-chip" id="detailLocationStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘信息</h5>
+                    <div class="detail-info-grid cols-3">
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘编码</div>
+                            <div class="detail-value" id="detailPalletCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘类型</div>
+                            <div class="detail-value" id="detailPalletType">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">产品名称</div>
+                            <div class="detail-value" id="detailProductName">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">产品编码</div>
+                            <div class="detail-value" id="detailProductCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">绑定数量</div>
+                            <div class="detail-value" id="detailBoundQuantity">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘状态</div>
+                            <div class="detail-value detail-badge-chip" id="detailPalletStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘工序详情</h5>
+                    <div class="detail-info-grid cols-3">
+                        <div class="detail-info-card">
+                            <div class="detail-label">工艺路线编码</div>
+                            <div class="detail-value" id="detailRouteCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">当前工序</div>
+                            <div class="detail-value detail-process-chip current" id="detailCurrentProcess">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">下工序</div>
+                            <div class="detail-value detail-process-chip next" id="detailNextProcess">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">当前位置</div>
+                            <div class="detail-value" id="detailCurrentLocation">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">更新时间</div>
+                            <div class="detail-value" id="detailUpdateTime">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘通道明细</h5>
+                    <div class="channel-detail-table-wrap">
+                        <table class="channel-detail-table">
+                            <thead>
+                                <tr>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailChannelTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeLocationDetail()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="locationLockModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(720px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4 id="locationLockModalTitle">库位锁定确认</h4>
+                <span class="close" onclick="closeLocationLockModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-card">
+                    <p class="confirm-message" id="locationLockModalMessage">确认执行库位状态变更吗？</p>
+                    <div class="confirm-meta">
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="locationLockModalLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">当前锁定状态</div>
+                            <div class="detail-value detail-badge-chip" id="locationLockModalCurrentStatus">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">操作后锁定状态</div>
+                            <div class="detail-value detail-badge-chip" id="locationLockModalTargetStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeLocationLockModal()">取消</button>
+                <button class="btn btn-primary" id="locationLockModalConfirmBtn" type="button" onclick="submitLocationLockAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="insertInventoryModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>插入库存</h4>
+                <span class="close" onclick="closeInsertInventoryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">库位信息</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-2">
+                            <div class="detail-info-card">
+                                <div class="detail-label">库位编码</div>
+                                <div class="detail-value" id="insertLocationCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">库位状态</div>
+                                <div class="detail-value detail-badge-chip" id="insertLocationStatus">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">托盘信息</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-3">
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘编码</div>
+                                <div class="detail-value" id="insertPalletCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘类型</div>
+                                <div class="detail-value" id="insertPalletType">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">产品名称</div>
+                                <div class="detail-value" id="insertProductName">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">产品编码</div>
+                                <div class="detail-value" id="insertProductCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">绑定数量</div>
+                                <div class="detail-value" id="insertBoundQuantity">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘状态</div>
+                                <div class="detail-value detail-badge-chip" id="insertPalletStatus">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">托盘工序详情</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-3">
+                            <div class="detail-info-card">
+                                <div class="detail-label">工艺路线编码</div>
+                                <div class="detail-value" id="insertRouteCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">当前工序</div>
+                                <div class="detail-value detail-process-chip current" id="insertCurrentProcess">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">下工序</div>
+                                <div class="detail-value detail-process-chip next" id="insertNextProcess">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">当前位置</div>
+                                <div class="detail-value" id="insertCurrentLocation">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">更新时间</div>
+                                <div class="detail-value" id="insertUpdateTime">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘通道明细</h5>
+                    <div class="detail-action-strip between">
+                        <div class="channel-selection-summary" id="insertChannelInputSummary">请在空通道中输入电芯条码</div>
+                        <div class="detail-action-group">
+                            <button class="btn btn-outline insert-btn" id="insertInventorySubmitBtn" type="button" onclick="openInsertInventoryConfirmModal()" disabled>插入库存</button>
+                        </div>
+                    </div>
+                    <div class="channel-detail-table-wrap">
+                        <table class="channel-detail-table">
+                            <thead>
+                                <tr>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                </tr>
+                            </thead>
+                            <tbody id="insertChannelTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeInsertInventoryModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="insertInventoryConfirmModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(720px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4>确认插入</h4>
+                <span class="close" onclick="closeInsertInventoryConfirmModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-card">
+                    <p class="confirm-message" id="insertInventoryConfirmMessage">确认插入电芯数据吗？</p>
+                    <div class="confirm-meta">
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="insertInventoryConfirmLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘编码</div>
+                            <div class="detail-value" id="insertInventoryConfirmPalletCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">插入后托盘状态</div>
+                            <div class="detail-value detail-badge-chip" id="insertInventoryConfirmTargetStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeInsertInventoryConfirmModal()">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitInsertInventory()">确认插入</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearInventoryModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>清除库存</h4>
+                <span class="close" onclick="closeClearInventoryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">库位信息</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-2">
+                            <div class="detail-info-card">
+                                <div class="detail-label">库位编码</div>
+                                <div class="detail-value" id="clearLocationCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">库位状态</div>
+                                <div class="detail-value detail-badge-chip" id="clearLocationStatus">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">托盘信息</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-3">
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘编码</div>
+                                <div class="detail-value" id="clearPalletCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘类型</div>
+                                <div class="detail-value" id="clearPalletType">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">产品名称</div>
+                                <div class="detail-value" id="clearProductName">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">产品编码</div>
+                                <div class="detail-value" id="clearProductCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">绑定数量</div>
+                                <div class="detail-value" id="clearBoundQuantity">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">托盘状态</div>
+                                <div class="detail-value detail-badge-chip" id="clearPalletStatus">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section clear-collapse-section collapsed">
+                    <button class="detail-section-toggle" type="button" onclick="toggleClearSection(this)" aria-expanded="false">
+                        <span class="detail-section-title">托盘工序详情</span>
+                        <span class="detail-section-toggle-indicator">展开</span>
+                    </button>
+                    <div class="detail-section-content">
+                        <div class="detail-info-grid cols-3">
+                            <div class="detail-info-card">
+                                <div class="detail-label">工艺路线编码</div>
+                                <div class="detail-value" id="clearRouteCode">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">当前工序</div>
+                                <div class="detail-value detail-process-chip current" id="clearCurrentProcess">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">下工序</div>
+                                <div class="detail-value detail-process-chip next" id="clearNextProcess">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">当前位置</div>
+                                <div class="detail-value" id="clearCurrentLocation">-</div>
+                            </div>
+                            <div class="detail-info-card">
+                                <div class="detail-label">更新时间</div>
+                                <div class="detail-value" id="clearUpdateTime">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘通道明细</h5>
+                    <div class="detail-action-strip between">
+                        <div class="channel-selection-summary" id="clearChannelSelectionSummary">请勾选需要清除的电芯数据</div>
+                        <div class="detail-action-group">
+                            <button class="btn btn-outline clear-btn" id="clearSelectedCellsBtn" type="button" onclick="openClearInventoryConfirmModal()" disabled>清除电芯</button>
+                        </div>
+                    </div>
+                    <div class="channel-detail-table-wrap">
+                        <table class="channel-detail-table">
+                            <thead>
+                                <tr>
+                                    <th class="channel-select-col">
+                                        <label class="channel-select-all">
+                                            <input id="clearChannelSelectAll" class="channel-row-checkbox" type="checkbox" onchange="toggleAllClearChannels(this.checked)">
+                                            <span>全选</span>
+                                        </label>
+                                    </th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clearChannelTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeClearInventoryModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearInventoryConfirmModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(720px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4>确认清除</h4>
+                <span class="close" onclick="closeClearInventoryConfirmModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-card">
+                    <p class="confirm-message" id="clearInventoryConfirmMessage">确认清除该托盘内的全部电芯数据吗？</p>
+                    <div class="confirm-meta">
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="clearInventoryConfirmLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘编码</div>
+                            <div class="detail-value" id="clearInventoryConfirmPalletCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">清除后托盘状态</div>
+                            <div class="detail-value detail-badge-chip" id="clearInventoryConfirmTargetStatus">空托</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeClearInventoryConfirmModal()">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitClearInventory()">确认清除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const areaConfigs = [
+            {
+                id: 'AREA001',
+                code: 'A01',
+                name: '高温静置1库区',
+                lineCode: 'LINE001',
+                rows: [1, 2],
+                columns: 6,
+                levels: 5,
+                tempBase: 26.2,
+                enabled: true
+            },
+            {
+                id: 'AREA002',
+                code: 'B01',
+                name: '高温静置2库区',
+                lineCode: 'LINE003',
+                rows: [1, 2],
+                columns: 6,
+                levels: 5,
+                tempBase: 25.6,
+                enabled: true
+            },
+            {
+                id: 'AREA003',
+                code: 'C01',
+                name: '常温静置库区',
+                lineCode: 'LINE002',
+                rows: [1, 2],
+                columns: 5,
+                levels: 5,
+                tempBase: 27.1,
+                enabled: true
+            },
+            {
+                id: 'AREA004',
+                code: 'D01',
+                name: 'D区-包装缓存区域',
+                lineCode: 'LINE005',
+                rows: [1, 2],
+                columns: 4,
+                levels: 5,
+                tempBase: 24.8,
+                enabled: false
+            }
+        ];
+
+        const statusMap = {
+            'empty': '空库位',
+            'loaded': '实托',
+            'empty-pallet': '空托',
+            'allocated': '已分配',
+            'locked': '库位锁定'
+        };
+
+        const routeProcessSequence = [
+            '高温静置1',
+            '换盘（注塑换拘束）',
+            '人工拔钉',
+            '拘束',
+            '化成',
+            '解拘束',
+            '人工插钉',
+            '换盘（拘束换注塑）',
+            '高温静置2'
+        ];
+
+        let selectedAreaId = areaConfigs.find(area => area.enabled).id;
+        let selectedRowNo = areaConfigs.find(area => area.enabled).rows[0];
+        let selectedLocationId = '';
+        let activeLocationLockAction = '';
+        let clearSelectedChannelIndexes = new Set();
+        let insertDraftBarcodes = {};
+        const mockActionTime = '2026-03-19 15:48:00';
+        let currentFilters = {
+            row: '',
+            column: '',
+            status: '',
+            lockStatus: '',
+            palletCode: ''
+        };
+
+        const locationStore = buildLocationStore();
+
+        function buildLocationStore() {
+            const store = {};
+
+            areaConfigs.forEach(area => {
+                if (!area.enabled) {
+                    return;
+                }
+
+                const locations = [];
+
+                area.rows.forEach(rowNo => {
+                    for (let columnNo = 1; columnNo <= area.columns; columnNo++) {
+                        for (let levelNo = 1; levelNo <= area.levels; levelNo++) {
+                            const seed = rowNo * 100 + columnNo * 10 + levelNo + area.id.charCodeAt(4);
+                            const statusCycle = ['empty', 'loaded', 'empty-pallet', 'allocated', 'loaded', 'empty', 'loaded'];
+                            const baseStatus = statusCycle[seed % statusCycle.length];
+                            const locked = seed % 11 === 0;
+                            const locationCode = `${area.code}-${pad(rowNo)}-${pad(columnNo)}-${pad(levelNo)}`;
+                            const palletCode = getPalletCode(area, rowNo, columnNo, levelNo, baseStatus);
+                            const productCode = getProductCode(seed, baseStatus);
+                            const productName = getProductName(productCode);
+                            const boundQuantity = getBoundQuantity(seed, baseStatus);
+                            const palletType = getPalletType(area.id, seed, baseStatus);
+                            const palletStatus = getPalletStatus(baseStatus, boundQuantity);
+                            const temperature = `${(area.tempBase + levelNo * 0.18 - columnNo * 0.07 + rowNo * 0.05).toFixed(1)}°C`;
+                            const routeCode = productCode !== '-' ? `${productCode}-${area.lineCode}` : '-';
+                            const currentProcess = getCurrentProcess(baseStatus, area.id, seed);
+                            const nextProcess = getNextProcess(baseStatus, area.id, seed);
+                            const currentLocation = palletCode === '-' ? '-' : locationCode;
+                            const updateTime = getUpdateTime(seed, baseStatus);
+                            const channelData = generateChannelData(palletCode, boundQuantity, baseStatus, seed);
+
+                            locations.push({
+                                id: `${area.id}-${pad(rowNo)}-${pad(columnNo)}-${pad(levelNo)}`,
+                                areaId: area.id,
+                                rowNo,
+                                columnNo,
+                                levelNo,
+                                locationCode,
+                                status: baseStatus,
+                                lockStatus: locked ? 'locked' : 'normal',
+                                palletCode,
+                                palletType,
+                                productName,
+                                productCode,
+                                boundQuantity,
+                                palletStatus,
+                                temperature,
+                                routeCode,
+                                processSeed: seed,
+                                currentProcess,
+                                nextProcess,
+                                currentLocation,
+                                updateTime,
+                                channelData
+                            });
+                        }
+                    }
+                });
+
+                store[area.id] = locations;
+            });
+
+            return store;
+        }
+
+        function getPalletCode(area, rowNo, columnNo, levelNo, status) {
+            if (status === 'empty') {
+                return '-';
+            }
+
+            return `PLT${area.code}${pad(rowNo)}${pad(columnNo)}${pad(levelNo)}`;
+        }
+
+        function getProductCode(seed, status) {
+            if (status === 'empty' || status === 'empty-pallet') {
+                return '-';
+            }
+
+            const products = ['P001', 'P002', 'P003'];
+            return products[seed % products.length];
+        }
+
+        function getProductName(productCode) {
+            const productMap = {
+                'P001': '18650锂电池',
+                'P002': '21700锂电池',
+                'P003': '方形铝壳电芯'
+            };
+
+            return productMap[productCode] || '-';
+        }
+
+        function getDefaultInsertProductCode(areaId) {
+            const productMap = {
+                'AREA001': 'P001',
+                'AREA002': 'P002',
+                'AREA003': 'P003',
+                'AREA004': 'P001'
+            };
+
+            return productMap[areaId] || 'P001';
+        }
+
+        function getBoundQuantity(seed, status) {
+            if (status === 'empty' || status === 'empty-pallet' || status === 'allocated') {
+                return status === 'allocated' ? '待绑定' : '0';
+            }
+
+            const quantities = [36, 42, 48, 60, 72];
+            return String(quantities[seed % quantities.length]);
+        }
+
+        function getPalletType(areaId, seed, status) {
+            if (status === 'empty') {
+                return '-';
+            }
+
+            const options = ['注塑托盘', '拘束托盘'];
+            return options[seed % options.length];
+        }
+
+        function getPalletStatus(status, boundQuantity) {
+            if (status === 'empty') {
+                return '-';
+            }
+
+            if (status === 'empty-pallet') {
+                return '空托';
+            }
+
+            if (status === 'allocated') {
+                return '已分配';
+            }
+
+            const quantity = Number(boundQuantity);
+            return quantity >= 72 ? '实托（满）' : '实托';
+        }
+
+        function getRouteNextProcess(currentProcess) {
+            const processIndex = routeProcessSequence.indexOf(currentProcess);
+            if (processIndex === -1 || processIndex === routeProcessSequence.length - 1) {
+                return '-';
+            }
+
+            return routeProcessSequence[processIndex + 1];
+        }
+
+        function getProcessSeed(areaId, seed) {
+            const areaOffsetMap = {
+                'AREA001': 0,
+                'AREA002': 3,
+                'AREA003': 6,
+                'AREA004': 7
+            };
+
+            return ((areaOffsetMap[areaId] || 0) + Number(seed || 0)) % routeProcessSequence.length;
+        }
+
+        function getCurrentProcess(status, areaId, seed) {
+            if (status === 'empty') {
+                return '-';
+            }
+
+            if (status === 'empty-pallet') {
+                return '空托缓存';
+            }
+
+            if (status === 'allocated') {
+                return '待入库';
+            }
+
+            return routeProcessSequence[getProcessSeed(areaId, seed)];
+        }
+
+        function getNextProcess(status, areaId, seed) {
+            if (status === 'empty') {
+                return '待入库';
+            }
+
+            if (status === 'empty-pallet') {
+                return '待绑定';
+            }
+
+            if (status === 'allocated') {
+                return '待入库';
+            }
+
+            return getRouteNextProcess(getCurrentProcess('loaded', areaId, seed));
+        }
+
+        function getUpdateTime(seed, status) {
+            if (status === 'empty') {
+                return '-';
+            }
+
+            const day = String((seed % 4) + 16).padStart(2, '0');
+            const hour = String((seed % 10) + 9).padStart(2, '0');
+            const minute = String((seed * 7) % 60).padStart(2, '0');
+            return `2026-03-${day} ${hour}:${minute}:00`;
+        }
+
+        function generateChannelData(palletCode, boundQuantity, status, seed) {
+            const totalChannels = 72;
+            const filledCount = status === 'loaded'
+                ? Math.max(0, Math.min(totalChannels, Number(boundQuantity) || 0))
+                : 0;
+            const palletSegment = palletCode !== '-'
+                ? palletCode.slice(-6)
+                : String(seed).padStart(6, '0');
+
+            return Array.from({ length: totalChannels }, (_, index) => {
+                const channelNo = pad(index + 1);
+                const cellBarcode = index < filledCount
+                    ? `DC${palletSegment}${String(index + 1).padStart(3, '0')}`
+                    : '-';
+
+                return {
+                    channelNo,
+                    cellBarcode
+                };
+            });
+        }
+
+        function pad(value) {
+            return String(value).padStart(2, '0');
+        }
+
+        function normalizeNumericInput(value) {
+            const digits = String(value || '').replace(/\D/g, '');
+            if (!digits) {
+                return '';
+            }
+
+            return digits.length === 1 ? `0${digits}` : digits;
+        }
+
+        function getAreaById(areaId) {
+            return areaConfigs.find(area => area.id === areaId);
+        }
+
+        function getAreaSummary(areaId) {
+            const locations = locationStore[areaId] || [];
+            const total = locations.length;
+            const used = locations.filter(location => ['loaded', 'empty-pallet', 'allocated'].includes(location.status)).length;
+            return { total, used };
+        }
+
+        function getDisplayStatus(location) {
+            return location.lockStatus === 'locked' ? 'locked' : location.status;
+        }
+
+        function getLocationLockStatus(location) {
+            return location && location.lockStatus === 'locked' ? '锁定' : '正常';
+        }
+
+        function getLocationLockTone(location) {
+            return location && location.lockStatus === 'locked' ? 'locked' : 'normal';
+        }
+
+        function getStatusLabel(status) {
+            return statusMap[status] || status;
+        }
+
+        function showPageMessage(message) {
+            if (window.parent && window.parent.WMSUtils && typeof window.parent.WMSUtils.showMessage === 'function') {
+                window.parent.WMSUtils.showMessage(message, 'info');
+                return;
+            }
+
+            console.log(message);
+        }
+
+        function getSelectedLocation() {
+            return selectedLocationId ? getLocationById(selectedLocationId) : null;
+        }
+
+        function canInsertInventory(location) {
+            if (!location) {
+                return false;
+            }
+
+            if (location.status === 'empty-pallet') {
+                return true;
+            }
+
+            if (location.status === 'loaded') {
+                return (Number(location.boundQuantity) || 0) < 72;
+            }
+
+            return false;
+        }
+
+        function syncLocationLockButtons() {
+            const selectedLocation = getSelectedLocation();
+            const insertButton = document.getElementById('insertInventoryBtn');
+            const clearButton = document.getElementById('clearInventoryBtn');
+            const lockButton = document.getElementById('lockLocationBtn');
+            const unlockButton = document.getElementById('unlockLocationBtn');
+            const canInsert = Boolean(selectedLocation && canInsertInventory(selectedLocation));
+            const canClear = Boolean(selectedLocation && selectedLocation.status === 'loaded');
+            const canLock = Boolean(selectedLocation && selectedLocation.lockStatus === 'normal');
+            const canUnlock = Boolean(selectedLocation && selectedLocation.lockStatus === 'locked');
+
+            if (insertButton) {
+                insertButton.disabled = !canInsert;
+            }
+
+            if (clearButton) {
+                clearButton.disabled = !canClear;
+            }
+
+            if (lockButton) {
+                lockButton.disabled = !canLock;
+            }
+
+            if (unlockButton) {
+                unlockButton.disabled = !canUnlock;
+            }
+        }
+
+        function syncLocationSelectionStyles() {
+            document.querySelectorAll('.location-cell').forEach(element => {
+                element.classList.toggle('selected', element.dataset.locationId === selectedLocationId);
+            });
+        }
+
+        function selectLocation(locationId) {
+            const location = getLocationById(locationId);
+            if (!location) {
+                return;
+            }
+
+            selectedLocationId = locationId;
+            syncLocationSelectionStyles();
+            syncLocationLockButtons();
+        }
+
+        function hasActiveVisualFilter() {
+            return Boolean(currentFilters.column || currentFilters.status || currentFilters.lockStatus || currentFilters.palletCode);
+        }
+
+        function getFilteredLocations(areaId) {
+            const locations = locationStore[areaId] || [];
+            const columnFilter = normalizeNumericInput(currentFilters.column);
+            const palletFilter = currentFilters.palletCode.trim().toLowerCase();
+
+            return locations.filter(location => {
+                if (pad(location.rowNo) !== pad(selectedRowNo)) {
+                    return false;
+                }
+
+                if (columnFilter && pad(location.columnNo) !== columnFilter) {
+                    return false;
+                }
+
+                if (currentFilters.status && location.status !== currentFilters.status) {
+                    return false;
+                }
+
+                if (currentFilters.lockStatus && location.lockStatus !== currentFilters.lockStatus) {
+                    return false;
+                }
+
+                if (palletFilter && !location.palletCode.toLowerCase().includes(palletFilter)) {
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        function renderAreaCards() {
+            const container = document.getElementById('areaCardGrid');
+            const enabledAreas = areaConfigs.filter(area => area.enabled);
+
+            container.innerHTML = enabledAreas.map(area => {
+                const summary = getAreaSummary(area.id);
+                const activeClass = area.id === selectedAreaId ? 'active' : '';
+
+                return `
+                    <div class="area-card ${activeClass}" onclick="selectArea('${area.id}')">
+                        <h4 class="area-card-name">${area.name}</h4>
+                        <div class="area-card-stats">
+                            <div class="area-stat">
+                                <span class="area-stat-value">${summary.used}/${summary.total}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFilterOptions() {
+            const area = getAreaById(selectedAreaId);
+            const rowSelect = document.getElementById('rowQuery');
+            const columnSelect = document.getElementById('columnQuery');
+            const selectedRowValue = currentFilters.row || pad(selectedRowNo);
+            const selectedColumnValue = currentFilters.column || '';
+
+            rowSelect.innerHTML = `<option value="">请选择排号</option>${area.rows.map(rowNo =>
+                `<option value="${pad(rowNo)}">${pad(rowNo)}排</option>`
+            ).join('')}`;
+
+            columnSelect.innerHTML = `<option value="">请选择列号</option>${Array.from({ length: area.columns }, (_, index) =>
+                `<option value="${pad(index + 1)}">${pad(index + 1)}列</option>`
+            ).join('')}`;
+
+            rowSelect.value = selectedRowValue;
+            columnSelect.value = selectedColumnValue;
+        }
+
+        function renderOverview() {
+            return;
+        }
+
+        function renderRows() {
+            const container = document.getElementById('rowsContainer');
+            const area = getAreaById(selectedAreaId);
+            const allLocations = locationStore[selectedAreaId] || [];
+            const matchedIds = new Set(getFilteredLocations(selectedAreaId).map(location => location.id));
+            const rowLocations = allLocations.filter(location => location.rowNo === selectedRowNo);
+            const matchedRowLocations = rowLocations.filter(location => matchedIds.has(location.id));
+
+            if (selectedLocationId && !rowLocations.some(location => location.id === selectedLocationId)) {
+                selectedLocationId = '';
+            }
+
+            if (hasActiveVisualFilter() && matchedRowLocations.length === 0) {
+                selectedLocationId = '';
+                container.innerHTML = '<div class="empty-state">当前查询条件下没有命中的库位，请调整库位状态、列号或托盘编码后重试。</div>';
+                syncLocationLockButtons();
+                return;
+            }
+
+            const levelRows = [];
+
+            for (let levelNo = area.levels; levelNo >= 1; levelNo--) {
+                const cards = [];
+
+                for (let columnNo = 1; columnNo <= area.columns; columnNo++) {
+                    const location = rowLocations.find(item => item.columnNo === columnNo && item.levelNo === levelNo);
+                    const isMatched = matchedIds.has(location.id);
+                    const visualStatus = getDisplayStatus(location);
+                    const dimmedClass = hasActiveVisualFilter() && !isMatched ? 'is-dimmed' : '';
+                    cards.push(`
+                        <button type="button" data-location-id="${location.id}" class="location-cell ${visualStatus} ${dimmedClass} ${selectedLocationId === location.id ? 'selected' : ''}" onclick="selectLocation('${location.id}')" ondblclick="openLocationDetail('${location.id}')">
+                            <div class="location-cell-header">
+                                <div class="location-code">${location.locationCode}</div>
+                                <span class="location-status-chip ${visualStatus}">${getStatusLabel(visualStatus)}</span>
+                            </div>
+                            <div class="cell-line"><span>托盘编码:</span><strong>${location.palletCode}</strong></div>
+                            <div class="cell-line"><span>物料编码:</span><strong>${location.productCode}</strong></div>
+                            <div class="cell-line"><span>电芯数量:</span><strong>${location.boundQuantity}</strong></div>
+                            <div class="cell-line"><span>温度:</span><strong>${location.temperature}</strong></div>
+                        </button>
+                    `);
+                }
+
+                levelRows.push(`
+                    <div class="level-track" style="grid-template-columns: repeat(${area.columns}, minmax(150px, 1fr));">
+                        ${cards.join('')}
+                    </div>
+                `);
+            }
+
+            container.innerHTML = `
+                <div class="row-shell">
+                    <div class="row-header">
+                        <h4>${area.name} 第 ${selectedRowNo} 排</h4>
+                    </div>
+                    <div class="row-grid-wrap">
+                        <div class="side-map-grid">
+                            ${levelRows.join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            syncLocationLockButtons();
+        }
+
+        function renderPage() {
+            renderFilterOptions();
+            renderAreaCards();
+            renderOverview();
+            renderRows();
+        }
+
+        function selectArea(areaId) {
+            selectedAreaId = areaId;
+            selectedRowNo = getAreaById(areaId).rows[0];
+            selectedLocationId = '';
+            currentFilters.row = pad(selectedRowNo);
+            currentFilters.column = '';
+            currentFilters.status = '';
+            currentFilters.lockStatus = '';
+            currentFilters.palletCode = '';
+            document.getElementById('statusQuery').value = '';
+            document.getElementById('lockStatusQuery').value = '';
+            document.getElementById('palletQuery').value = '';
+            renderPage();
+        }
+
+        function selectRow(rowNo) {
+            selectedRowNo = rowNo;
+            selectedLocationId = '';
+            currentFilters.row = pad(rowNo);
+            document.getElementById('rowQuery').value = pad(rowNo);
+            renderPage();
+        }
+
+        function applyFilters() {
+            const rowValue = document.getElementById('rowQuery').value;
+            if (rowValue) {
+                selectedRowNo = Number(rowValue);
+            }
+
+            selectedLocationId = '';
+
+            currentFilters = {
+                row: rowValue || pad(selectedRowNo),
+                column: document.getElementById('columnQuery').value.trim(),
+                status: document.getElementById('statusQuery').value,
+                lockStatus: document.getElementById('lockStatusQuery').value,
+                palletCode: document.getElementById('palletQuery').value.trim()
+            };
+
+            renderPage();
+        }
+
+        function resetFilters() {
+            selectedRowNo = getAreaById(selectedAreaId).rows[0];
+            selectedLocationId = '';
+            document.getElementById('columnQuery').value = '';
+            document.getElementById('statusQuery').value = '';
+            document.getElementById('lockStatusQuery').value = '';
+            document.getElementById('palletQuery').value = '';
+
+            currentFilters = {
+                row: pad(selectedRowNo),
+                column: '',
+                status: '',
+                lockStatus: '',
+                palletCode: ''
+            };
+
+            renderPage();
+        }
+
+        function openLocationLockModal(actionType) {
+            const location = getSelectedLocation();
+            const isLockAction = actionType === 'lock';
+            const currentLockStatus = getLocationLockStatus(location);
+            const expectedStatus = isLockAction ? '正常' : '锁定';
+            const targetStatus = isLockAction ? '锁定' : '正常';
+            const actionLabel = isLockAction ? '库位锁定' : '库位解锁';
+
+            if (!location || currentLockStatus !== expectedStatus) {
+                syncLocationLockButtons();
+                return;
+            }
+
+            activeLocationLockAction = actionType;
+            document.getElementById('locationLockModalTitle').textContent = `${actionLabel}确认`;
+            document.getElementById('locationLockModalMessage').innerHTML = `确认对库位 <strong>${location.locationCode}</strong> 执行${actionLabel}吗？确认后该库位的锁定状态将更新为“${targetStatus}”。`;
+            document.getElementById('locationLockModalLocationCode').textContent = location.locationCode;
+            setDetailBadge('locationLockModalCurrentStatus', currentLockStatus, getLocationLockTone(location));
+            setDetailBadge('locationLockModalTargetStatus', targetStatus, targetStatus === '锁定' ? 'locked' : 'normal');
+            document.getElementById('locationLockModalConfirmBtn').textContent = isLockAction ? '确认锁定' : '确认解锁';
+            document.getElementById('locationLockModal').style.display = 'flex';
+        }
+
+        function closeLocationLockModal() {
+            activeLocationLockAction = '';
+            document.getElementById('locationLockModal').style.display = 'none';
+        }
+
+        function submitLocationLockAction() {
+            const location = getSelectedLocation();
+            const isLockAction = activeLocationLockAction === 'lock';
+            const expectedStatus = isLockAction ? '正常' : '锁定';
+            const targetStatus = isLockAction ? 'locked' : 'normal';
+            const actionLabel = isLockAction ? '锁定' : '解锁';
+
+            if (!location || getLocationLockStatus(location) !== expectedStatus) {
+                closeLocationLockModal();
+                syncLocationLockButtons();
+                return;
+            }
+
+            location.lockStatus = targetStatus;
+            closeLocationLockModal();
+            renderRows();
+            showPageMessage(`库位 ${location.locationCode} 已${actionLabel}`);
+        }
+
+        function getLocationById(locationId) {
+            const allLocations = Object.values(locationStore).flat();
+            return allLocations.find(location => location.id === locationId);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function setDetailText(elementId, value) {
+            document.getElementById(elementId).textContent = value || '-';
+        }
+
+        function setDetailBadge(elementId, text, tone) {
+            const element = document.getElementById(elementId);
+            element.textContent = text || '-';
+            element.className = `detail-value detail-badge-chip ${tone || 'neutral'}`;
+        }
+
+        function setDetailProcessChip(elementId, text, variant) {
+            const element = document.getElementById(elementId);
+            element.textContent = text || '-';
+            element.className = `detail-value detail-process-chip ${variant || 'muted'}`;
+        }
+
+        function getLocationStatusTone(location) {
+            return getDisplayStatus(location);
+        }
+
+        function getPalletStatusTone(location) {
+            if (location.status === 'loaded' && location.palletStatus === '实托（满）') {
+                return 'full';
+            }
+
+            if (location.status === 'loaded') {
+                return 'loaded';
+            }
+
+            if (location.status === 'empty-pallet') {
+                return 'empty-pallet';
+            }
+
+            if (location.status === 'allocated') {
+                return 'allocated';
+            }
+
+            return 'neutral';
+        }
+
+        function renderChannelTable(tableBodyId, channelData) {
+            const tableBody = document.getElementById(tableBodyId);
+            const rows = [];
+
+            for (let index = 0; index < channelData.length; index += 3) {
+                const rowGroup = channelData.slice(index, index + 3);
+
+                while (rowGroup.length < 3) {
+                    rowGroup.push({
+                        channelNo: '-',
+                        cellBarcode: '-'
+                    });
+                }
+
+                rows.push(`
+                    <tr>
+                        <td class="channel-no-cell">${escapeHtml(rowGroup[0].channelNo)}</td>
+                        <td class="channel-barcode-cell">${escapeHtml(rowGroup[0].cellBarcode)}</td>
+                        <td class="channel-no-cell">${escapeHtml(rowGroup[1].channelNo)}</td>
+                        <td class="channel-barcode-cell">${escapeHtml(rowGroup[1].cellBarcode)}</td>
+                        <td class="channel-no-cell">${escapeHtml(rowGroup[2].channelNo)}</td>
+                        <td class="channel-barcode-cell">${escapeHtml(rowGroup[2].cellBarcode)}</td>
+                    </tr>
+                `);
+            }
+
+            tableBody.innerHTML = rows.join('');
+        }
+
+        function getChannelRowGroups(channelData) {
+            const groups = [];
+
+            for (let index = 0; index < channelData.length; index += 3) {
+                const rowIndex = Math.floor(index / 3);
+                const rowGroup = channelData.slice(index, index + 3).map((item, offset) => ({
+                    channelNo: item.channelNo,
+                    cellBarcode: item.cellBarcode,
+                    sourceIndex: index + offset
+                }));
+
+                while (rowGroup.length < 3) {
+                    rowGroup.push({
+                        channelNo: '-',
+                        cellBarcode: '-',
+                        sourceIndex: -1
+                    });
+                }
+
+                groups.push({
+                    rowIndex,
+                    items: rowGroup,
+                    selectable: rowGroup.some(item => item.sourceIndex >= 0 && item.cellBarcode !== '-')
+                });
+            }
+
+            return groups;
+        }
+
+        function getSelectableClearChannelIndexes(location) {
+            if (!location) {
+                return [];
+            }
+
+            return location.channelData
+                .map((item, index) => item.cellBarcode !== '-' ? index : -1)
+                .filter(index => index >= 0);
+        }
+
+        function getClearSelectionStats(location) {
+            if (!location) {
+                return {
+                    cellCount: 0,
+                    remainingCount: 0,
+                    targetPalletStatus: '空托',
+                    targetTone: 'empty-pallet'
+                };
+            }
+
+            const selectableChannelIndexes = getSelectableClearChannelIndexes(location);
+            clearSelectedChannelIndexes.forEach(channelIndex => {
+                if (!selectableChannelIndexes.includes(channelIndex)) {
+                    clearSelectedChannelIndexes.delete(channelIndex);
+                }
+            });
+
+            const totalCellCount = selectableChannelIndexes.length;
+            const selectedCellCount = selectableChannelIndexes.filter(channelIndex => clearSelectedChannelIndexes.has(channelIndex)).length;
+
+            const remainingCount = Math.max(0, totalCellCount - selectedCellCount);
+            const targetPalletStatus = remainingCount === 0
+                ? '空托'
+                : getPalletStatus('loaded', remainingCount);
+            const targetTone = remainingCount === 0
+                ? 'empty-pallet'
+                : (targetPalletStatus === '实托（满）' ? 'full' : 'loaded');
+
+            return {
+                cellCount: selectedCellCount,
+                remainingCount,
+                targetPalletStatus,
+                targetTone
+            };
+        }
+
+        function syncClearChannelSelection() {
+            const location = getSelectedLocation();
+            const selectAllCheckbox = document.getElementById('clearChannelSelectAll');
+            const clearButton = document.getElementById('clearSelectedCellsBtn');
+            const summary = document.getElementById('clearChannelSelectionSummary');
+
+            if (!location) {
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = false;
+                    selectAllCheckbox.disabled = true;
+                }
+
+                if (clearButton) {
+                    clearButton.disabled = true;
+                }
+
+                if (summary) {
+                    summary.textContent = '请勾选需要清除的电芯数据';
+                }
+
+                return;
+            }
+
+            const selectableChannelIndexes = getSelectableClearChannelIndexes(location);
+            clearSelectedChannelIndexes.forEach(channelIndex => {
+                if (!selectableChannelIndexes.includes(channelIndex)) {
+                    clearSelectedChannelIndexes.delete(channelIndex);
+                }
+            });
+
+            const selectedChannelIndexes = selectableChannelIndexes.filter(channelIndex => clearSelectedChannelIndexes.has(channelIndex));
+            const selectionStats = getClearSelectionStats(location);
+
+            if (selectAllCheckbox) {
+                const allSelected = selectableChannelIndexes.length > 0 && selectedChannelIndexes.length === selectableChannelIndexes.length;
+                const partiallySelected = selectedChannelIndexes.length > 0 && selectedChannelIndexes.length < selectableChannelIndexes.length;
+                selectAllCheckbox.checked = allSelected;
+                selectAllCheckbox.indeterminate = partiallySelected;
+                selectAllCheckbox.disabled = selectableChannelIndexes.length === 0;
+            }
+
+            if (clearButton) {
+                clearButton.disabled = selectionStats.cellCount === 0;
+            }
+
+            if (summary) {
+                summary.textContent = selectableChannelIndexes.length === 0
+                    ? '当前托盘暂无可清除的电芯数据'
+                    : `已勾选 ${selectionStats.cellCount} 条电芯数据`;
+            }
+        }
+
+        function renderClearChannelPair(item) {
+            if (item.sourceIndex < 0) {
+                return `
+                    <td class="channel-no-cell">-</td>
+                    <td class="channel-barcode-cell">-</td>
+                `;
+            }
+
+            const isSelectable = item.cellBarcode !== '-';
+            const isSelected = isSelectable && clearSelectedChannelIndexes.has(item.sourceIndex);
+
+            return `
+                <td class="channel-no-cell ${isSelected ? 'is-selected' : ''}">
+                    <label class="channel-inline-select">
+                        <input
+                            class="channel-row-checkbox"
+                            type="checkbox"
+                            data-channel-index="${item.sourceIndex}"
+                            ${isSelected ? 'checked' : ''}
+                            ${isSelectable ? '' : 'disabled'}
+                            onchange="toggleClearChannel(${item.sourceIndex})"
+                        >
+                        <span>${escapeHtml(item.channelNo)}</span>
+                    </label>
+                </td>
+                <td class="channel-barcode-cell ${isSelected ? 'is-selected' : ''}">${escapeHtml(item.cellBarcode)}</td>
+            `;
+        }
+
+        function renderClearChannelTable(channelData) {
+            const tableBody = document.getElementById('clearChannelTableBody');
+            const groups = getChannelRowGroups(channelData);
+            const rows = groups.map(group => `
+                <tr>
+                    <td class="channel-select-col"></td>
+                    ${group.items.map(item => renderClearChannelPair(item)).join('')}
+                </tr>
+            `);
+
+            tableBody.innerHTML = rows.join('');
+            syncClearChannelSelection();
+        }
+
+        function toggleClearChannel(channelIndex) {
+            if (clearSelectedChannelIndexes.has(channelIndex)) {
+                clearSelectedChannelIndexes.delete(channelIndex);
+            } else {
+                clearSelectedChannelIndexes.add(channelIndex);
+            }
+
+            const location = getSelectedLocation();
+            if (location) {
+                renderClearChannelTable(location.channelData);
+            }
+        }
+
+        function toggleAllClearChannels(checked) {
+            const location = getSelectedLocation();
+            if (!location) {
+                return;
+            }
+
+            clearSelectedChannelIndexes = new Set(checked ? getSelectableClearChannelIndexes(location) : []);
+            renderClearChannelTable(location.channelData);
+        }
+
+        function getInsertableChannelIndexes(location) {
+            if (!location) {
+                return [];
+            }
+
+            return location.channelData
+                .map((item, index) => item.cellBarcode === '-' ? index : -1)
+                .filter(index => index >= 0);
+        }
+
+        function getInsertDraftValue(channelIndex) {
+            return Object.prototype.hasOwnProperty.call(insertDraftBarcodes, channelIndex)
+                ? insertDraftBarcodes[channelIndex]
+                : '';
+        }
+
+        function getNormalizedInsertDraftValue(channelIndex) {
+            return getInsertDraftValue(channelIndex).trim();
+        }
+
+        function getInsertInventoryStats(location) {
+            if (!location) {
+                return {
+                    insertableCount: 0,
+                    enteredCount: 0,
+                    projectedCount: 0,
+                    targetPalletStatus: '空托',
+                    targetTone: 'empty-pallet'
+                };
+            }
+
+            const insertableChannelIndexes = getInsertableChannelIndexes(location);
+            Object.keys(insertDraftBarcodes).forEach(key => {
+                const channelIndex = Number(key);
+                if (!insertableChannelIndexes.includes(channelIndex)) {
+                    delete insertDraftBarcodes[key];
+                }
+            });
+
+            const currentCount = location.channelData.filter(item => item.cellBarcode !== '-').length;
+            const enteredCount = insertableChannelIndexes.filter(channelIndex => Boolean(getNormalizedInsertDraftValue(channelIndex))).length;
+            const projectedCount = currentCount + enteredCount;
+            const targetPalletStatus = projectedCount === 0
+                ? '空托'
+                : getPalletStatus('loaded', projectedCount);
+            const targetTone = projectedCount === 0
+                ? 'empty-pallet'
+                : (targetPalletStatus === '实托（满）' ? 'full' : 'loaded');
+
+            return {
+                insertableCount: insertableChannelIndexes.length,
+                enteredCount,
+                projectedCount,
+                targetPalletStatus,
+                targetTone
+            };
+        }
+
+        function syncInsertInventoryState() {
+            const location = getSelectedLocation();
+            const insertButton = document.getElementById('insertInventorySubmitBtn');
+            const summary = document.getElementById('insertChannelInputSummary');
+
+            if (!location) {
+                if (insertButton) {
+                    insertButton.disabled = true;
+                }
+
+                if (summary) {
+                    summary.textContent = '请在空通道中输入电芯条码';
+                }
+
+                return;
+            }
+
+            const insertStats = getInsertInventoryStats(location);
+
+            if (insertButton) {
+                insertButton.disabled = insertStats.enteredCount === 0;
+            }
+
+            if (summary) {
+                summary.textContent = insertStats.insertableCount === 0
+                    ? '当前托盘已满，无可插入通道'
+                    : `当前可插入 ${insertStats.insertableCount} 条电芯数据，已填写 ${insertStats.enteredCount} 条`;
+            }
+        }
+
+        function updateInsertInventoryDraft(channelIndex, value) {
+            if (value === '') {
+                delete insertDraftBarcodes[channelIndex];
+            } else {
+                insertDraftBarcodes[channelIndex] = value;
+            }
+
+            syncInsertInventoryState();
+        }
+
+        function renderInsertChannelPair(item) {
+            if (item.sourceIndex < 0) {
+                return `
+                    <td class="channel-no-cell">-</td>
+                    <td class="channel-barcode-cell">-</td>
+                `;
+            }
+
+            if (item.cellBarcode !== '-') {
+                return `
+                    <td class="channel-no-cell">${escapeHtml(item.channelNo)}</td>
+                    <td class="channel-barcode-cell">${escapeHtml(item.cellBarcode)}</td>
+                `;
+            }
+
+            return `
+                <td class="channel-no-cell">${escapeHtml(item.channelNo)}</td>
+                <td class="channel-barcode-cell">
+                    <input
+                        class="channel-barcode-input"
+                        type="text"
+                        value="${escapeHtml(getInsertDraftValue(item.sourceIndex))}"
+                        placeholder="输入条码"
+                        oninput="updateInsertInventoryDraft(${item.sourceIndex}, this.value)"
+                    >
+                </td>
+            `;
+        }
+
+        function renderInsertChannelTable(channelData) {
+            const tableBody = document.getElementById('insertChannelTableBody');
+            const groups = getChannelRowGroups(channelData);
+            const rows = groups.map(group => `
+                <tr>
+                    ${group.items.map(item => renderInsertChannelPair(item)).join('')}
+                </tr>
+            `);
+
+            tableBody.innerHTML = rows.join('');
+            syncInsertInventoryState();
+        }
+
+        function populateLocationDetail(prefix, channelTableBodyId, location, options = {}) {
+            setDetailText(`${prefix}LocationCode`, location.locationCode);
+            setDetailBadge(`${prefix}LocationStatus`, getStatusLabel(getDisplayStatus(location)), getLocationStatusTone(location));
+            setDetailText(`${prefix}PalletCode`, location.palletCode);
+            setDetailText(`${prefix}PalletType`, location.palletType);
+            setDetailText(`${prefix}ProductName`, location.productName);
+            setDetailText(`${prefix}ProductCode`, location.productCode);
+            setDetailText(`${prefix}BoundQuantity`, location.boundQuantity);
+            setDetailBadge(`${prefix}PalletStatus`, location.palletStatus, getPalletStatusTone(location));
+            setDetailText(`${prefix}RouteCode`, location.routeCode);
+            setDetailProcessChip(`${prefix}CurrentProcess`, location.currentProcess, location.currentProcess === '-' ? 'muted' : 'current');
+            setDetailProcessChip(`${prefix}NextProcess`, location.nextProcess, location.nextProcess === '-' ? 'muted' : 'next');
+            setDetailText(`${prefix}CurrentLocation`, location.currentLocation);
+            setDetailText(`${prefix}UpdateTime`, location.updateTime);
+
+            if (options.mode === 'clear') {
+                renderClearChannelTable(location.channelData);
+            } else if (options.mode === 'insert') {
+                renderInsertChannelTable(location.channelData);
+            } else {
+                renderChannelTable(channelTableBodyId, location.channelData);
+            }
+        }
+
+        function setClearSectionState(sectionElement, collapsed) {
+            if (!sectionElement) {
+                return;
+            }
+
+            sectionElement.classList.toggle('collapsed', collapsed);
+            const toggleButton = sectionElement.querySelector('.detail-section-toggle');
+            const indicator = sectionElement.querySelector('.detail-section-toggle-indicator');
+
+            if (toggleButton) {
+                toggleButton.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+
+            if (indicator) {
+                indicator.textContent = collapsed ? '展开' : '收起';
+            }
+        }
+
+        function toggleClearSection(trigger) {
+            const sectionElement = trigger.closest('.clear-collapse-section');
+            if (!sectionElement) {
+                return;
+            }
+
+            setClearSectionState(sectionElement, !sectionElement.classList.contains('collapsed'));
+        }
+
+        function resetClearInventorySections() {
+            document.querySelectorAll('#clearInventoryModal .clear-collapse-section').forEach(sectionElement => {
+                setClearSectionState(sectionElement, true);
+            });
+        }
+
+        function resetClearInventorySelection() {
+            clearSelectedChannelIndexes = new Set();
+            syncClearChannelSelection();
+        }
+
+        function resetInsertInventorySections() {
+            document.querySelectorAll('#insertInventoryModal .clear-collapse-section').forEach(sectionElement => {
+                setClearSectionState(sectionElement, true);
+            });
+        }
+
+        function resetInsertInventoryDraft() {
+            insertDraftBarcodes = {};
+            syncInsertInventoryState();
+        }
+
+        function openInsertInventoryModal() {
+            const location = getSelectedLocation();
+            if (!location || !canInsertInventory(location)) {
+                syncLocationLockButtons();
+                return;
+            }
+
+            resetInsertInventoryDraft();
+            populateLocationDetail('insert', 'insertChannelTableBody', location, { mode: 'insert' });
+            resetInsertInventorySections();
+            document.getElementById('insertInventoryModal').style.display = 'flex';
+        }
+
+        function closeInsertInventoryModal() {
+            resetInsertInventoryDraft();
+            resetInsertInventorySections();
+            document.getElementById('insertInventoryModal').style.display = 'none';
+        }
+
+        function openInsertInventoryConfirmModal() {
+            const location = getSelectedLocation();
+            if (!location || !canInsertInventory(location)) {
+                closeInsertInventoryModal();
+                syncLocationLockButtons();
+                return;
+            }
+
+            const insertStats = getInsertInventoryStats(location);
+            if (insertStats.enteredCount === 0) {
+                syncInsertInventoryState();
+                return;
+            }
+
+            document.getElementById('insertInventoryConfirmMessage').innerHTML = `确认向库位 <strong>${location.locationCode}</strong> 中托盘 <strong>${location.palletCode}</strong> 插入已填写的 <strong>${insertStats.enteredCount}</strong> 条电芯数据吗？`;
+            document.getElementById('insertInventoryConfirmLocationCode').textContent = location.locationCode;
+            document.getElementById('insertInventoryConfirmPalletCode').textContent = location.palletCode;
+            setDetailBadge('insertInventoryConfirmTargetStatus', insertStats.targetPalletStatus, insertStats.targetTone);
+            document.getElementById('insertInventoryConfirmModal').style.display = 'flex';
+        }
+
+        function closeInsertInventoryConfirmModal() {
+            document.getElementById('insertInventoryConfirmModal').style.display = 'none';
+        }
+
+        function openClearInventoryModal() {
+            const location = getSelectedLocation();
+            if (!location || location.status !== 'loaded') {
+                syncLocationLockButtons();
+                return;
+            }
+
+            resetClearInventorySelection();
+            populateLocationDetail('clear', 'clearChannelTableBody', location, { mode: 'clear' });
+            resetClearInventorySections();
+            document.getElementById('clearInventoryModal').style.display = 'flex';
+        }
+
+        function closeClearInventoryModal() {
+            resetClearInventorySelection();
+            resetClearInventorySections();
+            document.getElementById('clearInventoryModal').style.display = 'none';
+        }
+
+        function openClearInventoryConfirmModal() {
+            const location = getSelectedLocation();
+            if (!location || location.status !== 'loaded') {
+                closeClearInventoryModal();
+                syncLocationLockButtons();
+                return;
+            }
+
+            const selectionStats = getClearSelectionStats(location);
+            if (selectionStats.cellCount === 0) {
+                syncClearChannelSelection();
+                return;
+            }
+
+            document.getElementById('clearInventoryConfirmMessage').innerHTML = `确认清除库位 <strong>${location.locationCode}</strong> 中托盘 <strong>${location.palletCode}</strong> 已勾选的 <strong>${selectionStats.cellCount}</strong> 条电芯数据吗？`;
+            document.getElementById('clearInventoryConfirmLocationCode').textContent = location.locationCode;
+            document.getElementById('clearInventoryConfirmPalletCode').textContent = location.palletCode;
+            setDetailBadge('clearInventoryConfirmTargetStatus', selectionStats.targetPalletStatus, selectionStats.targetTone);
+            document.getElementById('clearInventoryConfirmModal').style.display = 'flex';
+        }
+
+        function closeClearInventoryConfirmModal() {
+            document.getElementById('clearInventoryConfirmModal').style.display = 'none';
+        }
+
+        function submitClearInventory() {
+            const location = getSelectedLocation();
+            const selectionStats = getClearSelectionStats(location);
+
+            if (!location || location.status !== 'loaded' || selectionStats.cellCount === 0) {
+                closeClearInventoryConfirmModal();
+                syncClearChannelSelection();
+                syncLocationLockButtons();
+                return;
+            }
+
+            location.channelData = location.channelData.map((item, index) => ({
+                channelNo: item.channelNo,
+                cellBarcode: clearSelectedChannelIndexes.has(index) ? '-' : item.cellBarcode
+            }));
+
+            const remainingCount = location.channelData.filter(item => item.cellBarcode !== '-').length;
+            location.boundQuantity = String(remainingCount);
+            location.currentLocation = location.palletCode === '-' ? '-' : location.locationCode;
+            location.updateTime = mockActionTime;
+
+            if (remainingCount === 0) {
+                location.status = 'empty-pallet';
+                location.productName = '-';
+                location.productCode = '-';
+                location.palletStatus = '空托';
+                location.routeCode = '-';
+                location.currentProcess = '空托缓存';
+                location.nextProcess = '待绑定';
+            } else {
+                const area = getAreaById(location.areaId);
+                location.status = 'loaded';
+                location.palletStatus = getPalletStatus('loaded', remainingCount);
+                location.routeCode = location.productCode === '-' ? '-' : `${location.productCode}-${area.lineCode}`;
+                location.currentProcess = getCurrentProcess('loaded', location.areaId, location.processSeed);
+                location.nextProcess = getNextProcess('loaded', location.areaId, location.processSeed);
+            }
+
+            clearSelectedChannelIndexes = new Set();
+            closeClearInventoryConfirmModal();
+            renderRows();
+            populateLocationDetail('clear', 'clearChannelTableBody', location, { mode: 'clear' });
+            syncLocationLockButtons();
+            showPageMessage(
+                remainingCount === 0
+                    ? `库位 ${location.locationCode} 已清除全部电芯数据，托盘已变为空托`
+                    : `库位 ${location.locationCode} 已清除 ${selectionStats.cellCount} 条电芯数据`
+            );
+        }
+
+        function submitInsertInventory() {
+            const location = getSelectedLocation();
+            const insertStats = getInsertInventoryStats(location);
+
+            if (!location || !canInsertInventory(location) || insertStats.enteredCount === 0) {
+                closeInsertInventoryConfirmModal();
+                syncInsertInventoryState();
+                syncLocationLockButtons();
+                return;
+            }
+
+            location.channelData = location.channelData.map((item, index) => {
+                const nextBarcode = getNormalizedInsertDraftValue(index);
+
+                if (item.cellBarcode === '-' && nextBarcode) {
+                    return {
+                        channelNo: item.channelNo,
+                        cellBarcode: nextBarcode
+                    };
+                }
+
+                return item;
+            });
+
+            const totalCount = location.channelData.filter(item => item.cellBarcode !== '-').length;
+            const area = getAreaById(location.areaId);
+            const productCode = location.productCode === '-' ? getDefaultInsertProductCode(location.areaId) : location.productCode;
+
+            location.status = totalCount === 0 ? 'empty-pallet' : 'loaded';
+            location.productCode = totalCount === 0 ? '-' : productCode;
+            location.productName = totalCount === 0 ? '-' : getProductName(productCode);
+            location.boundQuantity = String(totalCount);
+            location.palletStatus = totalCount === 0 ? '空托' : getPalletStatus('loaded', totalCount);
+            location.routeCode = totalCount === 0 ? '-' : `${productCode}-${area.lineCode}`;
+            location.currentProcess = totalCount === 0 ? '空托缓存' : getCurrentProcess('loaded', location.areaId, location.processSeed);
+            location.nextProcess = totalCount === 0 ? '待绑定' : getNextProcess('loaded', location.areaId, location.processSeed);
+            location.currentLocation = location.palletCode === '-' ? '-' : location.locationCode;
+            location.updateTime = mockActionTime;
+
+            insertDraftBarcodes = {};
+            closeInsertInventoryConfirmModal();
+            renderRows();
+            populateLocationDetail('insert', 'insertChannelTableBody', location, { mode: 'insert' });
+            syncLocationLockButtons();
+            showPageMessage(`库位 ${location.locationCode} 已插入 ${insertStats.enteredCount} 条电芯数据`);
+        }
+
+        function openLocationDetail(locationId) {
+            const location = getLocationById(locationId);
+
+            if (!location) {
+                return;
+            }
+
+            selectLocation(locationId);
+            populateLocationDetail('detail', 'detailChannelTableBody', location);
+
+            document.getElementById('locationDetailModal').style.display = 'flex';
+        }
+
+        function closeLocationDetail() {
+            document.getElementById('locationDetailModal').style.display = 'none';
+        }
+
+        window.addEventListener('click', function(event) {
+            const detailModal = document.getElementById('locationDetailModal');
+            const lockModal = document.getElementById('locationLockModal');
+            const insertInventoryModal = document.getElementById('insertInventoryModal');
+            const insertInventoryConfirmModal = document.getElementById('insertInventoryConfirmModal');
+            const clearInventoryModal = document.getElementById('clearInventoryModal');
+            const clearInventoryConfirmModal = document.getElementById('clearInventoryConfirmModal');
+            if (event.target === detailModal) {
+                closeLocationDetail();
+            }
+
+            if (event.target === lockModal) {
+                closeLocationLockModal();
+            }
+
+            if (event.target === insertInventoryModal) {
+                closeInsertInventoryModal();
+            }
+
+            if (event.target === insertInventoryConfirmModal) {
+                closeInsertInventoryConfirmModal();
+            }
+
+            if (event.target === clearInventoryModal) {
+                closeClearInventoryModal();
+            }
+
+            if (event.target === clearInventoryConfirmModal) {
+                closeClearInventoryConfirmModal();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPage();
+        });
+    </script>
+</body>
+</html>

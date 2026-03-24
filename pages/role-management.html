@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #eef4fb 0%, #f8fbff 46%, #f4f6f9 100%);
+            --panel: rgba(255, 255, 255, 0.96);
+            --line: rgba(145, 158, 171, 0.14);
+            --text-main: #203247;
+            --text-sub: #6f8196;
+            --primary: #2f6fed;
+            --danger: #d14343;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .role-management-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            align-items: flex-end;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .panel-card {
+            background: var(--panel);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(18, 38, 63, 0.08);
+        }
+
+        .query-body,
+        .table-body {
+            padding: 20px 22px 22px;
+        }
+
+        .query-form {
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .filter-item.role-name {
+            flex: 0 1 360px;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .filter-input {
+            height: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .filter-input::placeholder {
+            color: #97a4b4;
+        }
+
+        .filter-input:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+            background: #fff;
+        }
+
+        .query-actions {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .form-input {
+            height: 40px;
+        }
+
+        .form-textarea {
+            min-height: 110px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            resize: vertical;
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #97a4b4;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+            background: #fff;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #245fd2;
+        }
+
+        .btn-secondary {
+            background: #eef3f8;
+            color: #506275;
+        }
+
+        .btn-secondary:hover {
+            background: #e4ebf3;
+        }
+
+        .toolbar-create-btn {
+            min-width: 96px;
+            box-shadow: 0 10px 20px rgba(47, 111, 237, 0.18);
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 1260px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.55;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #edf3fb;
+            color: #44576d;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .data-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.72);
+        }
+
+        .data-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.05);
+        }
+
+        .role-name-cell {
+            font-weight: 700;
+            color: #22364a;
+            white-space: nowrap;
+        }
+
+        .code-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(47, 111, 237, 0.08);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .user-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(32, 50, 71, 0.06);
+            color: #41556a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .datetime-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            white-space: normal;
+            font-variant-numeric: tabular-nums;
+            color: #2d4055;
+        }
+
+        .datetime-cell .date-line {
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .datetime-cell .time-line {
+            line-height: 1.2;
+            color: var(--text-sub);
+        }
+
+        .remark-cell {
+            color: #44576d;
+            white-space: normal;
+            word-break: break-all;
+        }
+
+        .action-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            white-space: nowrap;
+        }
+
+        .action-link {
+            border: none;
+            background: transparent;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            color: #245fd2;
+            text-decoration: underline;
+        }
+
+        .action-link.danger {
+            color: var(--danger);
+        }
+
+        .action-link.danger:hover {
+            color: #bf3333;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 52px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-sub);
+            background: linear-gradient(180deg, rgba(249, 251, 254, 0.92), rgba(255, 255, 255, 0.98));
+            border: 1px dashed rgba(145, 158, 171, 0.22);
+            border-radius: 16px;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.38);
+            z-index: 1000;
+            padding: 20px 16px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(720px, calc(100vw - 32px));
+            max-height: calc(100vh - 40px);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 24px 60px rgba(18, 38, 63, 0.18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-content.modal-narrow {
+            width: min(620px, calc(100vw - 32px));
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.16);
+            background: linear-gradient(135deg, rgba(47, 111, 237, 0.08), rgba(255, 255, 255, 0.98));
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .close {
+            border: none;
+            background: transparent;
+            padding: 0;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            color: #7f8b97;
+        }
+
+        .close:hover {
+            color: #30465c;
+        }
+
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #f4f8fc 0%, #ffffff 100%);
+        }
+
+        .modal-footer {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid rgba(145, 158, 171, 0.16);
+            background: #f8fafc;
+        }
+
+        .detail-section {
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            background: #ffffff;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .section-title {
+            margin: 0 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-item label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .form-item.span-2 {
+            grid-column: span 2;
+        }
+
+        .readonly-display {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            font-size: 14px;
+            color: var(--text-main);
+            box-sizing: border-box;
+        }
+
+        .readonly-display.multiline {
+            min-height: 72px;
+            align-items: flex-start;
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+
+        .modal-desc {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-sub);
+        }
+
+        @media (max-width: 900px) {
+            .query-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item.role-name {
+                flex-basis: auto;
+            }
+
+            .query-actions {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container.role-management-page {
+                padding: 14px;
+            }
+
+            .query-body,
+            .table-body,
+            .modal-body,
+            .modal-header,
+            .modal-footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-item.span-2 {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container role-management-page">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">角色管理</h2>
+            </div>
+        </div>
+
+        <section class="panel-card">
+            <div class="query-body">
+                <div class="query-form">
+                    <div class="filter-item role-name">
+                        <label for="roleNameQuery">角色名称</label>
+                        <input id="roleNameQuery" class="filter-input" type="text" placeholder="请输入角色名称">
+                    </div>
+                    <div class="query-actions">
+                        <button class="btn btn-primary" type="button" onclick="applyFilters()">查询</button>
+                        <button class="btn btn-secondary" type="button" onclick="resetFilters()">重置</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="table-toolbar">
+            <button class="btn btn-primary toolbar-create-btn" type="button" onclick="openCreateModal()">新增</button>
+        </div>
+
+        <section class="panel-card">
+            <div class="table-body">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">角色名称</th>
+                                <th style="width: 14%;">角色编码</th>
+                                <th style="width: 22%;">绑定用户</th>
+                                <th style="width: 16%;">创建时间</th>
+                                <th style="width: 23%;">备注</th>
+                                <th style="width: 10%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roleTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="empty-state">暂无符合条件的角色数据</div>
+            </div>
+        </section>
+    </div>
+
+    <div id="roleEditorModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="roleEditorTitle">新增角色</h4>
+                <button class="close" type="button" aria-label="关闭" onclick="closeModal('roleEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <section class="detail-section">
+                    <h5 class="section-title">角色信息</h5>
+                    <div class="form-grid">
+                        <div class="form-item span-2">
+                            <label for="editorRoleName">角色名称</label>
+                            <input id="editorRoleName" class="form-input" type="text" placeholder="请输入角色名称">
+                        </div>
+                        <div class="form-item span-2">
+                            <label for="editorRoleRemark">备注</label>
+                            <textarea id="editorRoleRemark" class="form-textarea" placeholder="请输入备注"></textarea>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('roleEditorModal')">取消</button>
+                <button id="roleEditorConfirmBtn" class="btn btn-primary" type="button" onclick="submitRoleEditor()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteRoleModal" class="modal" aria-hidden="true">
+        <div class="modal-content modal-narrow">
+            <div class="modal-header">
+                <h4>删除确认</h4>
+                <button class="close" type="button" aria-label="关闭" onclick="closeModal('deleteRoleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <section class="detail-section">
+                    <h5 class="section-title">角色信息</h5>
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label>角色名称</label>
+                            <div id="deleteRoleName" class="readonly-display"></div>
+                        </div>
+                        <div class="form-item">
+                            <label>角色编码</label>
+                            <div id="deleteRoleCode" class="readonly-display"></div>
+                        </div>
+                        <div class="form-item span-2">
+                            <label>绑定用户</label>
+                            <div id="deleteRoleUsers" class="readonly-display multiline"></div>
+                        </div>
+                        <div class="form-item span-2">
+                            <label>删除说明</label>
+                            <div class="readonly-display multiline">
+                                <p id="deleteRoleDesc" class="modal-desc"></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('deleteRoleModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteRole()">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let roleIdSeed = 4;
+        const roleRecords = [
+            {
+                id: 1,
+                roleName: '系统管理员',
+                roleCode: 'ROLE-001',
+                users: ['张三'],
+                createTime: '2024-01-01 10:00:00',
+                remark: '拥有系统所有权限，可管理用户、角色、配置等'
+            },
+            {
+                id: 2,
+                roleName: '仓库管理员',
+                roleCode: 'ROLE-002',
+                users: ['李四'],
+                createTime: '2024-01-01 10:05:00',
+                remark: '负责仓库日常管理，包括入库、出库、盘点等业务操作'
+            },
+            {
+                id: 3,
+                roleName: '操作员',
+                roleCode: 'ROLE-003',
+                users: ['王五', '赵六'],
+                createTime: '2024-01-01 10:10:00',
+                remark: '执行具体的入库、出库、盘点作业任务'
+            },
+            {
+                id: 4,
+                roleName: '查看员',
+                roleCode: 'ROLE-004',
+                users: ['王五', '钱七'],
+                createTime: '2024-01-01 10:15:00',
+                remark: '只能查看库存、任务、单据等信息，无操作权限'
+            }
+        ];
+
+        const roleEditorState = {
+            mode: 'create',
+            roleId: null
+        };
+
+        let deleteRoleId = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showPageMessage(message) {
+            if (window.parent && window.parent.WMSUtils && typeof window.parent.WMSUtils.showMessage === 'function') {
+                window.parent.WMSUtils.showMessage(message, 'info');
+                return;
+            }
+
+            console.log(message);
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) {
+                return;
+            }
+
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) {
+                return;
+            }
+
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function getRoleById(roleId) {
+            return roleRecords.find(item => item.id === Number(roleId)) || null;
+        }
+
+        function padRoleCode(value) {
+            return String(value).padStart(3, '0');
+        }
+
+        function getRoleCodeById(roleId) {
+            return `ROLE-${padRoleCode(roleId)}`;
+        }
+
+        function getCurrentDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function renderCurrentTable() {
+            renderTable(getFilteredRecords());
+        }
+
+        function openCreateModal() {
+            roleEditorState.mode = 'create';
+            roleEditorState.roleId = null;
+            document.getElementById('roleEditorTitle').textContent = '新增角色';
+            document.getElementById('roleEditorConfirmBtn').textContent = '确认新增';
+            document.getElementById('editorRoleName').value = '';
+            document.getElementById('editorRoleRemark').value = '';
+            openModal('roleEditorModal');
+        }
+
+        function openEditModal(roleId) {
+            const record = getRoleById(roleId);
+            if (!record) {
+                return;
+            }
+
+            roleEditorState.mode = 'edit';
+            roleEditorState.roleId = record.id;
+            document.getElementById('roleEditorTitle').textContent = '角色编辑';
+            document.getElementById('roleEditorConfirmBtn').textContent = '确认保存';
+            document.getElementById('editorRoleName').value = record.roleName;
+            document.getElementById('editorRoleRemark').value = record.remark;
+            openModal('roleEditorModal');
+        }
+
+        function submitRoleEditor() {
+            const roleName = document.getElementById('editorRoleName').value.trim();
+            const remark = document.getElementById('editorRoleRemark').value.trim();
+
+            if (!roleName) {
+                showPageMessage('请输入角色名称');
+                return;
+            }
+
+            const duplicated = roleRecords.some(record =>
+                record.roleName === roleName && record.id !== roleEditorState.roleId
+            );
+            if (duplicated) {
+                showPageMessage('角色名称已存在，请重新输入');
+                return;
+            }
+
+            if (roleEditorState.mode === 'create') {
+                const nextId = ++roleIdSeed;
+                roleRecords.unshift({
+                    id: nextId,
+                    roleName,
+                    roleCode: getRoleCodeById(nextId),
+                    users: [],
+                    createTime: getCurrentDateTime(),
+                    remark
+                });
+                closeModal('roleEditorModal');
+                renderCurrentTable();
+                showPageMessage(`角色 ${roleName} 已新增`);
+                return;
+            }
+
+            const record = getRoleById(roleEditorState.roleId);
+            if (!record) {
+                return;
+            }
+
+            record.roleName = roleName;
+            record.remark = remark;
+            closeModal('roleEditorModal');
+            renderCurrentTable();
+            showPageMessage(`角色 ${roleName} 已更新`);
+        }
+
+        function openDeleteRoleModal(roleId) {
+            const record = getRoleById(roleId);
+            if (!record) {
+                return;
+            }
+
+            deleteRoleId = record.id;
+            document.getElementById('deleteRoleName').textContent = record.roleName;
+            document.getElementById('deleteRoleCode').textContent = record.roleCode;
+            document.getElementById('deleteRoleUsers').textContent = record.users.length ? record.users.join('、') : '暂无绑定用户';
+            document.getElementById('deleteRoleDesc').textContent = record.users.length
+                ? `删除后，该角色信息将被移除，关联用户 ${record.users.join('、')} 将失去该角色对应的权限。`
+                : '删除后，该角色信息将被移除。当前暂无关联用户，不会影响其他账号权限。';
+            openModal('deleteRoleModal');
+        }
+
+        function submitDeleteRole() {
+            const record = getRoleById(deleteRoleId);
+            if (!record) {
+                return;
+            }
+
+            const targetIndex = roleRecords.findIndex(item => item.id === record.id);
+            if (targetIndex > -1) {
+                roleRecords.splice(targetIndex, 1);
+            }
+
+            deleteRoleId = null;
+            closeModal('deleteRoleModal');
+            renderCurrentTable();
+            if (record.users.length) {
+                showPageMessage(`角色 ${record.roleName} 已删除，关联用户已失去该角色权限`);
+                return;
+            }
+
+            showPageMessage(`角色 ${record.roleName} 已删除`);
+        }
+
+        function renderDateTimeCell(dateTimeText) {
+            if (!dateTimeText) {
+                return '-';
+            }
+
+            const segments = String(dateTimeText).split(' ');
+            return `
+                <div class="datetime-cell">
+                    <span class="date-line">${escapeHtml(segments[0] || '-')}</span>
+                    <span class="time-line">${escapeHtml(segments[1] || '')}</span>
+                </div>
+            `;
+        }
+
+        function renderUserChips(users) {
+            if (!users || !users.length) {
+                return '-';
+            }
+
+            return `
+                <div class="user-chips">
+                    ${users.map(user => `<span class="user-chip">${escapeHtml(user)}</span>`).join('')}
+                </div>
+            `;
+        }
+
+        function renderTable(records) {
+            const tableBody = document.getElementById('roleTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const tableElement = tableBody.closest('table');
+
+            if (!records.length) {
+                tableBody.innerHTML = '';
+                tableElement.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tableElement.style.display = 'table';
+            emptyState.style.display = 'none';
+
+            tableBody.innerHTML = records.map(record => `
+                <tr>
+                    <td class="role-name-cell">${escapeHtml(record.roleName)}</td>
+                    <td><span class="code-chip">${escapeHtml(record.roleCode)}</span></td>
+                    <td>${renderUserChips(record.users)}</td>
+                    <td>${renderDateTimeCell(record.createTime)}</td>
+                    <td class="remark-cell">${escapeHtml(record.remark || '-')}</td>
+                    <td>
+                        <div class="action-links">
+                            <button class="action-link" type="button" onclick="openEditModal(${record.id})">编辑</button>
+                            <button class="action-link danger" type="button" onclick="openDeleteRoleModal(${record.id})">删除</button>
+                            <button class="action-link" type="button" onclick="showRoleAction('权限配置', ${record.id})">权限配置</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getFilters() {
+            return {
+                roleName: document.getElementById('roleNameQuery').value.trim().toLowerCase()
+            };
+        }
+
+        function getFilteredRecords() {
+            const filters = getFilters();
+
+            return roleRecords.filter(record => {
+                if (filters.roleName && !record.roleName.toLowerCase().includes(filters.roleName)) {
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        function applyFilters() {
+            renderCurrentTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('roleNameQuery').value = '';
+            renderCurrentTable();
+        }
+
+        function showRoleAction(actionName, roleId) {
+            const record = roleRecords.find(item => item.id === Number(roleId));
+            if (!record) {
+                showPageMessage(`原型演示：${actionName}角色`);
+                return;
+            }
+
+            showPageMessage(`原型演示：${actionName} ${record.roleName}`);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCurrentTable();
+
+            document.getElementById('roleNameQuery').addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', event => {
+                    if (event.target === modal) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    document.querySelectorAll('.modal.show').forEach(modal => closeModal(modal.id));
+                }
+            });
+        });
+    </script>
+</body>
+</html>

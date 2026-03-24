@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基础配置</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        .sub-nav-tabs {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0 20px;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .tab-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-item:hover {
+            color: #4285f4;
+        }
+
+        .tab-item.active {
+            color: #4285f4;
+            border-bottom-color: #4285f4;
+            background-color: #f8f9ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .basic-config-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .query-form {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .query-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .query-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .query-input,
+        .query-select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 170px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .info-list-section {
+            background: white;
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .section-title-area {
+            flex: 1;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            order: -1;
+            margin-right: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty-row {
+            text-align: center !important;
+            color: #909399 !important;
+            padding: 36px 15px !important;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.enabled {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge.disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .type-badge.raw {
+            background-color: #eef6ff;
+            color: #1565c0;
+        }
+
+        .type-badge.semi {
+            background-color: #fff4e5;
+            color: #ef6c00;
+        }
+
+        .type-badge.finished {
+            background-color: #f3e8ff;
+            color: #7b1fa2;
+        }
+
+        .flag-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .flag-badge.yes {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .flag-badge.no {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .action-link {
+            color: #4285f4;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .action-link:hover {
+            color: #1976d2;
+            text-decoration: underline;
+        }
+
+        .action-link.delete {
+            color: #ea4335;
+        }
+
+        .action-link.delete:hover {
+            color: #d32f2f;
+        }
+
+        .action-link.enable {
+            color: #34a853;
+        }
+
+        .action-link.enable:hover {
+            color: #2e7d32;
+        }
+
+        .action-link:last-child {
+            margin-right: 0;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+            border: 1px solid #4285f4;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ecf5ff;
+            border-color: #b3d8ff;
+            color: #409eff;
+        }
+
+        .required {
+            color: #ea4335;
+        }
+
+        .blank-body {
+            min-height: calc(100vh - 155px);
+            background: #ffffff;
+        }
+
+        .blank-body.compact {
+            min-height: calc(100vh - 235px);
+        }
+
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content.modal-large {
+            max-width: 780px;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+            background: none;
+            border: none;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px 16px;
+        }
+
+        .form-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            color: #606266;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .form-input:read-only {
+            background-color: #f5f5f5;
+            color: #666;
+        }
+
+        .input-disabled {
+            background-color: #f5f5f5;
+            color: #999;
+        }
+
+        .form-hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #909399;
+            line-height: 1.5;
+        }
+
+        .checkbox-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            padding: 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background-color: white;
+            min-height: 44px;
+            box-sizing: border-box;
+        }
+
+        .checkbox-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #606266;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .checkbox-item input {
+            margin: 0;
+        }
+
+        .station-table {
+            min-width: 1680px;
+        }
+
+        .station-table th,
+        .station-table td {
+            white-space: nowrap;
+        }
+
+        .station-table .wrap-text {
+            white-space: normal;
+            line-height: 1.6;
+            min-width: 180px;
+        }
+
+        .station-table .sticky-action-column,
+        .station-table .sticky-action-cell {
+            position: sticky;
+            right: 0;
+            box-shadow: -8px 0 12px -12px rgba(15, 23, 42, 0.35);
+        }
+
+        .station-table .sticky-action-column {
+            background-color: #f5f7fa;
+            z-index: 3;
+        }
+
+        .station-table .sticky-action-cell {
+            background-color: white;
+            z-index: 2;
+        }
+
+        .station-table tbody tr:hover .sticky-action-cell {
+            background-color: #f8f9ff;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .confirm-text {
+            color: #606266;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 900px) {
+            .sub-nav-tabs {
+                padding: 0 10px;
+            }
+
+            .tab-item {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+
+            .query-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .query-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+
+            .query-actions {
+                margin-left: 0;
+                justify-content: flex-start;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .section-actions {
+                order: 0;
+                margin-right: 0;
+            }
+
+            .blank-body {
+                min-height: calc(100vh - 135px);
+            }
+
+            .blank-body.compact {
+                min-height: calc(100vh - 215px);
+            }
+
+            .modal-content.modal-large {
+                width: 94%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="sub-nav-tabs">
+            <div class="tab-item active" data-tab="product" onclick="switchTab('product')">产品管理</div>
+            <div class="tab-item" data-tab="equipment" onclick="switchTab('equipment')">设备管理</div>
+            <div class="tab-item" data-tab="line" onclick="switchTab('line')">产线管理</div>
+            <div class="tab-item" data-tab="process" onclick="switchTab('process')">工序管理</div>
+            <div class="tab-item" data-tab="point" onclick="switchTab('point')">点位管理</div>
+            <div class="tab-item" data-tab="station" onclick="switchTab('station')">工位管理</div>
+        </div>
+
+        <div id="product-content" class="tab-content active">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>产品编码/产品名称:</label>
+                                <input type="text" placeholder="请输入产品编码或产品名称" class="query-input" id="productKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>产品类型:</label>
+                                <select class="query-select" id="productTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="原材料">原材料</option>
+                                    <option value="半成品">半成品</option>
+                                    <option value="成品">成品</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="productStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryProducts()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetProductQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openProductEditor('create')">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 22%;">产品编码</th>
+                                <th style="width: 24%;">产品名称</th>
+                                <th style="width: 18%;">产品类型</th>
+                                <th style="width: 14%;">启用状态</th>
+                                <th style="width: 22%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="equipment-content" class="tab-content">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>设备编码/设备名称:</label>
+                                <input type="text" placeholder="请输入设备编码或设备名称" class="query-input" id="equipmentKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>设备类型:</label>
+                                <select class="query-select" id="equipmentTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="堆垛机">堆垛机</option>
+                                    <option value="换盘机">换盘机</option>
+                                    <option value="拔钉设备">拔钉设备</option>
+                                    <option value="拘束机">拘束机</option>
+                                    <option value="化成设备">化成设备</option>
+                                    <option value="插钉设备">插钉设备</option>
+                                    <option value="分容设备">分容设备</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="equipmentStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryEquipments()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetEquipmentQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openEquipmentEditor('create')">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">设备编码</th>
+                                <th style="width: 22%;">设备名称</th>
+                                <th style="width: 22%;">设备类型</th>
+                                <th style="width: 14%;">启用状态</th>
+                                <th style="width: 22%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="line-content" class="tab-content">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>产线编码/产线名称:</label>
+                                <input type="text" placeholder="请输入产线编码或产线名称" class="query-input" id="lineKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="lineStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryLines()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetLineQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openLineEditor('create')">新增</button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 26%;">产线编码</th>
+                                <th style="width: 32%;">产线名称</th>
+                                <th style="width: 18%;">启用状态</th>
+                                <th style="width: 24%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lineTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="process-content" class="tab-content">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>工序编码/工序名称:</label>
+                                <input type="text" placeholder="请输入工序编码或工序名称" class="query-input" id="processKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="processStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryProcesses()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetProcessQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openProcessEditor('create')">新增</button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 24%;">工序编码</th>
+                                <th style="width: 32%;">工序名称</th>
+                                <th style="width: 18%;">启用状态</th>
+                                <th style="width: 26%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="processTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="point-content" class="tab-content">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>点位编码/点位名称:</label>
+                                <input type="text" placeholder="请输入点位编码或点位名称" class="query-input" id="pointKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>点位类型:</label>
+                                <select class="query-select" id="pointTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="入库口">入库口</option>
+                                    <option value="出库口">出库口</option>
+                                    <option value="出入库口">出入库口</option>
+                                    <option value="入库台">入库台</option>
+                                    <option value="出库台">出库台</option>
+                                    <option value="出入库台">出入库台</option>
+                                    <option value="工作台">工作台</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryPoints()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetPointQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openPointEditor('create')">新增</button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 26%;">点位编码</th>
+                                <th style="width: 32%;">点位名称</th>
+                                <th style="width: 22%;">点位类型</th>
+                                <th style="width: 20%;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pointTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="station-content" class="tab-content">
+            <div class="basic-config-content">
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>工位编码/工位名称:</label>
+                                <input type="text" placeholder="请输入工位编码或工位名称" class="query-input" id="stationKeywordQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>工位类型:</label>
+                                <select class="query-select" id="stationTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="产线工位">产线工位</option>
+                                    <option value="立库工位">立库工位</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>所属产线:</label>
+                                <select class="query-select" id="stationLineQuery">
+                                    <option value="">全部</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>工序名称:</label>
+                                <select class="query-select" id="stationProcessQuery">
+                                    <option value="">全部</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="stationStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" type="button" onclick="queryStations()">查询</button>
+                                <button class="btn btn-secondary" type="button" onclick="resetStationQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area"></div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" type="button" onclick="openStationEditor('create')">新增</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table station-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10%;">工位编码</th>
+                                    <th style="width: 11%;">工位名称</th>
+                                    <th style="width: 9%;">工位类型</th>
+                                    <th style="width: 9%;">静置时间(min)</th>
+                                    <th style="width: 13%;">所属产线</th>
+                                    <th style="width: 11%;">工序名称</th>
+                                    <th style="width: 14%;">设备名称</th>
+                                    <th style="width: 11%;">上料点位</th>
+                                    <th style="width: 11%;">下料点位</th>
+                                    <th style="width: 7%;">启用状态</th>
+                                    <th class="sticky-action-column" style="width: 12%;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stationTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="productEditorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="productEditorTitle">新增产品</h4>
+                <button class="close" type="button" onclick="closeModal('productEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>产品编码 <span class="required">*</span>:</label>
+                    <input type="text" id="productCodeInput" class="form-input" placeholder="请输入产品编码">
+                </div>
+                <div class="form-group">
+                    <label>产品名称 <span class="required">*</span>:</label>
+                    <input type="text" id="productNameInput" class="form-input" placeholder="请输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label>产品类型 <span class="required">*</span>:</label>
+                    <select id="productTypeInput" class="form-select">
+                        <option value="">请选择产品类型</option>
+                        <option value="原材料">原材料</option>
+                        <option value="半成品">半成品</option>
+                        <option value="成品">成品</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('productEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitProductEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="productDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除产品</h4>
+                <button class="close" type="button" onclick="closeModal('productDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="productDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('productDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteProduct()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="equipmentEditorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="equipmentEditorTitle">新增设备</h4>
+                <button class="close" type="button" onclick="closeModal('equipmentEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>设备编码 <span class="required">*</span>:</label>
+                    <input type="text" id="equipmentCodeInput" class="form-input" placeholder="请输入设备编码">
+                </div>
+                <div class="form-group">
+                    <label>设备名称 <span class="required">*</span>:</label>
+                    <input type="text" id="equipmentNameInput" class="form-input" placeholder="请输入设备名称">
+                </div>
+                <div class="form-group">
+                    <label>设备类型 <span class="required">*</span>:</label>
+                    <select id="equipmentTypeInput" class="form-select">
+                        <option value="">请选择设备类型</option>
+                        <option value="堆垛机">堆垛机</option>
+                        <option value="换盘机">换盘机</option>
+                        <option value="拔钉设备">拔钉设备</option>
+                        <option value="拘束机">拘束机</option>
+                        <option value="化成设备">化成设备</option>
+                        <option value="插钉设备">插钉设备</option>
+                        <option value="分容设备">分容设备</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('equipmentEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitEquipmentEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="equipmentDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除设备</h4>
+                <button class="close" type="button" onclick="closeModal('equipmentDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="equipmentDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('equipmentDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteEquipment()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lineEditorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="lineEditorTitle">新增产线</h4>
+                <button class="close" type="button" onclick="closeModal('lineEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>产线编码 <span class="required">*</span>:</label>
+                    <input type="text" id="lineCodeInput" class="form-input" placeholder="请输入产线编码">
+                </div>
+                <div class="form-group">
+                    <label>产线名称 <span class="required">*</span>:</label>
+                    <input type="text" id="lineNameInput" class="form-input" placeholder="请输入产线名称">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('lineEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitLineEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lineDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除产线</h4>
+                <button class="close" type="button" onclick="closeModal('lineDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="lineDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('lineDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteLine()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="processEditorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="processEditorTitle">新增工序</h4>
+                <button class="close" type="button" onclick="closeModal('processEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>工序编码 <span class="required">*</span>:</label>
+                    <input type="text" id="processCodeInput" class="form-input" placeholder="请输入工序编码">
+                </div>
+                <div class="form-group">
+                    <label>工序名称 <span class="required">*</span>:</label>
+                    <input type="text" id="processNameInput" class="form-input" placeholder="请输入工序名称">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('processEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitProcessEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="processDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除工序</h4>
+                <button class="close" type="button" onclick="closeModal('processDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="processDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('processDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteProcess()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pointEditorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="pointEditorTitle">新增点位</h4>
+                <button class="close" type="button" onclick="closeModal('pointEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>点位编码 <span class="required">*</span>:</label>
+                    <input type="text" id="pointCodeInput" class="form-input" placeholder="请输入点位编码">
+                </div>
+                <div class="form-group">
+                    <label>点位名称 <span class="required">*</span>:</label>
+                    <input type="text" id="pointNameInput" class="form-input" placeholder="请输入点位名称">
+                </div>
+                <div class="form-group">
+                    <label>点位类型 <span class="required">*</span>:</label>
+                    <select id="pointTypeInput" class="form-select">
+                        <option value="">请选择点位类型</option>
+                        <option value="入库口">入库口</option>
+                        <option value="出库口">出库口</option>
+                        <option value="出入库口">出入库口</option>
+                        <option value="入库台">入库台</option>
+                        <option value="出库台">出库台</option>
+                        <option value="出入库台">出入库台</option>
+                        <option value="工作台">工作台</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('pointEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitPointEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pointDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除点位</h4>
+                <button class="close" type="button" onclick="closeModal('pointDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="pointDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('pointDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeletePoint()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stationEditorModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h4 id="stationEditorTitle">新增工位</h4>
+                <button class="close" type="button" onclick="closeModal('stationEditorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>工位编码 <span class="required">*</span>:</label>
+                        <input type="text" id="stationCodeInput" class="form-input" placeholder="请输入工位编码">
+                    </div>
+                    <div class="form-group">
+                        <label>工位名称 <span class="required">*</span>:</label>
+                        <input type="text" id="stationNameInput" class="form-input" placeholder="请输入工位名称">
+                    </div>
+                    <div class="form-group">
+                        <label>工位类型 <span class="required">*</span>:</label>
+                        <select id="stationTypeInput" class="form-select" onchange="updateStationDwellField()">
+                            <option value="">请选择工位类型</option>
+                            <option value="产线工位">产线工位</option>
+                            <option value="立库工位">立库工位</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>静置时间设置(min):</label>
+                        <input type="number" id="stationDwellInput" class="form-input input-disabled" placeholder="产线工位无需填写" disabled>
+                        <div class="form-hint" id="stationDwellHint">仅立库工位需填写静置时间。</div>
+                    </div>
+                    <div class="form-group">
+                        <label>所属产线 <span class="required">*</span>:</label>
+                        <select id="stationLineInput" class="form-select">
+                            <option value="">请选择所属产线</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>工序名称 <span class="required">*</span>:</label>
+                        <select id="stationProcessInput" class="form-select">
+                            <option value="">请选择工序名称</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>设备名称:</label>
+                        <div class="checkbox-panel" id="stationEquipmentGroup"></div>
+                        <div class="form-hint">设备为非必填项，可多选。</div>
+                    </div>
+                    <div class="form-group">
+                        <label>上料点位 <span class="required">*</span>:</label>
+                        <select id="stationLoadPointInput" class="form-select">
+                            <option value="">请选择上料点位</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>下料点位 <span class="required">*</span>:</label>
+                        <select id="stationUnloadPointInput" class="form-select">
+                            <option value="">请选择下料点位</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('stationEditorModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitStationEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stationDeleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>删除工位</h4>
+                <button class="close" type="button" onclick="closeModal('stationDeleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-text" id="stationDeleteMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal('stationDeleteModal')">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitDeleteStation()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [
+            { id: 'PRD001', code: 'YL-001', name: '极片基材', type: '原材料', status: 'enabled', statusName: '启用', hasBusinessData: false },
+            { id: 'PRD002', code: 'HB-001', name: '预组装电芯', type: '半成品', status: 'enabled', statusName: '启用', hasBusinessData: true },
+            { id: 'PRD003', code: 'CP-001', name: '化成成品电芯', type: '成品', status: 'enabled', statusName: '启用', hasBusinessData: true },
+            { id: 'PRD004', code: 'CP-002', name: '分容成品电芯', type: '成品', status: 'disabled', statusName: '禁用', hasBusinessData: false }
+        ];
+
+        let currentProducts = [...allProducts];
+        let productEditorMode = 'create';
+        let editingProductId = '';
+        let deletingProductId = '';
+        let allEquipments = [
+            { id: 'EQP001', code: 'DEV-SRM-01', name: '堆垛机01', type: '堆垛机', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'EQP002', code: 'DEV-HP-01', name: '换盘机01', type: '换盘机', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'EQP003', code: 'DEV-BD-01', name: '拔钉设备01', type: '拔钉设备', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'EQP004', code: 'DEV-JS-01', name: '拘束机01', type: '拘束机', status: 'disabled', statusName: '禁用', hasStationBinding: false },
+            { id: 'EQP005', code: 'DEV-HC-01', name: '化成设备01', type: '化成设备', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'EQP006', code: 'DEV-CD-01', name: '插钉设备01', type: '插钉设备', status: 'enabled', statusName: '启用', hasStationBinding: false },
+            { id: 'EQP007', code: 'DEV-FR-01', name: '分容设备01', type: '分容设备', status: 'enabled', statusName: '启用', hasStationBinding: true }
+        ];
+        let currentEquipments = [...allEquipments];
+        let equipmentEditorMode = 'create';
+        let editingEquipmentId = '';
+        let deletingEquipmentId = '';
+        let allLines = [
+            { id: 'LINE001', code: 'LINE-HC-01', name: '化成一线', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'LINE002', code: 'LINE-HC-02', name: '化成二线', status: 'enabled', statusName: '启用', hasStationBinding: true },
+            { id: 'LINE003', code: 'LINE-FR-01', name: '分容一线', status: 'disabled', statusName: '禁用', hasStationBinding: false },
+            { id: 'LINE004', code: 'LINE-FR-02', name: '分容二线', status: 'enabled', statusName: '启用', hasStationBinding: true }
+        ];
+        let currentLines = [...allLines];
+        let lineEditorMode = 'create';
+        let editingLineId = '';
+        let deletingLineId = '';
+        let allProcesses = [
+            { id: 'PROC001', code: 'PROC-HTJZ1', name: '高温静置1', isWarehouseProcess: '是', status: 'enabled', statusName: '启用', hasRouteBinding: true },
+            { id: 'PROC002', code: 'PROC-HPZS', name: '换盘（注塑换拘束）', isWarehouseProcess: '否', status: 'enabled', statusName: '启用', hasRouteBinding: true },
+            { id: 'PROC003', code: 'PROC-JS', name: '拘束', isWarehouseProcess: '否', status: 'enabled', statusName: '启用', hasRouteBinding: true },
+            { id: 'PROC004', code: 'PROC-HC', name: '化成', isWarehouseProcess: '否', status: 'disabled', statusName: '禁用', hasRouteBinding: false },
+            { id: 'PROC005', code: 'PROC-HTJZ2', name: '高温静置2', isWarehouseProcess: '是', status: 'enabled', statusName: '启用', hasRouteBinding: true }
+        ];
+        let currentProcesses = [...allProcesses];
+        let processEditorMode = 'create';
+        let editingProcessId = '';
+        let deletingProcessId = '';
+        let allPoints = [
+            { id: 'POINT001', code: 'POINT-IN-01', name: '入库口01', type: '入库口', hasStationBinding: true },
+            { id: 'POINT002', code: 'POINT-OUT-01', name: '出库口01', type: '出库口', hasStationBinding: true },
+            { id: 'POINT003', code: 'POINT-IO-01', name: '出入库口01', type: '出入库口', hasStationBinding: false },
+            { id: 'POINT004', code: 'POINT-PLT-IN-01', name: '入库台01', type: '入库台', hasStationBinding: true },
+            { id: 'POINT005', code: 'POINT-PLT-OUT-01', name: '出库台01', type: '出库台', hasStationBinding: false },
+            { id: 'POINT006', code: 'POINT-PLT-IO-01', name: '出入库台01', type: '出入库台', hasStationBinding: true },
+            { id: 'POINT007', code: 'POINT-WS-01', name: '工作台01', type: '工作台', hasStationBinding: true }
+        ];
+        let currentPoints = [...allPoints];
+        let pointEditorMode = 'create';
+        let editingPointId = '';
+        let deletingPointId = '';
+        let allStations = [
+            { id: 'STN001', code: 'STN-HT-01', name: '高温静置1工位', type: '立库工位', dwellMinutes: '720', lineId: 'LINE001', processId: 'PROC001', equipmentIds: ['EQP001'], loadPointId: 'POINT004', unloadPointId: 'POINT002', status: 'enabled', statusName: '启用', hasBusinessData: true },
+            { id: 'STN002', code: 'STN-HP-01', name: '换盘缓冲工位', type: '产线工位', dwellMinutes: '', lineId: 'LINE001', processId: 'PROC002', equipmentIds: ['EQP002'], loadPointId: 'POINT007', unloadPointId: 'POINT006', status: 'enabled', statusName: '启用', hasBusinessData: true },
+            { id: 'STN003', code: 'STN-JS-01', name: '拘束工位', type: '产线工位', dwellMinutes: '', lineId: 'LINE002', processId: 'PROC003', equipmentIds: ['EQP003'], loadPointId: 'POINT006', unloadPointId: 'POINT007', status: 'enabled', statusName: '启用', hasBusinessData: false },
+            { id: 'STN004', code: 'STN-HC-01', name: '化成工位', type: '产线工位', dwellMinutes: '', lineId: 'LINE004', processId: 'PROC004', equipmentIds: ['EQP005', 'EQP007'], loadPointId: 'POINT001', unloadPointId: 'POINT006', status: 'disabled', statusName: '禁用', hasBusinessData: true },
+            { id: 'STN005', code: 'STN-HT-02', name: '高温静置2工位', type: '立库工位', dwellMinutes: '600', lineId: 'LINE002', processId: 'PROC005', equipmentIds: [], loadPointId: 'POINT004', unloadPointId: 'POINT002', status: 'enabled', statusName: '启用', hasBusinessData: false }
+        ];
+        let currentStations = [...allStations];
+        let stationEditorMode = 'create';
+        let editingStationId = '';
+        let deletingStationId = '';
+
+        function populateSelectOptions(selectId, items, defaultLabel, formatter) {
+            const select = document.getElementById(selectId);
+
+            if (!select) {
+                return;
+            }
+
+            const currentValue = select.value;
+            const optionHtml = items.map(item => `<option value="${item.id}">${formatter(item)}</option>`).join('');
+            select.innerHTML = `<option value="">${defaultLabel}</option>${optionHtml}`;
+            select.value = items.some(item => item.id === currentValue) ? currentValue : '';
+        }
+
+        function getLineDisplay(lineId) {
+            const line = allLines.find(item => item.id === lineId);
+            return line ? `${line.code} - ${line.name}` : '-';
+        }
+
+        function getProcessName(processId) {
+            const process = allProcesses.find(item => item.id === processId);
+            return process ? process.name : '-';
+        }
+
+        function getPointDisplay(pointId) {
+            const point = allPoints.find(item => item.id === pointId);
+            return point ? `${point.code} - ${point.name}` : '-';
+        }
+
+        function getEquipmentDisplay(equipmentIds = []) {
+            const names = equipmentIds.map(id => {
+                const equipment = allEquipments.find(item => item.id === id);
+                return equipment ? equipment.name : '';
+            }).filter(Boolean);
+
+            return names.length ? names.join('、') : '-';
+        }
+
+        function getSelectedStationEquipmentIds() {
+            const inputs = document.querySelectorAll('#stationEquipmentGroup input[type="checkbox"]:checked');
+            return Array.from(inputs).map(input => input.value);
+        }
+
+        function renderStationEquipmentGroup(selectedIds = []) {
+            const group = document.getElementById('stationEquipmentGroup');
+
+            if (!group) {
+                return;
+            }
+
+            if (!allEquipments.length) {
+                group.innerHTML = '<span class="form-hint">暂无可选设备</span>';
+                return;
+            }
+
+            group.innerHTML = allEquipments.map(equipment => `
+                <label class="checkbox-item">
+                    <input type="checkbox" value="${equipment.id}" ${selectedIds.includes(equipment.id) ? 'checked' : ''}>
+                    <span>${equipment.code} - ${equipment.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function refreshStationReferenceOptions() {
+            populateSelectOptions('stationLineQuery', allLines, '全部', line => `${line.code} - ${line.name}`);
+            populateSelectOptions('stationProcessQuery', allProcesses, '全部', process => process.name);
+            populateSelectOptions('stationLineInput', allLines, '请选择所属产线', line => `${line.code} - ${line.name}`);
+            populateSelectOptions('stationProcessInput', allProcesses, '请选择工序名称', process => process.name);
+            populateSelectOptions('stationLoadPointInput', allPoints, '请选择上料点位', point => `${point.code} - ${point.name}`);
+            populateSelectOptions('stationUnloadPointInput', allPoints, '请选择下料点位', point => `${point.code} - ${point.name}`);
+        }
+
+        function refreshReferenceBindingStates() {
+            const boundLineIds = new Set();
+            const boundEquipmentIds = new Set();
+            const boundPointIds = new Set();
+
+            allStations.forEach(station => {
+                if (station.lineId) {
+                    boundLineIds.add(station.lineId);
+                }
+
+                (station.equipmentIds || []).forEach(id => boundEquipmentIds.add(id));
+
+                if (station.loadPointId) {
+                    boundPointIds.add(station.loadPointId);
+                }
+
+                if (station.unloadPointId) {
+                    boundPointIds.add(station.unloadPointId);
+                }
+            });
+
+            allLines.forEach(line => {
+                line.hasStationBinding = boundLineIds.has(line.id);
+            });
+
+            allEquipments.forEach(equipment => {
+                equipment.hasStationBinding = boundEquipmentIds.has(equipment.id);
+            });
+
+            allPoints.forEach(point => {
+                point.hasStationBinding = boundPointIds.has(point.id);
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.querySelector(`.tab-item[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-content`).classList.add('active');
+        }
+
+        function getProductTypeClass(type) {
+            if (type === '原材料') {
+                return 'raw';
+            }
+            if (type === '半成品') {
+                return 'semi';
+            }
+            return 'finished';
+        }
+
+        function renderProductTable(products) {
+            const tbody = document.getElementById('productTableBody');
+            tbody.innerHTML = '';
+
+            if (!products.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-row">暂无符合条件的产品数据</td></tr>';
+                return;
+            }
+
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td><span class="type-badge ${getProductTypeClass(product.type)}">${product.type}</span></td>
+                    <td><span class="status-badge ${product.status}">${product.statusName}</span></td>
+                    <td>
+                        <a href="#" class="action-link" onclick="openProductEditor('edit', '${product.id}')">编辑</a>
+                        <a href="#" class="action-link ${product.status === 'disabled' ? 'enable' : ''}" onclick="toggleProductStatus('${product.id}')">${product.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="openDeleteProductModal('${product.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryProducts() {
+            const keyword = document.getElementById('productKeywordQuery').value.trim().toLowerCase();
+            const type = document.getElementById('productTypeQuery').value;
+            const status = document.getElementById('productStatusQuery').value;
+
+            currentProducts = allProducts.filter(product => {
+                let match = true;
+
+                if (keyword && !product.code.toLowerCase().includes(keyword) && !product.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (type && product.type !== type) {
+                    match = false;
+                }
+
+                if (status && product.status !== status) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderProductTable(currentProducts);
+        }
+
+        function resetProductQuery() {
+            document.getElementById('productKeywordQuery').value = '';
+            document.getElementById('productTypeQuery').value = '';
+            document.getElementById('productStatusQuery').value = '';
+            currentProducts = [...allProducts];
+            renderProductTable(currentProducts);
+        }
+
+        function renderEquipmentTable(equipments) {
+            const tbody = document.getElementById('equipmentTableBody');
+            tbody.innerHTML = '';
+
+            if (!equipments.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-row">暂无符合条件的设备数据</td></tr>';
+                return;
+            }
+
+            equipments.forEach(equipment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${equipment.code}</td>
+                    <td>${equipment.name}</td>
+                    <td>${equipment.type}</td>
+                    <td><span class="status-badge ${equipment.status}">${equipment.statusName}</span></td>
+                    <td>
+                        <a href="#" class="action-link" onclick="openEquipmentEditor('edit', '${equipment.id}')">编辑</a>
+                        <a href="#" class="action-link ${equipment.status === 'disabled' ? 'enable' : ''}" onclick="toggleEquipmentStatus('${equipment.id}')">${equipment.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="openDeleteEquipmentModal('${equipment.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryEquipments() {
+            const keyword = document.getElementById('equipmentKeywordQuery').value.trim().toLowerCase();
+            const type = document.getElementById('equipmentTypeQuery').value;
+            const status = document.getElementById('equipmentStatusQuery').value;
+
+            currentEquipments = allEquipments.filter(equipment => {
+                let match = true;
+
+                if (keyword && !equipment.code.toLowerCase().includes(keyword) && !equipment.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (type && equipment.type !== type) {
+                    match = false;
+                }
+
+                if (status && equipment.status !== status) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderEquipmentTable(currentEquipments);
+        }
+
+        function resetEquipmentQuery() {
+            document.getElementById('equipmentKeywordQuery').value = '';
+            document.getElementById('equipmentTypeQuery').value = '';
+            document.getElementById('equipmentStatusQuery').value = '';
+            currentEquipments = [...allEquipments];
+            renderEquipmentTable(currentEquipments);
+        }
+
+        function renderLineTable(lines) {
+            const tbody = document.getElementById('lineTableBody');
+            tbody.innerHTML = '';
+
+            if (!lines.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-row">暂无符合条件的产线数据</td></tr>';
+                return;
+            }
+
+            lines.forEach(line => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${line.code}</td>
+                    <td>${line.name}</td>
+                    <td><span class="status-badge ${line.status}">${line.statusName}</span></td>
+                    <td>
+                        <a href="#" class="action-link" onclick="openLineEditor('edit', '${line.id}')">编辑</a>
+                        <a href="#" class="action-link ${line.status === 'disabled' ? 'enable' : ''}" onclick="toggleLineStatus('${line.id}')">${line.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="openDeleteLineModal('${line.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryLines() {
+            const keyword = document.getElementById('lineKeywordQuery').value.trim().toLowerCase();
+            const status = document.getElementById('lineStatusQuery').value;
+
+            currentLines = allLines.filter(line => {
+                let match = true;
+
+                if (keyword && !line.code.toLowerCase().includes(keyword) && !line.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (status && line.status !== status) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderLineTable(currentLines);
+        }
+
+        function resetLineQuery() {
+            document.getElementById('lineKeywordQuery').value = '';
+            document.getElementById('lineStatusQuery').value = '';
+            currentLines = [...allLines];
+            renderLineTable(currentLines);
+        }
+
+        function getWarehouseProcessClass(value) {
+            return value === '是' ? 'yes' : 'no';
+        }
+
+        function renderProcessTable(processes) {
+            const tbody = document.getElementById('processTableBody');
+            tbody.innerHTML = '';
+
+            if (!processes.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-row">暂无符合条件的工序数据</td></tr>';
+                return;
+            }
+
+            processes.forEach(process => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${process.code}</td>
+                    <td>${process.name}</td>
+                    <td><span class="status-badge ${process.status}">${process.statusName}</span></td>
+                    <td>
+                        <a href="#" class="action-link" onclick="openProcessEditor('edit', '${process.id}')">编辑</a>
+                        <a href="#" class="action-link ${process.status === 'disabled' ? 'enable' : ''}" onclick="toggleProcessStatus('${process.id}')">${process.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="openDeleteProcessModal('${process.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryProcesses() {
+            const keyword = document.getElementById('processKeywordQuery').value.trim().toLowerCase();
+            const status = document.getElementById('processStatusQuery').value;
+
+            currentProcesses = allProcesses.filter(process => {
+                let match = true;
+
+                if (keyword && !process.code.toLowerCase().includes(keyword) && !process.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (status && process.status !== status) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderProcessTable(currentProcesses);
+        }
+
+        function resetProcessQuery() {
+            document.getElementById('processKeywordQuery').value = '';
+            document.getElementById('processStatusQuery').value = '';
+            currentProcesses = [...allProcesses];
+            renderProcessTable(currentProcesses);
+        }
+
+        function renderPointTable(points) {
+            const tbody = document.getElementById('pointTableBody');
+            tbody.innerHTML = '';
+
+            if (!points.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-row">暂无符合条件的点位数据</td></tr>';
+                return;
+            }
+
+            points.forEach(point => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${point.code}</td>
+                    <td>${point.name}</td>
+                    <td>${point.type}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="openPointEditor('edit', '${point.id}')">编辑</a>
+                        <a href="#" class="action-link delete" onclick="openDeletePointModal('${point.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryPoints() {
+            const keyword = document.getElementById('pointKeywordQuery').value.trim().toLowerCase();
+            const type = document.getElementById('pointTypeQuery').value;
+
+            currentPoints = allPoints.filter(point => {
+                let match = true;
+
+                if (keyword && !point.code.toLowerCase().includes(keyword) && !point.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (type && point.type !== type) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderPointTable(currentPoints);
+        }
+
+        function resetPointQuery() {
+            document.getElementById('pointKeywordQuery').value = '';
+            document.getElementById('pointTypeQuery').value = '';
+            currentPoints = [...allPoints];
+            renderPointTable(currentPoints);
+        }
+
+        function renderStationTable(stations) {
+            const tbody = document.getElementById('stationTableBody');
+            tbody.innerHTML = '';
+
+            if (!stations.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="empty-row">暂无符合条件的工位数据</td></tr>';
+                return;
+            }
+
+            stations.forEach(station => {
+                const row = document.createElement('tr');
+                const dwellValue = station.type === '立库工位' && station.dwellMinutes !== '' ? station.dwellMinutes : '-';
+
+                row.innerHTML = `
+                    <td>${station.code}</td>
+                    <td>${station.name}</td>
+                    <td>${station.type}</td>
+                    <td>${dwellValue}</td>
+                    <td>${getLineDisplay(station.lineId)}</td>
+                    <td>${getProcessName(station.processId)}</td>
+                    <td class="wrap-text">${getEquipmentDisplay(station.equipmentIds)}</td>
+                    <td>${getPointDisplay(station.loadPointId)}</td>
+                    <td>${getPointDisplay(station.unloadPointId)}</td>
+                    <td><span class="status-badge ${station.status}">${station.statusName}</span></td>
+                    <td class="sticky-action-cell">
+                        <a href="#" class="action-link" onclick="openStationEditor('edit', '${station.id}')">编辑</a>
+                        <a href="#" class="action-link ${station.status === 'disabled' ? 'enable' : ''}" onclick="toggleStationStatus('${station.id}')">${station.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="openDeleteStationModal('${station.id}')">删除</a>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryStations() {
+            const keyword = document.getElementById('stationKeywordQuery').value.trim().toLowerCase();
+            const type = document.getElementById('stationTypeQuery').value;
+            const lineId = document.getElementById('stationLineQuery').value;
+            const processId = document.getElementById('stationProcessQuery').value;
+            const status = document.getElementById('stationStatusQuery').value;
+
+            currentStations = allStations.filter(station => {
+                let match = true;
+
+                if (keyword && !station.code.toLowerCase().includes(keyword) && !station.name.toLowerCase().includes(keyword)) {
+                    match = false;
+                }
+
+                if (type && station.type !== type) {
+                    match = false;
+                }
+
+                if (lineId && station.lineId !== lineId) {
+                    match = false;
+                }
+
+                if (processId && station.processId !== processId) {
+                    match = false;
+                }
+
+                if (status && station.status !== status) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            renderStationTable(currentStations);
+        }
+
+        function resetStationQuery() {
+            document.getElementById('stationKeywordQuery').value = '';
+            document.getElementById('stationTypeQuery').value = '';
+            document.getElementById('stationLineQuery').value = '';
+            document.getElementById('stationProcessQuery').value = '';
+            document.getElementById('stationStatusQuery').value = '';
+            currentStations = [...allStations];
+            renderStationTable(currentStations);
+        }
+
+        function updateStationDwellField() {
+            const type = document.getElementById('stationTypeInput').value;
+            const dwellInput = document.getElementById('stationDwellInput');
+            const hint = document.getElementById('stationDwellHint');
+
+            if (type === '立库工位') {
+                dwellInput.disabled = false;
+                dwellInput.classList.remove('input-disabled');
+                dwellInput.placeholder = '请输入静置时间';
+                hint.textContent = '立库工位需填写静置时间。';
+                return;
+            }
+
+            dwellInput.disabled = true;
+            dwellInput.classList.add('input-disabled');
+            dwellInput.value = '';
+            dwellInput.placeholder = '产线工位无需填写';
+            hint.textContent = '仅立库工位需填写静置时间。';
+        }
+
+        function openProductEditor(mode, id = '') {
+            productEditorMode = mode;
+            editingProductId = id;
+
+            const title = document.getElementById('productEditorTitle');
+            const codeInput = document.getElementById('productCodeInput');
+            const nameInput = document.getElementById('productNameInput');
+            const typeInput = document.getElementById('productTypeInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增产品';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+                typeInput.value = '';
+            } else {
+                const product = allProducts.find(item => item.id === id);
+                if (!product) {
+                    return;
+                }
+
+                title.textContent = '编辑产品';
+                codeInput.value = product.code;
+                codeInput.readOnly = true;
+                nameInput.value = product.name;
+                typeInput.value = product.type;
+            }
+
+            document.getElementById('productEditorModal').style.display = 'flex';
+        }
+
+        function submitProductEditor() {
+            const codeInput = document.getElementById('productCodeInput');
+            const nameInput = document.getElementById('productNameInput');
+            const typeInput = document.getElementById('productTypeInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+            const type = typeInput.value;
+
+            if (!code || !name || !type) {
+                alert('请填写完整信息，产品编码、产品名称、产品类型为必填项');
+                return;
+            }
+
+            if (productEditorMode === 'create') {
+                if (allProducts.find(item => item.code === code)) {
+                    alert('产品编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newProduct = {
+                    id: 'PRD' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    type: type,
+                    status: 'enabled',
+                    statusName: '启用',
+                    hasBusinessData: false
+                };
+
+                allProducts.push(newProduct);
+            } else {
+                const product = allProducts.find(item => item.id === editingProductId);
+                if (!product) {
+                    return;
+                }
+
+                product.name = name;
+                product.type = type;
+            }
+
+            queryProducts();
+            closeModal('productEditorModal');
+        }
+
+        function openEquipmentEditor(mode, id = '') {
+            equipmentEditorMode = mode;
+            editingEquipmentId = id;
+
+            const title = document.getElementById('equipmentEditorTitle');
+            const codeInput = document.getElementById('equipmentCodeInput');
+            const nameInput = document.getElementById('equipmentNameInput');
+            const typeInput = document.getElementById('equipmentTypeInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增设备';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+                typeInput.value = '';
+            } else {
+                const equipment = allEquipments.find(item => item.id === id);
+                if (!equipment) {
+                    return;
+                }
+
+                title.textContent = '编辑设备';
+                codeInput.value = equipment.code;
+                codeInput.readOnly = true;
+                nameInput.value = equipment.name;
+                typeInput.value = equipment.type;
+            }
+
+            document.getElementById('equipmentEditorModal').style.display = 'flex';
+        }
+
+        function submitEquipmentEditor() {
+            const codeInput = document.getElementById('equipmentCodeInput');
+            const nameInput = document.getElementById('equipmentNameInput');
+            const typeInput = document.getElementById('equipmentTypeInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+            const type = typeInput.value;
+
+            if (!code || !name || !type) {
+                alert('请填写完整信息，设备编码、设备名称、设备类型为必填项');
+                return;
+            }
+
+            if (equipmentEditorMode === 'create') {
+                if (allEquipments.find(item => item.code === code)) {
+                    alert('设备编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newEquipment = {
+                    id: 'EQP' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    type: type,
+                    status: 'enabled',
+                    statusName: '启用',
+                    hasStationBinding: false
+                };
+
+                allEquipments.push(newEquipment);
+            } else {
+                const equipment = allEquipments.find(item => item.id === editingEquipmentId);
+                if (!equipment) {
+                    return;
+                }
+
+                equipment.name = name;
+                equipment.type = type;
+            }
+
+            queryEquipments();
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            closeModal('equipmentEditorModal');
+        }
+
+        function openLineEditor(mode, id = '') {
+            lineEditorMode = mode;
+            editingLineId = id;
+
+            const title = document.getElementById('lineEditorTitle');
+            const codeInput = document.getElementById('lineCodeInput');
+            const nameInput = document.getElementById('lineNameInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增产线';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+            } else {
+                const line = allLines.find(item => item.id === id);
+                if (!line) {
+                    return;
+                }
+
+                title.textContent = '编辑产线';
+                codeInput.value = line.code;
+                codeInput.readOnly = true;
+                nameInput.value = line.name;
+            }
+
+            document.getElementById('lineEditorModal').style.display = 'flex';
+        }
+
+        function submitLineEditor() {
+            const codeInput = document.getElementById('lineCodeInput');
+            const nameInput = document.getElementById('lineNameInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+
+            if (!code || !name) {
+                alert('请填写完整信息，产线编码、产线名称为必填项');
+                return;
+            }
+
+            if (lineEditorMode === 'create') {
+                if (allLines.find(item => item.code === code)) {
+                    alert('产线编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newLine = {
+                    id: 'LINE' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    status: 'enabled',
+                    statusName: '启用',
+                    hasStationBinding: false
+                };
+
+                allLines.push(newLine);
+            } else {
+                const line = allLines.find(item => item.id === editingLineId);
+                if (!line) {
+                    return;
+                }
+
+                line.name = name;
+            }
+
+            queryLines();
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            closeModal('lineEditorModal');
+        }
+
+        function openProcessEditor(mode, id = '') {
+            processEditorMode = mode;
+            editingProcessId = id;
+
+            const title = document.getElementById('processEditorTitle');
+            const codeInput = document.getElementById('processCodeInput');
+            const nameInput = document.getElementById('processNameInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增工序';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+            } else {
+                const process = allProcesses.find(item => item.id === id);
+                if (!process) {
+                    return;
+                }
+
+                title.textContent = '编辑工序';
+                codeInput.value = process.code;
+                codeInput.readOnly = true;
+                nameInput.value = process.name;
+            }
+
+            document.getElementById('processEditorModal').style.display = 'flex';
+        }
+
+        function submitProcessEditor() {
+            const codeInput = document.getElementById('processCodeInput');
+            const nameInput = document.getElementById('processNameInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+
+            if (!code || !name) {
+                alert('请填写完整信息，工序编码、工序名称为必填项');
+                return;
+            }
+
+            if (processEditorMode === 'create') {
+                if (allProcesses.find(item => item.code === code)) {
+                    alert('工序编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newProcess = {
+                    id: 'PROC' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    isWarehouseProcess: '否',
+                    status: 'enabled',
+                    statusName: '启用',
+                    hasRouteBinding: false
+                };
+
+                allProcesses.push(newProcess);
+            } else {
+                const process = allProcesses.find(item => item.id === editingProcessId);
+                if (!process) {
+                    return;
+                }
+
+                process.name = name;
+            }
+
+            queryProcesses();
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            closeModal('processEditorModal');
+        }
+
+        function openPointEditor(mode, id = '') {
+            pointEditorMode = mode;
+            editingPointId = id;
+
+            const title = document.getElementById('pointEditorTitle');
+            const codeInput = document.getElementById('pointCodeInput');
+            const nameInput = document.getElementById('pointNameInput');
+            const typeInput = document.getElementById('pointTypeInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增点位';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+                typeInput.value = '';
+            } else {
+                const point = allPoints.find(item => item.id === id);
+                if (!point) {
+                    return;
+                }
+
+                title.textContent = '编辑点位';
+                codeInput.value = point.code;
+                codeInput.readOnly = true;
+                nameInput.value = point.name;
+                typeInput.value = point.type;
+            }
+
+            document.getElementById('pointEditorModal').style.display = 'flex';
+        }
+
+        function submitPointEditor() {
+            const codeInput = document.getElementById('pointCodeInput');
+            const nameInput = document.getElementById('pointNameInput');
+            const typeInput = document.getElementById('pointTypeInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+            const type = typeInput.value;
+
+            if (!code || !name || !type) {
+                alert('请填写完整信息，点位编码、点位名称、点位类型为必填项');
+                return;
+            }
+
+            if (pointEditorMode === 'create') {
+                if (allPoints.find(item => item.code === code)) {
+                    alert('点位编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newPoint = {
+                    id: 'POINT' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    type: type,
+                    hasStationBinding: false
+                };
+
+                allPoints.push(newPoint);
+            } else {
+                const point = allPoints.find(item => item.id === editingPointId);
+                if (!point) {
+                    return;
+                }
+
+                point.name = name;
+                point.type = type;
+            }
+
+            queryPoints();
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            closeModal('pointEditorModal');
+        }
+
+        function openStationEditor(mode, id = '') {
+            stationEditorMode = mode;
+            editingStationId = id;
+
+            refreshStationReferenceOptions();
+
+            const title = document.getElementById('stationEditorTitle');
+            const codeInput = document.getElementById('stationCodeInput');
+            const nameInput = document.getElementById('stationNameInput');
+            const typeInput = document.getElementById('stationTypeInput');
+            const dwellInput = document.getElementById('stationDwellInput');
+            const lineInput = document.getElementById('stationLineInput');
+            const processInput = document.getElementById('stationProcessInput');
+            const loadPointInput = document.getElementById('stationLoadPointInput');
+            const unloadPointInput = document.getElementById('stationUnloadPointInput');
+
+            if (mode === 'create') {
+                title.textContent = '新增工位';
+                codeInput.value = '';
+                codeInput.readOnly = false;
+                nameInput.value = '';
+                typeInput.value = '';
+                dwellInput.value = '';
+                lineInput.value = '';
+                processInput.value = '';
+                loadPointInput.value = '';
+                unloadPointInput.value = '';
+                renderStationEquipmentGroup([]);
+            } else {
+                const station = allStations.find(item => item.id === id);
+                if (!station) {
+                    return;
+                }
+
+                title.textContent = '编辑工位';
+                codeInput.value = station.code;
+                codeInput.readOnly = true;
+                nameInput.value = station.name;
+                typeInput.value = station.type;
+                dwellInput.value = station.dwellMinutes;
+                lineInput.value = station.lineId;
+                processInput.value = station.processId;
+                loadPointInput.value = station.loadPointId;
+                unloadPointInput.value = station.unloadPointId;
+                renderStationEquipmentGroup(station.equipmentIds || []);
+            }
+
+            updateStationDwellField();
+            document.getElementById('stationEditorModal').style.display = 'flex';
+        }
+
+        function submitStationEditor() {
+            const codeInput = document.getElementById('stationCodeInput');
+            const nameInput = document.getElementById('stationNameInput');
+            const typeInput = document.getElementById('stationTypeInput');
+            const dwellInput = document.getElementById('stationDwellInput');
+            const lineInput = document.getElementById('stationLineInput');
+            const processInput = document.getElementById('stationProcessInput');
+            const loadPointInput = document.getElementById('stationLoadPointInput');
+            const unloadPointInput = document.getElementById('stationUnloadPointInput');
+
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+            const type = typeInput.value;
+            const dwellMinutes = dwellInput.value.trim();
+            const lineId = lineInput.value;
+            const processId = processInput.value;
+            const loadPointId = loadPointInput.value;
+            const unloadPointId = unloadPointInput.value;
+            const equipmentIds = getSelectedStationEquipmentIds();
+
+            if (!code || !name || !type || !lineId || !processId || !loadPointId || !unloadPointId) {
+                alert('请填写完整信息，工位编码、工位名称、工位类型、所属产线、工序名称、上料点位、下料点位为必填项');
+                return;
+            }
+
+            if (type === '立库工位') {
+                if (dwellMinutes === '' || Number.isNaN(Number(dwellMinutes)) || Number(dwellMinutes) < 0) {
+                    alert('立库工位请填写合法的静置时间');
+                    return;
+                }
+            }
+
+            if (stationEditorMode === 'create') {
+                if (allStations.find(item => item.code === code)) {
+                    alert('工位编码已存在，请使用其他编码');
+                    return;
+                }
+
+                const newStation = {
+                    id: 'STN' + String(Date.now()).slice(-6),
+                    code: code,
+                    name: name,
+                    type: type,
+                    dwellMinutes: type === '立库工位' ? dwellMinutes : '',
+                    lineId: lineId,
+                    processId: processId,
+                    equipmentIds: equipmentIds,
+                    loadPointId: loadPointId,
+                    unloadPointId: unloadPointId,
+                    status: 'enabled',
+                    statusName: '启用',
+                    hasBusinessData: false
+                };
+
+                allStations.push(newStation);
+            } else {
+                const station = allStations.find(item => item.id === editingStationId);
+                if (!station) {
+                    return;
+                }
+
+                station.name = name;
+                station.type = type;
+                station.dwellMinutes = type === '立库工位' ? dwellMinutes : '';
+                station.lineId = lineId;
+                station.processId = processId;
+                station.equipmentIds = equipmentIds;
+                station.loadPointId = loadPointId;
+                station.unloadPointId = unloadPointId;
+            }
+
+            refreshReferenceBindingStates();
+            refreshStationReferenceOptions();
+            queryStations();
+            closeModal('stationEditorModal');
+        }
+
+        function toggleProductStatus(id) {
+            const product = allProducts.find(item => item.id === id);
+            if (!product) {
+                return;
+            }
+
+            const nextStatus = product.status === 'enabled' ? 'disabled' : 'enabled';
+            const actionText = nextStatus === 'enabled' ? '启用' : '禁用';
+
+            if (confirm(`确认${actionText}产品 ${product.code} 吗？`)) {
+                product.status = nextStatus;
+                product.statusName = nextStatus === 'enabled' ? '启用' : '禁用';
+                queryProducts();
+            }
+        }
+
+        function toggleEquipmentStatus(id) {
+            const equipment = allEquipments.find(item => item.id === id);
+            if (!equipment) {
+                return;
+            }
+
+            const nextStatus = equipment.status === 'enabled' ? 'disabled' : 'enabled';
+            const actionText = nextStatus === 'enabled' ? '启用' : '禁用';
+
+            if (confirm(`确认${actionText}设备 ${equipment.code} 吗？`)) {
+                equipment.status = nextStatus;
+                equipment.statusName = nextStatus === 'enabled' ? '启用' : '禁用';
+                queryEquipments();
+            }
+        }
+
+        function toggleLineStatus(id) {
+            const line = allLines.find(item => item.id === id);
+            if (!line) {
+                return;
+            }
+
+            const nextStatus = line.status === 'enabled' ? 'disabled' : 'enabled';
+            const actionText = nextStatus === 'enabled' ? '启用' : '禁用';
+
+            if (confirm(`确认${actionText}产线 ${line.code} 吗？`)) {
+                line.status = nextStatus;
+                line.statusName = nextStatus === 'enabled' ? '启用' : '禁用';
+                queryLines();
+            }
+        }
+
+        function toggleProcessStatus(id) {
+            const process = allProcesses.find(item => item.id === id);
+            if (!process) {
+                return;
+            }
+
+            const nextStatus = process.status === 'enabled' ? 'disabled' : 'enabled';
+            const actionText = nextStatus === 'enabled' ? '启用' : '禁用';
+
+            if (confirm(`确认${actionText}工序 ${process.code} 吗？`)) {
+                process.status = nextStatus;
+                process.statusName = nextStatus === 'enabled' ? '启用' : '禁用';
+                queryProcesses();
+            }
+        }
+
+        function toggleStationStatus(id) {
+            const station = allStations.find(item => item.id === id);
+            if (!station) {
+                return;
+            }
+
+            const nextStatus = station.status === 'enabled' ? 'disabled' : 'enabled';
+            const actionText = nextStatus === 'enabled' ? '启用' : '禁用';
+
+            if (confirm(`确认${actionText}工位 ${station.code} 吗？`)) {
+                station.status = nextStatus;
+                station.statusName = nextStatus === 'enabled' ? '启用' : '禁用';
+                queryStations();
+            }
+        }
+
+        function openDeleteProductModal(id) {
+            const product = allProducts.find(item => item.id === id);
+            if (!product) {
+                return;
+            }
+
+            if (product.hasBusinessData) {
+                alert('若该产品存在业务数据，不可删除');
+                return;
+            }
+
+            deletingProductId = id;
+            document.getElementById('productDeleteMessage').textContent = `确认删除产品 ${product.code} / ${product.name} 吗？删除后将移除该产品信息。`;
+            document.getElementById('productDeleteModal').style.display = 'flex';
+        }
+
+        function openDeleteEquipmentModal(id) {
+            const equipment = allEquipments.find(item => item.id === id);
+            if (!equipment) {
+                return;
+            }
+
+            if (equipment.hasStationBinding) {
+                alert('若该设备已被工位绑定，不可删除');
+                return;
+            }
+
+            deletingEquipmentId = id;
+            document.getElementById('equipmentDeleteMessage').textContent = `确认删除设备 ${equipment.code} / ${equipment.name} 吗？删除后将移除该设备信息。`;
+            document.getElementById('equipmentDeleteModal').style.display = 'flex';
+        }
+
+        function openDeleteLineModal(id) {
+            const line = allLines.find(item => item.id === id);
+            if (!line) {
+                return;
+            }
+
+            if (line.hasStationBinding) {
+                alert('若该产线已被工位绑定，不可删除');
+                return;
+            }
+
+            deletingLineId = id;
+            document.getElementById('lineDeleteMessage').textContent = `确认删除产线 ${line.code} / ${line.name} 吗？删除后将移除该产线信息。`;
+            document.getElementById('lineDeleteModal').style.display = 'flex';
+        }
+
+        function openDeleteProcessModal(id) {
+            const process = allProcesses.find(item => item.id === id);
+            if (!process) {
+                return;
+            }
+
+            if (process.hasRouteBinding) {
+                alert('已被工艺路线绑定的工序不可删除');
+                return;
+            }
+
+            if (allStations.some(item => item.processId === id)) {
+                alert('已被工位绑定的工序不可删除');
+                return;
+            }
+
+            deletingProcessId = id;
+            document.getElementById('processDeleteMessage').textContent = `确认删除工序 ${process.code} / ${process.name} 吗？删除后将移除该工序信息。`;
+            document.getElementById('processDeleteModal').style.display = 'flex';
+        }
+
+        function openDeletePointModal(id) {
+            const point = allPoints.find(item => item.id === id);
+            if (!point) {
+                return;
+            }
+
+            if (point.hasStationBinding) {
+                alert('已被工位绑定的点位不可删除');
+                return;
+            }
+
+            deletingPointId = id;
+            document.getElementById('pointDeleteMessage').textContent = `确认删除点位 ${point.code} / ${point.name} 吗？删除后将移除该点位信息。`;
+            document.getElementById('pointDeleteModal').style.display = 'flex';
+        }
+
+        function openDeleteStationModal(id) {
+            const station = allStations.find(item => item.id === id);
+            if (!station) {
+                return;
+            }
+
+            if (station.hasBusinessData) {
+                alert('若该工位存在业务数据，不可删除');
+                return;
+            }
+
+            deletingStationId = id;
+            document.getElementById('stationDeleteMessage').textContent = `确认删除工位 ${station.code} / ${station.name} 吗？删除后将移除该工位信息。`;
+            document.getElementById('stationDeleteModal').style.display = 'flex';
+        }
+
+        function submitDeleteProduct() {
+            allProducts = allProducts.filter(item => item.id !== deletingProductId);
+            currentProducts = currentProducts.filter(item => item.id !== deletingProductId);
+            closeModal('productDeleteModal');
+            queryProducts();
+        }
+
+        function submitDeleteEquipment() {
+            allEquipments = allEquipments.filter(item => item.id !== deletingEquipmentId);
+            currentEquipments = currentEquipments.filter(item => item.id !== deletingEquipmentId);
+            closeModal('equipmentDeleteModal');
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            queryEquipments();
+        }
+
+        function submitDeleteLine() {
+            allLines = allLines.filter(item => item.id !== deletingLineId);
+            currentLines = currentLines.filter(item => item.id !== deletingLineId);
+            closeModal('lineDeleteModal');
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            queryLines();
+        }
+
+        function submitDeleteProcess() {
+            allProcesses = allProcesses.filter(item => item.id !== deletingProcessId);
+            currentProcesses = currentProcesses.filter(item => item.id !== deletingProcessId);
+            closeModal('processDeleteModal');
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            queryProcesses();
+        }
+
+        function submitDeletePoint() {
+            allPoints = allPoints.filter(item => item.id !== deletingPointId);
+            currentPoints = currentPoints.filter(item => item.id !== deletingPointId);
+            closeModal('pointDeleteModal');
+            refreshStationReferenceOptions();
+            renderStationTable(currentStations);
+            queryPoints();
+        }
+
+        function submitDeleteStation() {
+            allStations = allStations.filter(item => item.id !== deletingStationId);
+            currentStations = currentStations.filter(item => item.id !== deletingStationId);
+            closeModal('stationDeleteModal');
+            refreshReferenceBindingStates();
+            refreshStationReferenceOptions();
+            queryStations();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.addEventListener('click', function(event) {
+            const productEditorModal = document.getElementById('productEditorModal');
+            const productDeleteModal = document.getElementById('productDeleteModal');
+            const equipmentEditorModal = document.getElementById('equipmentEditorModal');
+            const equipmentDeleteModal = document.getElementById('equipmentDeleteModal');
+            const lineEditorModal = document.getElementById('lineEditorModal');
+            const lineDeleteModal = document.getElementById('lineDeleteModal');
+            const processEditorModal = document.getElementById('processEditorModal');
+            const processDeleteModal = document.getElementById('processDeleteModal');
+            const pointEditorModal = document.getElementById('pointEditorModal');
+            const pointDeleteModal = document.getElementById('pointDeleteModal');
+            const stationEditorModal = document.getElementById('stationEditorModal');
+            const stationDeleteModal = document.getElementById('stationDeleteModal');
+
+            if (event.target === productEditorModal) {
+                closeModal('productEditorModal');
+            }
+
+            if (event.target === productDeleteModal) {
+                closeModal('productDeleteModal');
+            }
+
+            if (event.target === equipmentEditorModal) {
+                closeModal('equipmentEditorModal');
+            }
+
+            if (event.target === equipmentDeleteModal) {
+                closeModal('equipmentDeleteModal');
+            }
+
+            if (event.target === lineEditorModal) {
+                closeModal('lineEditorModal');
+            }
+
+            if (event.target === lineDeleteModal) {
+                closeModal('lineDeleteModal');
+            }
+
+            if (event.target === processEditorModal) {
+                closeModal('processEditorModal');
+            }
+
+            if (event.target === processDeleteModal) {
+                closeModal('processDeleteModal');
+            }
+
+            if (event.target === pointEditorModal) {
+                closeModal('pointEditorModal');
+            }
+
+            if (event.target === pointDeleteModal) {
+                closeModal('pointDeleteModal');
+            }
+
+            if (event.target === stationEditorModal) {
+                closeModal('stationEditorModal');
+            }
+
+            if (event.target === stationDeleteModal) {
+                closeModal('stationDeleteModal');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshReferenceBindingStates();
+            refreshStationReferenceOptions();
+            renderProductTable(currentProducts);
+            renderEquipmentTable(currentEquipments);
+            renderLineTable(currentLines);
+            renderProcessTable(currentProcesses);
+            renderPointTable(currentPoints);
+            renderStationTable(currentStations);
+        });
+    </script>
+</body>
+</html>

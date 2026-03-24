@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仓库管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">仓库管理</h2>
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showInboundDialog()">入库操作</button>
+                <button class="btn btn-secondary" onclick="showOutboundDialog()">出库操作</button>
+                <button class="btn btn-success" onclick="refreshWarehouse()">刷新</button>
+            </div>
+        </div>
+
+        <div class="warehouse-content">
+            <!-- 立库状态概览 -->
+            <div class="warehouse-overview">
+                <div class="overview-card">
+                    <h3>立库A区</h3>
+                    <div class="warehouse-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">总货位</span>
+                            <span class="stat-value">1200</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">已占用</span>
+                            <span class="stat-value">856</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">利用率</span>
+                            <span class="stat-value">71.3%</span>
+                        </div>
+                    </div>
+                    <div class="warehouse-visual">
+                        <div class="storage-grid">
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                            </div>
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                            </div>
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overview-card">
+                    <h3>立库B区</h3>
+                    <div class="warehouse-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">总货位</span>
+                            <span class="stat-value">800</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">已占用</span>
+                            <span class="stat-value">623</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">利用率</span>
+                            <span class="stat-value">77.9%</span>
+                        </div>
+                    </div>
+                    <div class="warehouse-visual">
+                        <div class="storage-grid">
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                            </div>
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                            </div>
+                            <div class="storage-row">
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell empty"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                                <div class="storage-cell occupied"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库存明细表 -->
+            <div class="warehouse-table-section">
+                <div class="section-header">
+                    <h3>库存明细</h3>
+                    <div class="search-controls">
+                        <input type="text" placeholder="搜索电芯编号或批次" class="search-input">
+                        <button class="btn btn-primary">搜索</button>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>电芯编号</th>
+                            <th>批次号</th>
+                            <th>工艺状态</th>
+                            <th>存储位置</th>
+                            <th>入库时间</th>
+                            <th>静置时长</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CELL001234</td>
+                            <td>BATCH2024001</td>
+                            <td><span class="status-badge formation">化成中</span></td>
+                            <td>A区-01-05-12</td>
+                            <td>2026-03-18 08:30:15</td>
+                            <td>1小时8分钟</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">查看</button>
+                                <button class="btn btn-sm btn-warning">移库</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CELL001235</td>
+                            <td>BATCH2024001</td>
+                            <td><span class="status-badge grading">分容中</span></td>
+                            <td>B区-02-03-08</td>
+                            <td>2026-03-18 07:45:22</td>
+                            <td>1小时53分钟</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">查看</button>
+                                <button class="btn btn-sm btn-warning">移库</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CELL001236</td>
+                            <td>BATCH2024002</td>
+                            <td><span class="status-badge waiting">静置中</span></td>
+                            <td>A区-03-02-15</td>
+                            <td>2026-03-18 06:20:10</td>
+                            <td>3小时18分钟</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">查看</button>
+                                <button class="btn btn-sm btn-warning">移库</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CELL001237</td>
+                            <td>BATCH2024002</td>
+                            <td><span class="status-badge completed">已完成</span></td>
+                            <td>B区-01-04-20</td>
+                            <td>2026-03-17 22:15:30</td>
+                            <td>11小时23分钟</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">查看</button>
+                                <button class="btn btn-sm btn-success">出库</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .warehouse-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .warehouse-overview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .overview-card h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .warehouse-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .warehouse-visual {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .storage-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .storage-row {
+            display: flex;
+            gap: 5px;
+        }
+
+        .storage-cell {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+        }
+
+        .storage-cell.occupied {
+            background-color: #667eea;
+        }
+
+        .storage-cell.empty {
+            background-color: #e9ecef;
+        }
+
+        .warehouse-table-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.formation {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-badge.grading {
+            background-color: #fce4ec;
+            color: #c2185b;
+        }
+
+        .status-badge.waiting {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-badge.completed {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script>
+        function showInboundDialog() {
+            alert('入库操作对话框');
+        }
+
+        function showOutboundDialog() {
+            alert('出库操作对话框');
+        }
+
+        function refreshWarehouse() {
+            console.log('刷新仓库数据');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS管理系统</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="system-title">WMS管理系统</h1>
+            </div>
+            <nav class="top-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item active">
+                        <a href="#" onclick="loadPage('pages/dashboard.html')" class="nav-link">首页</a>
+                    </li>
+                    <li class="nav-item dropdown" id="basicSettings">
+                        <a href="#" class="nav-link">基础设置</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/basic-config.html')" class="dropdown-item">基础配置</a>
+                            <a href="#" onclick="loadPage('pages/pallet-management.html')" class="dropdown-item">托盘管理</a>
+                            <a href="#" onclick="loadPage('pages/warehouse-config.html')" class="dropdown-item">仓库管理</a>
+                            <a href="#" onclick="loadPage('pages/process-route-config.html')" class="dropdown-item">工艺路线配置</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" onclick="loadPage('pages/task.html')" class="nav-link">任务管理</a>
+                    </li>
+                    <li class="nav-item dropdown" id="operationManagement">
+                        <a href="#" class="nav-link">作业管理</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/group-pallet.html')" class="dropdown-item">组盘作业</a>
+                            <a href="#" onclick="loadPage('pages/ng-sorting.html')" class="dropdown-item">NG分选作业</a>
+                            <a href="#" onclick="loadPage('pages/ng-sorting-records.html')" class="dropdown-item">NG分选记录</a>
+                        </div>
+                    </li>
+                    <li class="nav-item dropdown" id="inventoryInformation">
+                        <a href="#" class="nav-link">库存信息</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/inventory-map.html')" class="dropdown-item">库位地图</a>
+                            <a href="#" onclick="loadPage('pages/inventory-query.html')" class="dropdown-item">库存查询</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" onclick="loadPage('pages/inventory.html')" class="nav-link">库内管理</a>
+                    </li>
+                    <li class="nav-item dropdown" id="visualMonitoring">
+                        <a href="#" class="nav-link">可视化监控</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/stacker-monitor.html')" class="dropdown-item">堆垛机监控</a>
+                            <a href="#" onclick="loadPage('pages/roller-line-monitor.html')" class="dropdown-item">滚筒线监控</a>
+                            <a href="#" onclick="loadPage('pages/visual-equipment-monitor.html')" class="dropdown-item">设备监控</a>
+                            <a href="#" onclick="loadPage('pages/visual-dashboard.html')" class="dropdown-item">可视化大屏</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" onclick="loadPage('pages/reports.html')" class="nav-link">信息报表</a>
+                    </li>
+                    <li class="nav-item dropdown" id="alarmInformation">
+                        <a href="#" class="nav-link">报警信息</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/real-time-alarm.html')" class="dropdown-item">实时报警</a>
+                            <a href="#" onclick="loadPage('pages/history-alarm.html')" class="dropdown-item">历史报警</a>
+                            <a href="#" onclick="loadPage('pages/system-alarm.html')" class="dropdown-item">系统报警</a>
+                        </div>
+                    </li>
+                    <li class="nav-item dropdown" id="systemManagement">
+                        <a href="#" class="nav-link">系统管理</a>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="loadPage('pages/user-management.html')" class="dropdown-item">用户管理</a>
+                            <a href="#" onclick="loadPage('pages/role-management.html')" class="dropdown-item">角色管理</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+            <div class="header-right">
+                <span class="datetime" id="datetime">2026-03-18 09:39:32</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <iframe id="content-frame" src="pages/dashboard.html" frameborder="0"></iframe>
+        </main>
+    </div>
+
+    <script src="scripts/main.js"></script>
+</body>
+</html>

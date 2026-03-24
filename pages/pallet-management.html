@@ -1,0 +1,799 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>托盘管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">托盘管理</h2>
+        </div>
+
+        <div class="pallet-management-content">
+            <!-- 条件查询区域 -->
+            <div class="query-section">
+                <div class="query-form">
+                    <div class="query-row">
+                        <div class="query-item">
+                            <label>托盘编码:</label>
+                            <input type="text" placeholder="请输入托盘编码" class="query-input" id="palletCodeQuery">
+                        </div>
+                        <div class="query-item">
+                            <label>托盘类型:</label>
+                            <select class="query-select" id="palletTypeQuery">
+                                <option value="">全部</option>
+                                <option value="injection">注塑托盘</option>
+                                <option value="binding">拘束托盘</option>
+                            </select>
+                        </div>
+                        <div class="query-item">
+                            <label>启用状态:</label>
+                            <select class="query-select" id="statusQuery">
+                                <option value="">全部</option>
+                                <option value="enabled">启用</option>
+                                <option value="disabled">禁用</option>
+                            </select>
+                        </div>
+                        <div class="query-actions">
+                            <button class="btn btn-primary" onclick="queryPallets()">查询</button>
+                            <button class="btn btn-secondary" onclick="resetQuery()">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信息列表 -->
+            <div class="info-list-section">
+                <div class="section-header">
+                    <div class="section-title-area">
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="showAddDialog()">新增</button>
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>托盘编码</th>
+                            <th>托盘类型</th>
+                            <th>启用状态</th>
+                            <th>创建时间</th>
+                            <th>最后修改时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PLT001</td>
+                            <td><span class="type-badge injection">注塑托盘</span></td>
+                            <td><span class="status-badge enabled">启用</span></td>
+                            <td>2026-03-15 10:30:00</td>
+                            <td>2026-03-18 09:15:00</td>
+                            <td>
+                                <a href="#" class="action-link" onclick="editPallet('PLT001')">编辑</a>
+                                <a href="#" class="action-link" onclick="togglePalletStatus('PLT001', 'enabled')">禁用</a>
+                                <a href="#" class="action-link delete" onclick="deletePallet('PLT001')">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>PLT002</td>
+                            <td><span class="type-badge binding">拘束托盘</span></td>
+                            <td><span class="status-badge enabled">启用</span></td>
+                            <td>2026-03-15 11:20:00</td>
+                            <td>2026-03-17 14:30:00</td>
+                            <td>
+                                <a href="#" class="action-link" onclick="editPallet('PLT002')">编辑</a>
+                                <a href="#" class="action-link" onclick="togglePalletStatus('PLT002', 'enabled')">禁用</a>
+                                <a href="#" class="action-link delete" onclick="deletePallet('PLT002')">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>PLT003</td>
+                            <td><span class="type-badge injection">注塑托盘</span></td>
+                            <td><span class="status-badge disabled">禁用</span></td>
+                            <td>2026-03-14 16:45:00</td>
+                            <td>2026-03-16 08:20:00</td>
+                            <td>
+                                <a href="#" class="action-link" onclick="editPallet('PLT003')">编辑</a>
+                                <a href="#" class="action-link enable" onclick="togglePalletStatus('PLT003', 'disabled')">启用</a>
+                                <a href="#" class="action-link delete" onclick="deletePallet('PLT003')">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>PLT004</td>
+                            <td><span class="type-badge binding">拘束托盘</span></td>
+                            <td><span class="status-badge enabled">启用</span></td>
+                            <td>2026-03-13 09:10:00</td>
+                            <td>2026-03-18 07:45:00</td>
+                            <td>
+                                <a href="#" class="action-link" onclick="editPallet('PLT004')">编辑</a>
+                                <a href="#" class="action-link" onclick="togglePalletStatus('PLT004', 'enabled')">禁用</a>
+                                <a href="#" class="action-link delete" onclick="deletePallet('PLT004')">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 新增托盘对话框 -->
+        <div id="addPalletModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>新增托盘</h4>
+                    <span class="close" onclick="closeModal('addPalletModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>托盘编码:</label>
+                        <input type="text" id="newPalletCode" class="form-input" placeholder="请输入托盘编码">
+                    </div>
+                    <div class="form-group">
+                        <label>托盘类型:</label>
+                        <select id="newPalletType" class="form-select">
+                            <option value="">请选择托盘类型</option>
+                            <option value="injection">注塑托盘</option>
+                            <option value="binding">拘束托盘</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="savePallet()">保存</button>
+                    <button class="btn btn-secondary" onclick="closeModal('addPalletModal')">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑托盘对话框 -->
+        <div id="editPalletModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>编辑托盘信息</h4>
+                    <span class="close" onclick="closeModal('editPalletModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>托盘编码:</label>
+                        <input type="text" id="editPalletCode" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>托盘类型:</label>
+                        <select id="editPalletType" class="form-select">
+                            <option value="injection">注塑托盘</option>
+                            <option value="binding">拘束托盘</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="updatePallet()">保存</button>
+                    <button class="btn btn-secondary" onclick="closeModal('editPalletModal')">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .pallet-management-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .query-form {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .query-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .query-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .query-input,
+        .query-select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .info-list-section {
+            background: white;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .section-title-area {
+            flex: 1;
+        }
+
+        .section-title-area h3 {
+            margin: 0 0 5px 0;
+            color: #606266;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            order: -1;
+            margin-right: 20px;
+        }
+
+        .type-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .type-badge.injection {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .type-badge.binding {
+            background-color: #fce4ec;
+            color: #c2185b;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.enabled {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge.disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* 表格样式优化 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 操作链接样式 */
+        .action-link {
+            color: #4285f4;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .action-link:hover {
+            color: #1976d2;
+            text-decoration: underline;
+        }
+
+        .action-link.delete {
+            color: #ea4335;
+        }
+
+        .action-link.delete:hover {
+            color: #d32f2f;
+        }
+
+        .action-link.enable {
+            color: #34a853;
+        }
+
+        .action-link.enable:hover {
+            color: #2e7d32;
+        }
+
+        .action-link:last-child {
+            margin-right: 0;
+        }
+
+        /* 按钮样式优化 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+            border: 1px solid #4285f4;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ecf5ff;
+            border-color: #b3d8ff;
+            color: #409eff;
+        }
+
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+            border: 1px solid #ff9800;
+        }
+
+        .btn-danger {
+            background-color: #ea4335;
+            color: white;
+            border: 1px solid #ea4335;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            display: block;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .query-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .query-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+            
+            .query-actions {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .section-actions {
+                justify-content: flex-start;
+                order: -1;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+
+    <script>
+        // 模拟托盘数据
+        const allPallets = [
+            {
+                id: 'PLT001',
+                code: 'PLT001',
+                type: 'injection',
+                typeName: '注塑托盘',
+                status: 'enabled',
+                statusName: '启用',
+                createTime: '2026-03-15 10:30:00',
+                updateTime: '2026-03-18 09:15:00'
+            },
+            {
+                id: 'PLT002',
+                code: 'PLT002',
+                type: 'binding',
+                typeName: '拘束托盘',
+                status: 'enabled',
+                statusName: '启用',
+                createTime: '2026-03-15 11:20:00',
+                updateTime: '2026-03-17 14:30:00'
+            },
+            {
+                id: 'PLT003',
+                code: 'PLT003',
+                type: 'injection',
+                typeName: '注塑托盘',
+                status: 'disabled',
+                statusName: '禁用',
+                createTime: '2026-03-14 16:45:00',
+                updateTime: '2026-03-16 08:20:00'
+            },
+            {
+                id: 'PLT004',
+                code: 'PLT004',
+                type: 'binding',
+                typeName: '拘束托盘',
+                status: 'enabled',
+                statusName: '启用',
+                createTime: '2026-03-13 09:10:00',
+                updateTime: '2026-03-18 07:45:00'
+            },
+            {
+                id: 'PLT005',
+                code: 'PLT005',
+                type: 'injection',
+                typeName: '注塑托盘',
+                status: 'enabled',
+                statusName: '启用',
+                createTime: '2026-03-12 14:20:00',
+                updateTime: '2026-03-17 16:10:00'
+            },
+            {
+                id: 'PLT006',
+                code: 'PLT006',
+                type: 'binding',
+                typeName: '拘束托盘',
+                status: 'disabled',
+                statusName: '禁用',
+                createTime: '2026-03-11 11:30:00',
+                updateTime: '2026-03-15 13:45:00'
+            }
+        ];
+
+        // 当前显示的托盘数据
+        let currentPallets = [...allPallets];
+
+        // 页面加载时初始化表格
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPalletTable(currentPallets);
+        });
+
+        // 渲染托盘表格
+        function renderPalletTable(pallets) {
+            const tbody = document.querySelector('.data-table tbody');
+            tbody.innerHTML = '';
+
+            pallets.forEach(pallet => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pallet.code}</td>
+                    <td><span class="type-badge ${pallet.type}">${pallet.typeName}</span></td>
+                    <td><span class="status-badge ${pallet.status}">${pallet.statusName}</span></td>
+                    <td>${pallet.createTime}</td>
+                    <td>${pallet.updateTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editPallet('${pallet.id}')">编辑</a>
+                        <a href="#" class="action-link ${pallet.status === 'enabled' ? '' : 'enable'}" onclick="togglePalletStatus('${pallet.id}', '${pallet.status}')">${pallet.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="deletePallet('${pallet.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindSelectAllEvent();
+        }
+
+        // 查询托盘
+        function queryPallets() {
+            const code = document.getElementById('palletCodeQuery').value.trim();
+            const type = document.getElementById('palletTypeQuery').value;
+            const status = document.getElementById('statusQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredPallets = allPallets.filter(pallet => {
+                let match = true;
+                
+                // 托盘编码模糊匹配
+                if (code && !pallet.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 托盘类型精确匹配
+                if (type && pallet.type !== type) {
+                    match = false;
+                }
+                
+                // 启用状态精确匹配
+                if (status && pallet.status !== status) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentPallets = filteredPallets;
+            renderPalletTable(currentPallets);
+            
+            console.log('查询条件:', { code, type, status });
+            console.log('查询结果:', filteredPallets.length + '条记录');
+        }
+
+        // 重置查询条件
+        function resetQuery() {
+            document.getElementById('palletCodeQuery').value = '';
+            document.getElementById('palletTypeQuery').value = '';
+            document.getElementById('statusQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentPallets = [...allPallets];
+            renderPalletTable(currentPallets);
+        }
+
+        // 绑定全选事件
+        function bindSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAll').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.pallet-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        // 显示新增对话框
+        function showAddDialog() {
+            document.getElementById('addPalletModal').style.display = 'flex';
+        }
+
+        // 编辑托盘
+        function editPallet(palletId) {
+            document.getElementById('editPalletCode').value = palletId;
+            document.getElementById('editPalletType').value = 'injection'; // 模拟数据
+            document.getElementById('editPalletModal').style.display = 'flex';
+        }
+
+        // 删除单个托盘
+        function deletePallet(palletId) {
+            // 检查是否有业务数据
+            const hasBusinessData = Math.random() > 0.5; // 模拟检查
+            if (hasBusinessData) {
+                alert('删除托盘类型：若该类型的托盘存在业务数据（如有库存），不可删除');
+                return;
+            }
+            
+            if (confirm(`确定要删除托盘 ${palletId} 吗？`)) {
+                console.log('删除托盘:', palletId);
+                alert('删除成功');
+            }
+        }
+
+        // 切换托盘状态
+        function togglePalletStatus(palletId, currentStatus) {
+            const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+            const action = newStatus === 'disabled' ? '禁用' : '启用';
+            
+            if (newStatus === 'disabled') {
+                if (confirm('禁用后，该托盘将不可参与出入库移库组盘等一切业务')) {
+                    console.log(`${action}托盘:`, palletId);
+                    alert(`${action}成功`);
+                }
+            } else {
+                console.log(`${action}托盘:`, palletId);
+                alert(`${action}成功`);
+            }
+        }
+
+        // 保存新托盘
+        function savePallet() {
+            const code = document.getElementById('newPalletCode').value;
+            const type = document.getElementById('newPalletType').value;
+            
+            if (!code || !type) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            console.log('新增托盘:', { code, type });
+            alert('保存成功');
+            closeModal('addPalletModal');
+        }
+
+        // 更新托盘
+        function updatePallet() {
+            const code = document.getElementById('editPalletCode').value;
+            const type = document.getElementById('editPalletType').value;
+            
+            console.log('更新托盘:', { code, type });
+            alert('更新成功');
+            closeModal('editPalletModal');
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // 获取选中的托盘
+        function getSelectedPallets() {
+            const checkboxes = document.querySelectorAll('.pallet-checkbox:checked');
+            return Array.from(checkboxes).map(cb => cb.dataset.id);
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

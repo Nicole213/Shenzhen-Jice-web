@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分容管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">分容管理</h2>
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="startGrading()">启动分容</button>
+                <button class="btn btn-warning" onclick="pauseGrading()">暂停任务</button>
+                <button class="btn btn-success" onclick="refreshGrading()">刷新</button>
+            </div>
+        </div>
+
+        <div class="grading-content">
+            <!-- 分容工艺流程图 -->
+            <div class="process-diagram">
+                <h3>分容工艺流程</h3>
+                <div class="grading-flow">
+                    <div class="flow-step">
+                        <div class="step-box active">
+                            <div class="step-title">人工投料</div>
+                            <div class="step-count">15批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box active">
+                            <div class="step-title">常温静置1</div>
+                            <div class="step-count">12批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">分容</div>
+                            <div class="step-count">8批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">常温静置2</div>
+                            <div class="step-count">6批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">DCR</div>
+                            <div class="step-count">4批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">常温静置3</div>
+                            <div class="step-count">3批次</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上层分支流程 -->
+                <div class="grading-flow secondary">
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">人工检盘(注塑换构束)</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-title">人工投复测盘</div>
+                        <div class="step-count">1批次</div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">人工NG挑选</div>
+                            <div class="step-count">1批次</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下层回流流程 -->
+                <div class="grading-flow tertiary">
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">换盘(构束换注塑)</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">人工NG挑选</div>
+                            <div class="step-count">1批次</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最下层出料流程 -->
+                <div class="grading-flow quaternary">
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">出料</div>
+                            <div class="step-count">1批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">SOC</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">OCV3</div>
+                            <div class="step-count">3批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">常温静置5</div>
+                            <div class="step-count">4批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">OCV2</div>
+                            <div class="step-count">5批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">常温静置4</div>
+                            <div class="step-count">6批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">←</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">OCV1</div>
+                            <div class="step-count">7批次</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分容设备状态 -->
+            <div class="equipment-status">
+                <h3>分容设备状态</h3>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>分容设备01</h4>
+                            <span class="status-indicator running"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024004</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">进度:</span>
+                                <span class="value">75%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电压:</span>
+                                <span class="value">3.65V</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电流:</span>
+                                <span class="value">1.2A</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">容量:</span>
+                                <span class="value">2850mAh</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>分容设备02</h4>
+                            <span class="status-indicator running"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024005</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">进度:</span>
+                                <span class="value">45%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电压:</span>
+                                <span class="value">3.72V</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电流:</span>
+                                <span class="value">1.1A</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">容量:</span>
+                                <span class="value">2920mAh</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>DCR测试设备</h4>
+                            <span class="status-indicator idle"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">状态:</span>
+                                <span class="value">待机中</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">温度:</span>
+                                <span class="value">25.3°C</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">湿度:</span>
+                                <span class="value">55%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>OCV测试设备</h4>
+                            <span class="status-indicator running"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024003</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">测试电压:</span>
+                                <span class="value">3.68V</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">测试数量:</span>
+                                <span class="value">156/200</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分容数据统计 -->
+            <div class="grading-stats">
+                <h3>分容数据统计</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h4>今日分容完成</h4>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">1,245</div>
+                            <div class="stat-unit">个电芯</div>
+                            <div class="stat-trend positive">↗ +12.5%</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h4>平均容量</h4>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">2,876</div>
+                            <div class="stat-unit">mAh</div>
+                            <div class="stat-trend positive">↗ +0.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h4>合格率</h4>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">98.2</div>
+                            <div class="stat-unit">%</div>
+                            <div class="stat-trend positive">↗ +0.3%</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h4>NG数量</h4>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">23</div>
+                            <div class="stat-unit">个电芯</div>
+                            <div class="stat-trend negative">↘ -5.2%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分容任务列表 -->
+            <div class="task-management">
+                <h3>分容任务管理</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>任务编号</th>
+                            <th>批次号</th>
+                            <th>工艺步骤</th>
+                            <th>设备</th>
+                            <th>开始时间</th>
+                            <th>预计完成</th>
+                            <th>进度</th>
+                            <th>容量范围</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GTASK001</td>
+                            <td>BATCH2024004</td>
+                            <td>分容</td>
+                            <td>分容设备01</td>
+                            <td>08:15:30</td>
+                            <td>14:15:30</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 75%"></div>
+                                </div>
+                                <span>75%</span>
+                            </td>
+                            <td>2800-2950mAh</td>
+                            <td><span class="status-badge running">进行中</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning">暂停</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>GTASK002</td>
+                            <td>BATCH2024005</td>
+                            <td>分容</td>
+                            <td>分容设备02</td>
+                            <td>09:30:15</td>
+                            <td>15:30:15</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 45%"></div>
+                                </div>
+                                <span>45%</span>
+                            </td>
+                            <td>2850-3000mAh</td>
+                            <td><span class="status-badge running">进行中</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning">暂停</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>GTASK003</td>
+                            <td>BATCH2024003</td>
+                            <td>OCV测试</td>
+                            <td>OCV测试设备</td>
+                            <td>07:45:20</td>
+                            <td>09:45:20</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 78%"></div>
+                                </div>
+                                <span>78%</span>
+                            </td>
+                            <td>3.6-3.8V</td>
+                            <td><span class="status-badge running">进行中</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning">暂停</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .grading-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .grading-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .grading-flow.secondary {
+            margin-top: 30px;
+            justify-content: flex-start;
+        }
+
+        .grading-flow.tertiary {
+            margin-top: 20px;
+            justify-content: flex-start;
+        }
+
+        .grading-flow.quaternary {
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .grading-stats {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .grading-stats h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .stat-header h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stat-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-unit {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-trend.positive {
+            color: #28a745;
+        }
+
+        .stat-trend.negative {
+            color: #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .grading-flow {
+                flex-direction: column;
+            }
+            
+            .flow-connector {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        function startGrading() {
+            alert('启动分容任务');
+        }
+
+        function pauseGrading() {
+            alert('暂停分容任务');
+        }
+
+        function refreshGrading() {
+            console.log('刷新分容数据');
+        }
+    </script>
+</body>
+</html>

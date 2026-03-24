@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>堆垛机监控</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #eef4fb 0%, #f8fbff 46%, #f4f6f9 100%);
+            --panel: rgba(255, 255, 255, 0.96);
+            --line: rgba(145, 158, 171, 0.14);
+            --text-main: #203247;
+            --text-sub: #6f8196;
+            --primary: #2f6fed;
+            --success: #1f8b5e;
+            --warning: #b56b11;
+            --loaded: #82a8ff;
+            --reserved: #ffd27a;
+            --empty: #edf2f7;
+            --track: rgba(47, 111, 237, 0.11);
+            --target: #1fa87f;
+            --bay-width: 56px;
+            --row-height: 38px;
+            --slot-width: 18px;
+            --track-width: 8px;
+            --cell-gap: 1px;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .stacker-monitor-page {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            align-items: flex-end;
+            margin-bottom: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .panel-card {
+            background: var(--panel);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(18, 38, 63, 0.08);
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.16);
+            background: linear-gradient(135deg, rgba(47, 111, 237, 0.07), rgba(255, 255, 255, 0.98));
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .section-desc {
+            margin: 6px 0 0;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-sub);
+        }
+
+        .zone-panel-body {
+            padding: 12px 22px 18px;
+        }
+
+        .zone-switch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .zone-card {
+            border: 1px solid rgba(145, 158, 171, 0.18);
+            border-radius: 18px;
+            padding: 16px 18px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            box-shadow: 0 10px 26px rgba(18, 38, 63, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .zone-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(47, 111, 237, 0.32);
+            box-shadow: 0 16px 28px rgba(47, 111, 237, 0.10);
+        }
+
+        .zone-card.active {
+            border-color: rgba(47, 111, 237, 0.48);
+            background: linear-gradient(180deg, rgba(47, 111, 237, 0.08), rgba(255, 255, 255, 0.98));
+            box-shadow: 0 18px 30px rgba(47, 111, 237, 0.12);
+        }
+
+        .zone-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .zone-badge,
+        .zone-status {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .zone-badge {
+            background: rgba(47, 111, 237, 0.08);
+            color: var(--primary);
+        }
+
+        .zone-status {
+            background: rgba(31, 139, 94, 0.12);
+            color: var(--success);
+        }
+
+        .zone-name {
+            margin-top: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #22364a;
+        }
+
+        .zone-meta {
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .monitor-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .monitor-main,
+        .monitor-sidebar {
+            height: calc(100vh - 96px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .monitor-main .panel-head,
+        .monitor-sidebar .panel-head {
+            flex-shrink: 0;
+        }
+
+        .monitor-body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .legend-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            display: inline-block;
+            box-shadow: inset 0 0 0 1px rgba(32, 50, 71, 0.08);
+        }
+
+        .legend-dot.loaded { background: var(--loaded); }
+        .legend-dot.reserved { background: var(--reserved); }
+        .legend-dot.empty { background: var(--empty); }
+        .legend-dot.track { background: var(--track); }
+        .legend-dot.target { background: var(--target); }
+
+        .scene-shell {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(145, 158, 171, 0.12);
+            background:
+                radial-gradient(circle at top, rgba(47, 111, 237, 0.06), transparent 38%),
+                linear-gradient(180deg, #fbfdff 0%, #f4f8fc 100%);
+            padding: 18px;
+        }
+
+        .scene-meta {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .scene-meta-note {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .scene-kpis {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .scene-kpi {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            box-shadow: 0 6px 16px rgba(18, 38, 63, 0.04);
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .scene-kpi strong {
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .monitor-scene {
+            min-width: calc(20 * var(--bay-width) + 72px);
+        }
+
+        .column-axis {
+            margin-left: 54px;
+            display: grid;
+            grid-template-columns: repeat(20, var(--bay-width));
+            gap: 0;
+            margin-bottom: 8px;
+        }
+
+        .column-axis-item {
+            text-align: center;
+            font-size: 11px;
+            color: #6f8196;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .scene-main {
+            display: grid;
+            grid-template-columns: 54px auto;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .level-axis {
+            display: grid;
+            grid-template-rows: repeat(6, var(--row-height));
+            gap: 0;
+            margin-top: 0;
+        }
+
+        .level-axis-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #6f8196;
+            font-weight: 700;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(145, 158, 171, 0.08);
+        }
+
+        .scene-board-wrap {
+            min-width: calc(20 * var(--bay-width));
+        }
+
+        .scene-band-guide {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--text-sub);
+            font-weight: 700;
+        }
+
+        .scene-band-guide span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .scene-band-guide i {
+            width: 16px;
+            height: 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .guide-left,
+        .guide-right {
+            background: rgba(130, 168, 255, 0.18);
+        }
+
+        .guide-middle {
+            background: rgba(47, 111, 237, 0.08);
+        }
+
+        .scene-board {
+            position: relative;
+            width: calc(20 * var(--bay-width));
+            height: calc(6 * var(--row-height));
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+            background:
+                linear-gradient(180deg, rgba(47, 111, 237, 0.03), transparent),
+                linear-gradient(90deg, rgba(145, 158, 171, 0.06) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(145, 158, 171, 0.06) 1px, transparent 1px),
+                #f8fbff;
+            background-size:
+                100% 100%,
+                var(--bay-width) var(--row-height),
+                var(--bay-width) var(--row-height),
+                auto;
+        }
+
+        .warehouse-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(20, var(--bay-width));
+            grid-template-rows: repeat(6, var(--row-height));
+        }
+
+        .bay-cell {
+            display: grid;
+            grid-template-columns: var(--slot-width) var(--track-width) var(--slot-width);
+            gap: var(--cell-gap);
+            align-items: center;
+            justify-content: start;
+            padding: 3px 0;
+            box-sizing: border-box;
+        }
+
+        .slot,
+        .track-cell {
+            height: calc(var(--row-height) - 6px);
+            border-radius: 6px;
+            transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .slot {
+            box-shadow: inset 0 0 0 1px rgba(32, 50, 71, 0.06);
+        }
+
+        .slot.loaded { background: linear-gradient(180deg, #90b1ff 0%, #6f94ef 100%); }
+        .slot.reserved { background: linear-gradient(180deg, #ffe3a7 0%, #f5c96c 100%); }
+        .slot.empty { background: linear-gradient(180deg, #f4f7fb 0%, #e8eef5 100%); }
+
+        .slot.target {
+            background: linear-gradient(180deg, #4bd6aa 0%, #1fa87f 100%);
+            box-shadow: 0 0 0 1px rgba(31, 168, 127, 0.28), 0 0 0 4px rgba(31, 168, 127, 0.14);
+            transform: scale(1.04);
+        }
+
+        .track-cell {
+            background:
+                linear-gradient(180deg, rgba(47, 111, 237, 0.16), rgba(47, 111, 237, 0.06)),
+                repeating-linear-gradient(180deg, rgba(47, 111, 237, 0.22) 0 4px, rgba(47, 111, 237, 0.04) 4px 8px);
+        }
+
+        .route-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .route-line {
+            fill: none;
+            stroke: #2f6fed;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 10 8;
+            filter: drop-shadow(0 0 6px rgba(47, 111, 237, 0.35));
+            animation: routePulse 1.8s linear infinite;
+        }
+
+        .trail-dot {
+            fill: rgba(47, 111, 237, 0.28);
+            stroke: rgba(255, 255, 255, 0.95);
+            stroke-width: 1.5;
+        }
+
+        .stacker-crane {
+            position: absolute;
+            width: 26px;
+            height: calc(var(--row-height) - 6px);
+            margin-left: -13px;
+            margin-top: calc((var(--row-height) - 6px) / -2);
+            pointer-events: none;
+            transition: left 1.9s cubic-bezier(0.22, 1, 0.36, 1), top 1.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .crane-mast {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: linear-gradient(180deg, #5c7694 0%, #27394a 100%);
+            box-shadow: 0 4px 8px rgba(18, 38, 63, 0.2);
+        }
+
+        .crane-cabin {
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            width: 20px;
+            height: 16px;
+            transform: translateX(-50%);
+            border-radius: 6px;
+            background: linear-gradient(180deg, #f8fbff 0%, #cbd8e6 100%);
+            border: 1px solid rgba(50, 72, 95, 0.16);
+            box-shadow: 0 6px 14px rgba(18, 38, 63, 0.18);
+        }
+
+        .crane-arm {
+            position: absolute;
+            top: 15px;
+            width: 18px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f1c44b 0%, #d79b0f 100%);
+            box-shadow: 0 0 0 1px rgba(181, 107, 17, 0.16), 0 0 10px rgba(215, 155, 15, 0.28);
+            transition: transform 0.6s ease;
+        }
+
+        .crane-arm.left {
+            left: -2px;
+            transform-origin: right center;
+            transform: scaleX(1);
+        }
+
+        .crane-arm.right {
+            right: -2px;
+            transform-origin: left center;
+            transform: scaleX(1);
+        }
+
+        .target-pulse {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            margin-left: -9px;
+            margin-top: -9px;
+            border-radius: 50%;
+            background: rgba(31, 168, 127, 0.18);
+            border: 2px solid rgba(31, 168, 127, 0.55);
+            box-shadow: 0 0 0 10px rgba(31, 168, 127, 0.06);
+            pointer-events: none;
+            animation: targetPulse 1.8s ease-out infinite;
+        }
+
+        .side-body {
+            padding: 18px 20px 22px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .side-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .side-body::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: rgba(111, 129, 150, 0.35);
+        }
+
+        .side-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-card {
+            padding: 14px 14px 13px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(47, 111, 237, 0.06), rgba(255, 255, 255, 0.98));
+            border: 1px solid rgba(145, 158, 171, 0.14);
+            box-shadow: 0 10px 22px rgba(18, 38, 63, 0.04);
+        }
+
+        .info-card span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .info-card strong {
+            display: block;
+            font-size: 15px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .task-panel,
+        .history-panel {
+            border-radius: 18px;
+            border: 1px solid rgba(145, 158, 171, 0.14);
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(18, 38, 63, 0.05);
+        }
+
+        .task-panel + .history-panel {
+            margin-top: 16px;
+        }
+
+        .mini-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 16px 16px 0;
+        }
+
+        .mini-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .refresh-pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(47, 111, 237, 0.08);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .task-grid {
+            padding: 14px 16px 16px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .task-item {
+            padding: 12px;
+            border-radius: 14px;
+            background: #f8fbff;
+            border: 1px solid rgba(145, 158, 171, 0.12);
+        }
+
+        .task-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .task-item strong {
+            display: block;
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 700;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        .history-list {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-entry {
+            position: relative;
+            padding: 14px 14px 14px 18px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #f9fbff 0%, #ffffff 100%);
+            border: 1px solid rgba(145, 158, 171, 0.12);
+        }
+
+        .history-entry::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 14px;
+            bottom: 14px;
+            width: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #2f6fed 0%, #55c6ff 100%);
+        }
+
+        .history-entry-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .history-type {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 0 8px;
+            border-radius: 999px;
+            background: rgba(47, 111, 237, 0.08);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .history-route {
+            font-size: 14px;
+            font-weight: 700;
+            color: #22364a;
+            margin-bottom: 4px;
+        }
+
+        .history-desc {
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--text-sub);
+        }
+
+        @keyframes routePulse {
+            from { stroke-dashoffset: 36; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes targetPulse {
+            0% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.6);
+                opacity: 0.18;
+            }
+        }
+
+        @media (max-width: 1280px) {
+            .monitor-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .monitor-main,
+            .monitor-sidebar {
+                height: auto;
+            }
+
+            .monitor-body,
+            .side-body {
+                overflow: visible;
+            }
+
+            .scene-shell {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .zone-switch-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container.stacker-monitor-page {
+                padding: 14px;
+            }
+
+            .panel-head,
+            .zone-panel-body,
+            .monitor-body,
+            .side-body {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .info-grid,
+            .task-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container stacker-monitor-page">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">堆垛机监控</h2>
+            </div>
+        </div>
+
+        <section class="panel-card">
+            <div class="zone-panel-body">
+                <div id="zoneSwitchGrid" class="zone-switch-grid"></div>
+            </div>
+        </section>
+
+        <div class="monitor-layout">
+            <section class="panel-card monitor-main">
+                <div class="panel-head">
+                    <div>
+                        <h3 id="sceneTitle" class="section-title">高温静置1库区</h3>
+                        <p id="sceneDesc" class="section-desc">堆垛机实时作业轨迹已加载。</p>
+                    </div>
+                    <div class="legend-group">
+                        <span class="legend-item"><i class="legend-dot loaded"></i>实托库位</span>
+                        <span class="legend-item"><i class="legend-dot reserved"></i>待分配库位</span>
+                        <span class="legend-item"><i class="legend-dot empty"></i>空库位</span>
+                        <span class="legend-item"><i class="legend-dot track"></i>巷道</span>
+                        <span class="legend-item"><i class="legend-dot target"></i>当前目标</span>
+                    </div>
+                </div>
+                <div class="monitor-body">
+                    <div class="scene-shell">
+                        <div class="scene-meta">
+                            <div class="scene-kpis">
+                                <div class="scene-kpi"><span>刷新频率</span><strong>3.2 秒</strong></div>
+                                <div class="scene-kpi"><span>当前巷道</span><strong id="sceneLaneInfo">01 巷道</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="monitor-scene">
+                            <div id="columnAxis" class="column-axis"></div>
+                            <div class="scene-main">
+                                <div id="levelAxis" class="level-axis"></div>
+                                <div class="scene-board-wrap">
+                                    <div class="scene-band-guide">
+                                        <span><i class="guide-left"></i>A 排库位</span>
+                                        <span><i class="guide-middle"></i>堆垛机巷道</span>
+                                        <span><i class="guide-right"></i>B 排库位</span>
+                                    </div>
+                                    <div id="sceneBoard" class="scene-board">
+                                        <div id="warehouseGrid" class="warehouse-grid"></div>
+                                        <svg id="routeOverlay" class="route-overlay" preserveAspectRatio="none">
+                                            <polyline id="routePolyline" class="route-line" points=""></polyline>
+                                            <g id="routeTrail"></g>
+                                        </svg>
+                                        <div id="stackerCrane" class="stacker-crane">
+                                            <div class="crane-mast"></div>
+                                            <div id="craneArm" class="crane-arm right"></div>
+                                            <div class="crane-cabin"></div>
+                                        </div>
+                                        <div id="targetPulse" class="target-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-card monitor-sidebar">
+                <div class="panel-head">
+                    <div>
+                        <h3 class="section-title">作业信息</h3>
+                    </div>
+                </div>
+                <div class="side-body">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <span>堆垛机</span>
+                            <strong id="infoStackerName">堆垛机-01</strong>
+                        </div>
+                        <div class="info-card">
+                            <span>当前状态</span>
+                            <strong id="infoTaskStatus">执行中</strong>
+                        </div>
+                        <div class="info-card">
+                            <span>当前坐标</span>
+                            <strong id="infoCurrentPoint">08列 / 05层</strong>
+                        </div>
+                        <div class="info-card">
+                            <span>目标库位</span>
+                            <strong id="infoTargetSlot">A-08-05</strong>
+                        </div>
+                    </div>
+
+                    <div class="task-panel">
+                        <div class="mini-head">
+                            <h4 class="mini-title">当前任务详情</h4>
+                            <span class="refresh-pill">实时更新</span>
+                        </div>
+                        <div class="task-grid">
+                            <div class="task-item">
+                                <span>任务类型</span>
+                                <strong id="infoTaskType">入库</strong>
+                            </div>
+                            <div class="task-item">
+                                <span>巷道 / 排别</span>
+                                <strong id="infoLaneRow">01 巷道 / A排</strong>
+                            </div>
+                            <div class="task-item">
+                                <span>托盘编码</span>
+                                <strong id="infoPalletCode">TP-HT1-0805</strong>
+                            </div>
+                            <div class="task-item">
+                                <span>产品编码</span>
+                                <strong id="infoProductCode">DJC-HTJZ-01</strong>
+                            </div>
+                            <div class="task-item">
+                                <span>轨迹起点</span>
+                                <strong id="infoRouteStart">02列 / 01层</strong>
+                            </div>
+                            <div class="task-item">
+                                <span>轨迹终点</span>
+                                <strong id="infoRouteEnd">08列 / 05层</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="history-panel">
+                        <div class="mini-head">
+                            <h4 class="mini-title">最近轨迹</h4>
+                            <span class="refresh-pill">近 6 条</span>
+                        </div>
+                        <div id="historyList" class="history-list"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const GRID_CONFIG = {
+            columns: 20,
+            levels: 6,
+            bayWidth: 56,
+            rowHeight: 38,
+            slotWidth: 18,
+            trackWidth: 8,
+            gap: 1
+        };
+
+        const REFRESH_INTERVAL = 3200;
+        const areaStates = [
+            {
+                id: 'area-1',
+                areaIndex: 1,
+                areaCode: '库区01',
+                name: '高温静置1库区',
+                stackerName: '堆垛机-01',
+                laneName: '01 巷道',
+                seed: 1,
+                currentPosition: { column: 2, level: 1 },
+                previousPosition: { column: 2, level: 1 },
+                taskIndex: 0,
+                history: [],
+                tasks: [
+                    { type: '入库', side: 'left', rowName: 'A排', column: 4, level: 2, slotCode: 'A-04-02', palletCode: 'TP-HT1-0402', productCode: 'DJC-HTJZ-01' },
+                    { type: '移库', side: 'right', rowName: 'B排', column: 7, level: 5, slotCode: 'B-07-05', palletCode: 'TP-HT1-0705', productCode: 'DJC-HTJZ-03' },
+                    { type: '出库', side: 'left', rowName: 'A排', column: 11, level: 4, slotCode: 'A-11-04', palletCode: 'TP-HT1-1104', productCode: 'DJC-HTJZ-08' },
+                    { type: '入库', side: 'right', rowName: 'B排', column: 15, level: 3, slotCode: 'B-15-03', palletCode: 'TP-HT1-1503', productCode: 'DJC-HTJZ-12' },
+                    { type: '移库', side: 'left', rowName: 'A排', column: 18, level: 6, slotCode: 'A-18-06', palletCode: 'TP-HT1-1806', productCode: 'DJC-HTJZ-19' },
+                    { type: '入库', side: 'right', rowName: 'B排', column: 6, level: 1, slotCode: 'B-06-01', palletCode: 'TP-HT1-0601', productCode: 'DJC-HTJZ-04' },
+                    { type: '出库', side: 'left', rowName: 'A排', column: 10, level: 5, slotCode: 'A-10-05', palletCode: 'TP-HT1-1005', productCode: 'DJC-HTJZ-07' }
+                ]
+            },
+            {
+                id: 'area-2',
+                areaIndex: 2,
+                areaCode: '库区02',
+                name: '高温静置2库区',
+                stackerName: '堆垛机-02',
+                laneName: '02 巷道',
+                seed: 2,
+                currentPosition: { column: 3, level: 2 },
+                previousPosition: { column: 3, level: 2 },
+                taskIndex: 0,
+                history: [],
+                tasks: [
+                    { type: '移库', side: 'right', rowName: 'B排', column: 5, level: 4, slotCode: 'B-05-04', palletCode: 'TP-HT2-0504', productCode: 'DJC-HTJZ-21' },
+                    { type: '入库', side: 'left', rowName: 'A排', column: 9, level: 3, slotCode: 'A-09-03', palletCode: 'TP-HT2-0903', productCode: 'DJC-HTJZ-23' },
+                    { type: '出库', side: 'right', rowName: 'B排', column: 12, level: 6, slotCode: 'B-12-06', palletCode: 'TP-HT2-1206', productCode: 'DJC-HTJZ-27' },
+                    { type: '移库', side: 'left', rowName: 'A排', column: 16, level: 2, slotCode: 'A-16-02', palletCode: 'TP-HT2-1602', productCode: 'DJC-HTJZ-29' },
+                    { type: '入库', side: 'right', rowName: 'B排', column: 19, level: 5, slotCode: 'B-19-05', palletCode: 'TP-HT2-1905', productCode: 'DJC-HTJZ-31' },
+                    { type: '出库', side: 'left', rowName: 'A排', column: 8, level: 1, slotCode: 'A-08-01', palletCode: 'TP-HT2-0801', productCode: 'DJC-HTJZ-22' },
+                    { type: '入库', side: 'right', rowName: 'B排', column: 14, level: 4, slotCode: 'B-14-04', palletCode: 'TP-HT2-1404', productCode: 'DJC-HTJZ-30' }
+                ]
+            },
+            {
+                id: 'area-3',
+                areaIndex: 3,
+                areaCode: '库区03',
+                name: '常温静置库区',
+                stackerName: '堆垛机-03',
+                laneName: '03 巷道',
+                seed: 3,
+                currentPosition: { column: 1, level: 1 },
+                previousPosition: { column: 1, level: 1 },
+                taskIndex: 0,
+                history: [],
+                tasks: [
+                    { type: '入库', side: 'left', rowName: 'A排', column: 3, level: 5, slotCode: 'A-03-05', palletCode: 'TP-CTJZ-0305', productCode: 'DJC-CTJZ-05' },
+                    { type: '移库', side: 'right', rowName: 'B排', column: 6, level: 2, slotCode: 'B-06-02', palletCode: 'TP-CTJZ-0602', productCode: 'DJC-CTJZ-08' },
+                    { type: '出库', side: 'left', rowName: 'A排', column: 10, level: 6, slotCode: 'A-10-06', palletCode: 'TP-CTJZ-1006', productCode: 'DJC-CTJZ-11' },
+                    { type: '入库', side: 'right', rowName: 'B排', column: 13, level: 3, slotCode: 'B-13-03', palletCode: 'TP-CTJZ-1303', productCode: 'DJC-CTJZ-16' },
+                    { type: '移库', side: 'left', rowName: 'A排', column: 17, level: 4, slotCode: 'A-17-04', palletCode: 'TP-CTJZ-1704', productCode: 'DJC-CTJZ-19' },
+                    { type: '出库', side: 'right', rowName: 'B排', column: 20, level: 1, slotCode: 'B-20-01', palletCode: 'TP-CTJZ-2001', productCode: 'DJC-CTJZ-22' },
+                    { type: '入库', side: 'left', rowName: 'A排', column: 9, level: 2, slotCode: 'A-09-02', palletCode: 'TP-CTJZ-0902', productCode: 'DJC-CTJZ-12' }
+                ]
+            }
+        ];
+
+        let activeAreaId = areaStates[0].id;
+        let monitorTimer = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDateTime(date) {
+            const targetDate = date || new Date();
+            const year = targetDate.getFullYear();
+            const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+            const day = String(targetDate.getDate()).padStart(2, '0');
+            const hours = String(targetDate.getHours()).padStart(2, '0');
+            const minutes = String(targetDate.getMinutes()).padStart(2, '0');
+            const seconds = String(targetDate.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function getActiveArea() {
+            return areaStates.find(area => area.id === activeAreaId) || areaStates[0];
+        }
+
+        function buildColumnAxis() {
+            const columnAxis = document.getElementById('columnAxis');
+            columnAxis.innerHTML = Array.from({ length: GRID_CONFIG.columns }, (_, index) => `
+                <div class="column-axis-item">${String(index + 1).padStart(2, '0')}</div>
+            `).join('');
+        }
+
+        function buildLevelAxis() {
+            const levelAxis = document.getElementById('levelAxis');
+            levelAxis.innerHTML = Array.from({ length: GRID_CONFIG.levels }, (_, index) => `
+                <div class="level-axis-item">${GRID_CONFIG.levels - index}层</div>
+            `).join('');
+        }
+
+        function syncLevelAxisOffset() {
+            const levelAxis = document.getElementById('levelAxis');
+            const bandGuide = document.querySelector('.scene-band-guide');
+            if (!levelAxis || !bandGuide) {
+                return;
+            }
+
+            const guideStyle = window.getComputedStyle(bandGuide);
+            const guideOffset = bandGuide.offsetHeight + parseFloat(guideStyle.marginBottom || '0');
+            levelAxis.style.marginTop = `${guideOffset}px`;
+        }
+
+        function getSlotStatus(area, side, column, level) {
+            const offset = side === 'left' ? 11 : 23;
+            const seedValue = area.seed * 17 + column * 5 + level * 7 + offset;
+            const mod = seedValue % 8;
+
+            if (mod <= 3) {
+                return 'loaded';
+            }
+
+            if (mod <= 5) {
+                return 'reserved';
+            }
+
+            return 'empty';
+        }
+
+        function stepArea(area) {
+            const nextTask = area.tasks[area.taskIndex % area.tasks.length];
+            const previousPosition = { column: area.currentPosition.column, level: area.currentPosition.level };
+            const nowText = formatDateTime(new Date());
+
+            area.previousPosition = previousPosition;
+            area.currentPosition = { column: nextTask.column, level: nextTask.level };
+            area.currentTask = nextTask;
+            area.taskIndex = (area.taskIndex + 1) % area.tasks.length;
+            area.history.unshift({
+                time: nowText,
+                type: nextTask.type,
+                from: previousPosition,
+                to: { column: nextTask.column, level: nextTask.level },
+                rowName: nextTask.rowName,
+                slotCode: nextTask.slotCode,
+                palletCode: nextTask.palletCode,
+                productCode: nextTask.productCode
+            });
+            area.history = area.history.slice(0, 6);
+        }
+
+        function getAisleCenter(column, level) {
+            const x = (column - 1) * GRID_CONFIG.bayWidth + GRID_CONFIG.slotWidth + GRID_CONFIG.gap + GRID_CONFIG.trackWidth / 2;
+            const rowIndex = GRID_CONFIG.levels - level;
+            const y = rowIndex * GRID_CONFIG.rowHeight + GRID_CONFIG.rowHeight / 2;
+            return { x, y };
+        }
+
+        function getTargetCenter(column, level, side) {
+            const rowIndex = GRID_CONFIG.levels - level;
+            const baseX = (column - 1) * GRID_CONFIG.bayWidth;
+            const x = side === 'left'
+                ? baseX + GRID_CONFIG.slotWidth / 2
+                : baseX + GRID_CONFIG.slotWidth + GRID_CONFIG.gap + GRID_CONFIG.trackWidth + GRID_CONFIG.gap + GRID_CONFIG.slotWidth / 2;
+            const y = rowIndex * GRID_CONFIG.rowHeight + GRID_CONFIG.rowHeight / 2;
+            return { x, y };
+        }
+
+        function buildRoutePoints(area) {
+            const start = getAisleCenter(area.previousPosition.column, area.previousPosition.level);
+            const currentTask = area.currentTask;
+            const endAisle = getAisleCenter(currentTask.column, currentTask.level);
+            const target = getTargetCenter(currentTask.column, currentTask.level, currentTask.side);
+            const routePoints = [start];
+
+            if (start.x !== endAisle.x) {
+                routePoints.push({ x: endAisle.x, y: start.y });
+            }
+
+            if (start.y !== endAisle.y || start.x === endAisle.x) {
+                routePoints.push(endAisle);
+            }
+
+            routePoints.push(target);
+
+            return routePoints.filter((point, index, array) => {
+                if (!index) {
+                    return true;
+                }
+
+                const previousPoint = array[index - 1];
+                return point.x !== previousPoint.x || point.y !== previousPoint.y;
+            });
+        }
+
+        function renderAreaCards() {
+            const zoneSwitchGrid = document.getElementById('zoneSwitchGrid');
+            zoneSwitchGrid.innerHTML = areaStates.map(area => `
+                <button class="zone-card ${area.id === activeAreaId ? 'active' : ''}" type="button" onclick="switchArea('${area.id}')">
+                    <div class="zone-top">
+                        <span class="zone-badge">${escapeHtml(area.areaCode)}</span>
+                        <span class="zone-status">实时运行</span>
+                    </div>
+                    <div class="zone-name">${escapeHtml(area.name)}</div>
+                    <div class="zone-meta">${escapeHtml(area.stackerName)} / ${escapeHtml(area.laneName)}</div>
+                </button>
+            `).join('');
+        }
+
+        function renderWarehouseGrid(area) {
+            const currentTask = area.currentTask;
+            const warehouseGrid = document.getElementById('warehouseGrid');
+            const cells = [];
+
+            for (let level = GRID_CONFIG.levels; level >= 1; level -= 1) {
+                for (let column = 1; column <= GRID_CONFIG.columns; column += 1) {
+                    const leftStatus = getSlotStatus(area, 'left', column, level);
+                    const rightStatus = getSlotStatus(area, 'right', column, level);
+                    const isLeftTarget = currentTask.side === 'left' && currentTask.column === column && currentTask.level === level;
+                    const isRightTarget = currentTask.side === 'right' && currentTask.column === column && currentTask.level === level;
+                    const leftSlotCode = `A-${String(column).padStart(2, '0')}-${String(level).padStart(2, '0')}`;
+                    const rightSlotCode = `B-${String(column).padStart(2, '0')}-${String(level).padStart(2, '0')}`;
+
+                    cells.push(`
+                        <div class="bay-cell">
+                            <div class="slot ${leftStatus} ${isLeftTarget ? 'target' : ''}" title="A排 ${leftSlotCode} / ${leftStatus === 'loaded' ? '实托库位' : leftStatus === 'reserved' ? '待分配库位' : '空库位'}"></div>
+                            <div class="track-cell" title="巷道 ${String(column).padStart(2, '0')}列 ${String(level).padStart(2, '0')}层"></div>
+                            <div class="slot ${rightStatus} ${isRightTarget ? 'target' : ''}" title="B排 ${rightSlotCode} / ${rightStatus === 'loaded' ? '实托库位' : rightStatus === 'reserved' ? '待分配库位' : '空库位'}"></div>
+                        </div>
+                    `);
+                }
+            }
+
+            warehouseGrid.innerHTML = cells.join('');
+        }
+
+        function renderRoute(area) {
+            const currentTask = area.currentTask;
+            const sceneBoard = document.getElementById('sceneBoard');
+            const routeOverlay = document.getElementById('routeOverlay');
+            const routePolyline = document.getElementById('routePolyline');
+            const routeTrail = document.getElementById('routeTrail');
+            const stackerCrane = document.getElementById('stackerCrane');
+            const craneArm = document.getElementById('craneArm');
+            const targetPulse = document.getElementById('targetPulse');
+            const sceneWidth = GRID_CONFIG.columns * GRID_CONFIG.bayWidth;
+            const sceneHeight = GRID_CONFIG.levels * GRID_CONFIG.rowHeight;
+            const currentAisle = getAisleCenter(currentTask.column, currentTask.level);
+            const currentTarget = getTargetCenter(currentTask.column, currentTask.level, currentTask.side);
+            const points = buildRoutePoints(area);
+
+            routeOverlay.setAttribute('viewBox', `0 0 ${sceneWidth} ${sceneHeight}`);
+            sceneBoard.style.width = `${sceneWidth}px`;
+            sceneBoard.style.height = `${sceneHeight}px`;
+            routePolyline.setAttribute('points', points.map(point => `${point.x},${point.y}`).join(' '));
+            routePolyline.style.animation = 'none';
+            routePolyline.getBoundingClientRect();
+            routePolyline.style.animation = '';
+
+            routeTrail.innerHTML = area.history.map((entry, index) => {
+                const point = getAisleCenter(entry.to.column, entry.to.level);
+                const radius = Math.max(5 - index * 0.5, 2.5);
+                return `<circle class="trail-dot" cx="${point.x}" cy="${point.y}" r="${radius}"></circle>`;
+            }).join('');
+
+            stackerCrane.style.left = `${currentAisle.x}px`;
+            stackerCrane.style.top = `${currentAisle.y}px`;
+            craneArm.className = `crane-arm ${currentTask.side === 'left' ? 'left' : 'right'}`;
+            targetPulse.style.left = `${currentTarget.x}px`;
+            targetPulse.style.top = `${currentTarget.y}px`;
+        }
+
+        function renderInfoPanel(area) {
+            const currentTask = area.currentTask;
+
+            document.getElementById('sceneTitle').textContent = area.name;
+            document.getElementById('sceneDesc').textContent = `${area.stackerName} 正在 ${area.laneName} 内执行 ${currentTask.type} 任务，目标库位为 ${currentTask.slotCode}。`;
+            document.getElementById('sceneLaneInfo').textContent = area.laneName;
+            document.getElementById('infoStackerName').textContent = area.stackerName;
+            document.getElementById('infoTaskStatus').textContent = '执行中';
+            document.getElementById('infoCurrentPoint').textContent = `${String(currentTask.column).padStart(2, '0')}列 / ${String(currentTask.level).padStart(2, '0')}层`;
+            document.getElementById('infoTargetSlot').textContent = currentTask.slotCode;
+            document.getElementById('infoTaskType').textContent = currentTask.type;
+            document.getElementById('infoLaneRow').textContent = `${area.laneName} / ${currentTask.rowName}`;
+            document.getElementById('infoPalletCode').textContent = currentTask.palletCode;
+            document.getElementById('infoProductCode').textContent = currentTask.productCode;
+            document.getElementById('infoRouteStart').textContent = `${String(area.previousPosition.column).padStart(2, '0')}列 / ${String(area.previousPosition.level).padStart(2, '0')}层`;
+            document.getElementById('infoRouteEnd').textContent = `${String(currentTask.column).padStart(2, '0')}列 / ${String(currentTask.level).padStart(2, '0')}层`;
+
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = area.history.map(entry => `
+                <div class="history-entry">
+                    <div class="history-entry-top">
+                        <span class="history-type">${escapeHtml(entry.type)}</span>
+                        <span class="history-time">${escapeHtml(entry.time.slice(11))}</span>
+                    </div>
+                    <div class="history-route">${escapeHtml(entry.from.column)}列${escapeHtml(entry.from.level)}层 -> ${escapeHtml(entry.slotCode)}</div>
+                    <div class="history-desc">托盘 ${escapeHtml(entry.palletCode)} 已沿 ${escapeHtml(area.laneName)} 移动至 ${escapeHtml(entry.rowName)}，产品编码 ${escapeHtml(entry.productCode)}。</div>
+                </div>
+            `).join('');
+        }
+
+        function renderActiveArea() {
+            const area = getActiveArea();
+            renderAreaCards();
+            renderWarehouseGrid(area);
+            renderRoute(area);
+            renderInfoPanel(area);
+        }
+
+        function switchArea(areaId) {
+            activeAreaId = areaId;
+            renderActiveArea();
+        }
+
+        function tickAreas() {
+            areaStates.forEach(stepArea);
+            renderActiveArea();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            buildColumnAxis();
+            buildLevelAxis();
+            areaStates.forEach(stepArea);
+            renderActiveArea();
+            syncLevelAxisOffset();
+            monitorTimer = window.setInterval(tickAreas, REFRESH_INTERVAL);
+            window.addEventListener('resize', syncLevelAxisOffset);
+        });
+    </script>
+</body>
+</html>

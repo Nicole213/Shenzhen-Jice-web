@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组盘作业</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">组盘作业</h2>
+        </div>
+
+        <div class="group-pallet-content">
+            <!-- 顶部信息显示区域 -->
+            <div class="pallet-info-display">
+                <div class="info-display-section">
+                    <div class="info-row">
+                        <div class="info-item">
+                            <label>托盘码：</label>
+                            <input type="text" class="info-input readonly" id="palletCode" value="PLT240318003" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label>托盘类型：</label>
+                            <input type="text" class="info-input readonly" id="palletType" value="注塑托盘" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label>额定数量：</label>
+                            <input type="text" class="info-input readonly" id="ratedQuantity" value="72" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label>绑定数量：</label>
+                            <input type="text" class="info-input readonly" id="boundQuantity" value="0" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 选择区域 -->
+            <div class="selection-section">
+                <div class="selection-content">
+                    <div class="selection-row">
+                        <div class="selection-item">
+                            <label>选择产品：</label>
+                            <select class="form-select" id="productSelect">
+                                <option value="">请选择产品</option>
+                                <option value="P001">P001-锂电池18650-3.7V-2850mAh</option>
+                                <option value="P002">P002-锂电池21700-3.7V-4000mAh</option>
+                                <option value="P003">P003-锂电池26650-3.2V-3200mAh</option>
+                                <option value="P004">P004-锂电池32650-3.2V-5000mAh</option>
+                            </select>
+                        </div>
+                        <div class="selection-item">
+                            <label>选择产线：</label>
+                            <select class="form-select" id="productionLineSelect">
+                                <option value="">请选择产线</option>
+                                <option value="LINE001">LINE001-化成产线1</option>
+                                <option value="LINE002">LINE002-化成产线2</option>
+                                <option value="LINE003">LINE003-分容产线1</option>
+                                <option value="LINE004">LINE004-分容产线2</option>
+                            </select>
+                        </div>
+                        <div class="selection-item">
+                            <label>选择当前工序：</label>
+                            <select class="form-select" id="processSelect">
+                                <option value="">请选择工序</option>
+                                <!-- 动态加载工序选项 -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 托盘通道明细表格 -->
+            <div class="pallet-channel-section">
+                <div class="section-header">
+                    <h3>托盘通道明细</h3>
+                    <div class="channel-controls">
+                        <button class="btn btn-primary" onclick="clearAllChannels()">清空所有通道</button>
+                        <button class="btn btn-success" onclick="confirmGrouping()">确认组盘</button>
+                    </div>
+                </div>
+                
+                <div class="channel-table-container">
+                    <table class="channel-table">
+                        <thead>
+                            <tr>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                            </tr>
+                        </thead>
+                        <tbody id="channelTableBody">
+                            <!-- 动态生成72个通道行，每行3个通道 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        .group-pallet-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 顶部信息显示区域 */
+        .pallet-info-display {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .info-display-section {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .info-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 100px;
+        }
+
+        .info-input.readonly {
+            background-color: #f5f5f5;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        /* 选择区域 */
+        .selection-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .selection-content {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .selection-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .selection-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .selection-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        /* 托盘通道明细表格 */
+        .pallet-channel-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .channel-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .channel-table-container {
+            overflow-x: auto;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            table-layout: fixed;
+        }
+
+        .channel-table th {
+            background-color: #f5f7fa;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            white-space: nowrap;
+        }
+
+        .channel-table th:nth-child(odd) {
+            width: 12%;
+        }
+
+        .channel-table th:nth-child(even) {
+            width: 21%;
+        }
+
+        .channel-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+            text-align: center;
+        }
+
+        .channel-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .channel-number {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .barcode-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .barcode-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .barcode-input.filled {
+            background-color: #e8f5e8;
+            border-color: #28a745;
+        }
+
+        .barcode-cell {
+            padding: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .clear-input-btn {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 50%;
+            background-color: #dc3545;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .clear-input-btn:hover {
+            background-color: #c82333;
+        }
+
+        .barcode-input {
+            padding-right: 26px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .clear-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .selection-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .channel-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .channel-table-container {
+                font-size: 12px;
+                overflow-x: auto;
+            }
+            
+            .channel-table {
+                min-width: 600px;
+            }
+            
+            .channel-table th,
+            .channel-table td {
+                padding: 4px 2px;
+            }
+            
+            .barcode-input {
+                font-size: 12px;
+                padding: 4px 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .channel-table {
+                min-width: 500px;
+            }
+            
+            .channel-table th:nth-child(odd) {
+                width: 15%;
+            }
+
+            .channel-table th:nth-child(even) {
+                width: 18%;
+            }
+            
+            .barcode-input {
+                font-size: 11px;
+                padding: 3px 4px;
+            }
+        }
+    </style>
+
+    <script>
+        // 页面数据
+        let channelData = {};
+        let processOptions = {
+            'P001': {
+                'LINE001': ['化成工序', '静置工序'],
+                'LINE002': ['化成工序', '静置工序'],
+                'LINE003': ['分容工序', '分级工序'],
+                'LINE004': ['分容工序', '分级工序']
+            },
+            'P002': {
+                'LINE001': ['化成工序', '静置工序'],
+                'LINE002': ['化成工序', '静置工序'],
+                'LINE003': ['分容工序', '分级工序'],
+                'LINE004': ['分容工序', '分级工序']
+            },
+            'P003': {
+                'LINE001': ['化成工序', '静置工序'],
+                'LINE002': ['化成工序', '静置工序'],
+                'LINE003': ['分容工序', '分级工序'],
+                'LINE004': ['分容工序', '分级工序']
+            },
+            'P004': {
+                'LINE001': ['化成工序', '静置工序'],
+                'LINE002': ['化成工序', '静置工序'],
+                'LINE003': ['分容工序', '分级工序'],
+                'LINE004': ['分容工序', '分级工序']
+            }
+        };
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+            generateChannelTable();
+            bindEvents();
+        });
+
+        function initializePage() {
+            // 初始化通道数据（72个通道）
+            for (let i = 1; i <= 72; i++) {
+                channelData[i] = {
+                    barcode: ''
+                };
+            }
+        }
+
+        function generateChannelTable() {
+            const tbody = document.getElementById('channelTableBody');
+            tbody.innerHTML = '';
+
+            // 生成24行，每行包含3个通道
+            for (let i = 1; i <= 72; i += 3) {
+                const row = document.createElement('tr');
+                
+                // 三个通道
+                const channel1 = i;
+                const channel2 = i + 1;
+                const channel3 = i + 2;
+                
+                row.innerHTML = `
+                    <td class="channel-number">${String(channel1).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   class="barcode-input" 
+                                   id="barcode_${channel1}" 
+                                   placeholder="请输入或扫描电芯条码"
+                                   onchange="updateChannelData(${channel1}, 'barcode', this.value)"
+                                   onkeypress="handleBarcodeInput(event, ${channel1})"
+                                   oninput="toggleClearButton(${channel1})">
+                            <button class="clear-input-btn" id="clear_${channel1}" onclick="clearSingleInput(${channel1})" style="display: none;">×</button>
+                        </div>
+                    </td>
+                    <td class="channel-number">${String(channel2).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   class="barcode-input" 
+                                   id="barcode_${channel2}" 
+                                   placeholder="请输入或扫描电芯条码"
+                                   onchange="updateChannelData(${channel2}, 'barcode', this.value)"
+                                   onkeypress="handleBarcodeInput(event, ${channel2})"
+                                   oninput="toggleClearButton(${channel2})">
+                            <button class="clear-input-btn" id="clear_${channel2}" onclick="clearSingleInput(${channel2})" style="display: none;">×</button>
+                        </div>
+                    </td>
+                    <td class="channel-number">${String(channel3).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   class="barcode-input" 
+                                   id="barcode_${channel3}" 
+                                   placeholder="请输入或扫描电芯条码"
+                                   onchange="updateChannelData(${channel3}, 'barcode', this.value)"
+                                   onkeypress="handleBarcodeInput(event, ${channel3})"
+                                   oninput="toggleClearButton(${channel3})">
+                            <button class="clear-input-btn" id="clear_${channel3}" onclick="clearSingleInput(${channel3})" style="display: none;">×</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function bindEvents() {
+            // 产品选择变化事件
+            document.getElementById('productSelect').addEventListener('change', function() {
+                updateProductionLineOptions();
+                updateProcessOptions();
+            });
+
+            // 产线选择变化事件
+            document.getElementById('productionLineSelect').addEventListener('change', function() {
+                updateProcessOptions();
+            });
+        }
+
+        function updateProductionLineOptions() {
+            const productSelect = document.getElementById('productSelect');
+            const productionLineSelect = document.getElementById('productionLineSelect');
+            
+            // 重置产线选项
+            productionLineSelect.innerHTML = '<option value="">请选择产线</option>';
+            
+            if (productSelect.value) {
+                // 根据产品添加对应的产线选项
+                const lines = ['LINE001', 'LINE002', 'LINE003', 'LINE004'];
+                lines.forEach(line => {
+                    const option = document.createElement('option');
+                    option.value = line;
+                    option.textContent = `${line}-${line.includes('001') || line.includes('002') ? '化成产线' : '分容产线'}${line.slice(-1)}`;
+                    productionLineSelect.appendChild(option);
+                });
+            }
+        }
+
+        function updateProcessOptions() {
+            const productSelect = document.getElementById('productSelect');
+            const productionLineSelect = document.getElementById('productionLineSelect');
+            const processSelect = document.getElementById('processSelect');
+            
+            // 重置工序选项
+            processSelect.innerHTML = '<option value="">请选择工序</option>';
+            
+            if (productSelect.value && productionLineSelect.value) {
+                const processes = processOptions[productSelect.value][productionLineSelect.value];
+                processes.forEach(process => {
+                    const option = document.createElement('option');
+                    option.value = process;
+                    option.textContent = process;
+                    processSelect.appendChild(option);
+                });
+            }
+        }
+
+        function handleBarcodeInput(event, channelNumber) {
+            if (event.key === 'Enter') {
+                const input = event.target;
+                const barcode = input.value.trim();
+                
+                if (barcode) {
+                    // 检查条码是否已存在
+                    const existingChannel = Object.keys(channelData).find(channel => 
+                        channelData[channel].barcode === barcode
+                    );
+                    
+                    if (existingChannel && existingChannel != channelNumber) {
+                        alert(`该电芯条码已存在于通道 ${String(existingChannel).padStart(2, '0')} 中`);
+                        input.value = '';
+                        return;
+                    }
+                    
+                    // 更新通道数据
+                    channelData[channelNumber].barcode = barcode;
+                    input.classList.add('filled');
+                    updateBoundQuantity();
+                    
+                    // 自动跳转到下一个空通道
+                    focusNextEmptyChannel(channelNumber);
+                } else {
+                    input.classList.remove('filled');
+                    channelData[channelNumber].barcode = '';
+                    updateBoundQuantity();
+                }
+            }
+        }
+
+        function focusNextEmptyChannel(currentChannel) {
+            // 找到下一个空的通道
+            for (let i = currentChannel + 1; i <= 72; i++) {
+                if (!channelData[i].barcode) {
+                    const nextInput = document.getElementById(`barcode_${i}`);
+                    if (nextInput) {
+                        nextInput.focus();
+                        break;
+                    }
+                }
+            }
+        }
+
+        function updateChannelData(channelNumber, field, value) {
+            channelData[channelNumber][field] = value.trim();
+            
+            const input = document.getElementById(`barcode_${channelNumber}`);
+            if (value.trim()) {
+                input.classList.add('filled');
+            } else {
+                input.classList.remove('filled');
+            }
+            
+            updateBoundQuantity();
+        }
+
+        function toggleClearButton(channelNumber) {
+            const input = document.getElementById(`barcode_${channelNumber}`);
+            const clearBtn = document.getElementById(`clear_${channelNumber}`);
+            
+            if (input.value.trim()) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        function clearSingleInput(channelNumber) {
+            const input = document.getElementById(`barcode_${channelNumber}`);
+            const clearBtn = document.getElementById(`clear_${channelNumber}`);
+            
+            input.value = '';
+            input.classList.remove('filled');
+            clearBtn.style.display = 'none';
+            
+            channelData[channelNumber] = {
+                barcode: ''
+            };
+            
+            updateBoundQuantity();
+            input.focus();
+        }
+
+        function clearChannel(channelNumber) {
+            if (confirm(`确定要清除通道 ${String(channelNumber).padStart(2, '0')} 的电芯条码吗？`)) {
+                // 清空输入框
+                const barcodeInput = document.getElementById(`barcode_${channelNumber}`);
+                barcodeInput.value = '';
+                barcodeInput.classList.remove('filled');
+
+                // 重置通道数据
+                channelData[channelNumber] = {
+                    barcode: ''
+                };
+
+                updateBoundQuantity();
+            }
+        }
+
+        function clearAllChannels() {
+            if (confirm('确定要清空所有通道的电芯条码吗？此操作不可撤回！')) {
+                for (let i = 1; i <= 72; i++) {
+                    const barcodeInput = document.getElementById(`barcode_${i}`);
+                    const clearBtn = document.getElementById(`clear_${i}`);
+                    
+                    barcodeInput.value = '';
+                    barcodeInput.classList.remove('filled');
+                    clearBtn.style.display = 'none';
+
+                    channelData[i] = {
+                        barcode: ''
+                    };
+                }
+
+                updateBoundQuantity();
+                alert('所有通道已清空');
+            }
+        }
+
+        function updateBoundQuantity() {
+            const boundCount = Object.values(channelData).filter(channel => channel.barcode).length;
+            document.getElementById('boundQuantity').value = boundCount;
+        }
+
+        function confirmGrouping() {
+            // 检查必填信息
+            const product = document.getElementById('productSelect').value;
+            const productionLine = document.getElementById('productionLineSelect').value;
+            const process = document.getElementById('processSelect').value;
+
+            if (!product || !productionLine || !process) {
+                alert('请完整选择产品、产线和工序信息');
+                return;
+            }
+
+            // 检查是否有电芯条码
+            const filledChannels = Object.keys(channelData).filter(channel => channelData[channel].barcode);
+            if (filledChannels.length === 0) {
+                alert('请至少录入一个电芯条码');
+                return;
+            }
+
+            const palletCode = document.getElementById('palletCode').value;
+            const confirmMessage = `确定要完成组盘吗？\n托盘编号：${palletCode}\n产品：${product}\n产线：${productionLine}\n工序：${process}\n电芯数量：${filledChannels.length}\n\n此操作完成后不可撤回！`;
+
+            if (confirm(confirmMessage)) {
+                console.log('组盘确认', {
+                    palletCode: palletCode,
+                    product: product,
+                    productionLine: productionLine,
+                    process: process,
+                    cellCount: filledChannels.length,
+                    channelData: channelData
+                });
+
+                alert('组盘完成！托盘已成功组盘。');
+                resetPage();
+            }
+        }
+
+        function resetPage() {
+            // 重置选择
+            document.getElementById('productSelect').value = '';
+            document.getElementById('productionLineSelect').innerHTML = '<option value="">请选择产线</option>';
+            document.getElementById('processSelect').innerHTML = '<option value="">请选择工序</option>';
+
+            // 清空所有通道
+            for (let i = 1; i <= 72; i++) {
+                const barcodeInput = document.getElementById(`barcode_${i}`);
+                const clearBtn = document.getElementById(`clear_${i}`);
+                
+                barcodeInput.value = '';
+                barcodeInput.classList.remove('filled');
+                if (clearBtn) clearBtn.style.display = 'none';
+
+                channelData[i] = {
+                    barcode: ''
+                };
+            }
+
+            // 生成新的托盘编号
+            const now = new Date();
+            const dateStr = now.getFullYear().toString().slice(-2) + 
+                          String(now.getMonth() + 1).padStart(2, '0') + 
+                          String(now.getDate()).padStart(2, '0');
+            const timeStr = String(now.getHours()).padStart(2, '0') + 
+                           String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('palletCode').value = `PLT${dateStr}${timeStr}`;
+
+            updateBoundQuantity();
+        }
+    </script>
+</body>
+</html>

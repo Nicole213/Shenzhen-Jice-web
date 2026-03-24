@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存查询</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #eef4fb 0%, #f8fbff 46%, #f4f6f9 100%);
+            --panel: rgba(255, 255, 255, 0.96);
+            --line: rgba(145, 158, 171, 0.14);
+            --text-main: #203247;
+            --text-sub: #6f8196;
+            --primary: #2f6fed;
+            --success: #1f8b5e;
+            --warning: #b47d15;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .inventory-query-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            align-items: flex-end;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .summary-card,
+        .panel-card {
+            background: var(--panel);
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(18, 38, 63, 0.08);
+        }
+
+        .summary-card {
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::after {
+            content: '';
+            position: absolute;
+            right: -26px;
+            top: -34px;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(47, 111, 237, 0.12) 0%, rgba(47, 111, 237, 0) 72%);
+        }
+
+        .summary-label {
+            position: relative;
+            z-index: 1;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .summary-value {
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+            font-size: 30px;
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .summary-meta {
+            position: relative;
+            z-index: 1;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(135deg, rgba(47, 111, 237, 0.06), rgba(255, 255, 255, 0.96));
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .panel-desc,
+        .results-summary {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .query-body,
+        .table-body {
+            padding: 20px 22px 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .filter-item.span-2 {
+            grid-column: span 2;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .filter-input,
+        .filter-select {
+            height: 40px;
+            box-sizing: border-box;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+            background: #fff;
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+        }
+
+        .date-range span {
+            text-align: center;
+            color: var(--text-sub);
+        }
+
+        .query-actions,
+        .status-legend {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .query-actions {
+            margin-top: 18px;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #245fd2;
+        }
+
+        .btn-secondary {
+            background: #eef3f8;
+            color: #506275;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: var(--text-sub);
+            background: #f5f8fc;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+        }
+
+        .status-legend {
+            margin-left: auto;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.empty { background: #82bfd2; }
+        .legend-dot.loaded { background: var(--primary); }
+        .legend-dot.full { background: var(--success); }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .table-toolbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .batch-action-btn {
+            min-width: 96px;
+            border: 1px solid transparent;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .batch-action-btn.lock {
+            background: rgba(209, 67, 67, 0.1);
+            border-color: rgba(209, 67, 67, 0.18);
+            color: #c23535;
+        }
+
+        .batch-action-btn.lock:hover:not(:disabled) {
+            background: rgba(209, 67, 67, 0.16);
+        }
+
+        .batch-action-btn.unlock {
+            background: rgba(47, 111, 237, 0.1);
+            border-color: rgba(47, 111, 237, 0.18);
+            color: var(--primary);
+        }
+
+        .batch-action-btn.unlock:hover:not(:disabled) {
+            background: rgba(47, 111, 237, 0.16);
+        }
+
+        .batch-action-btn:disabled {
+            background: #eef3f8;
+            border-color: rgba(145, 158, 171, 0.14);
+            color: #9aa8b6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .table-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 128px;
+            align-items: start;
+        }
+
+        .table-main-wrap {
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-right: none;
+            border-radius: 16px 0 0 16px;
+            background: #fff;
+        }
+
+        .table-side-wrap {
+            border: 1px solid var(--line);
+            border-left: none;
+            border-radius: 0 16px 16px 0;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: -10px 0 18px rgba(18, 38, 63, 0.06);
+        }
+
+        .table-layout.is-actions-hidden {
+            grid-template-columns: 1fr;
+        }
+
+        .table-layout.is-actions-hidden .table-main-wrap {
+            border-right: 1px solid var(--line);
+            border-radius: 16px;
+        }
+
+        .inventory-table {
+            width: 100%;
+            min-width: 2400px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            box-shadow: none;
+        }
+
+        .inventory-action-table {
+            width: 128px;
+            min-width: 128px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            box-shadow: none;
+        }
+
+        .inventory-table th,
+        .inventory-table td,
+        .inventory-action-table th,
+        .inventory-action-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.45;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+
+        .inventory-table th,
+        .inventory-action-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #edf3fb;
+            color: #44576d;
+            font-weight: 700;
+        }
+
+        .selection-cell {
+            text-align: center;
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        .selection-header {
+            z-index: 3;
+        }
+
+        .table-check {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .table-check:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .inventory-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.72);
+        }
+
+        .inventory-action-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.96);
+        }
+
+        .inventory-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.05);
+        }
+
+        .inventory-action-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.08);
+        }
+
+        .code-text {
+            font-family: "Consolas", "Courier New", monospace;
+            font-weight: 600;
+            color: #28425f;
+        }
+
+        .code-cell {
+            white-space: nowrap;
+        }
+
+        .number-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .text-cell {
+            white-space: nowrap;
+        }
+
+        .datetime-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            white-space: normal;
+            font-variant-numeric: tabular-nums;
+            color: #2d4055;
+        }
+
+        .datetime-cell .date-line {
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .datetime-cell .time-line {
+            line-height: 1.2;
+            color: var(--text-sub);
+        }
+
+        .metric-cell {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .temperature-cell {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .operation-cell {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .operation-actions {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-link {
+            border: none;
+            background: transparent;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            color: #245fd2;
+            text-decoration: underline;
+        }
+
+        .action-link.danger {
+            color: #d14343;
+        }
+
+        .action-link.danger:hover {
+            color: #b52d2d;
+        }
+
+        .operation-header {
+            z-index: 4;
+            background: #edf3fb;
+        }
+
+        .status-chip,
+        .yes-no-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 28px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-chip.empty {
+            background: rgba(130, 191, 210, 0.18);
+            color: #1d7e99;
+        }
+
+        .status-chip.loaded {
+            background: rgba(47, 111, 237, 0.1);
+            color: var(--primary);
+        }
+
+        .status-chip.full {
+            background: rgba(31, 139, 94, 0.12);
+            color: var(--success);
+        }
+
+        .yes-no-chip.yes {
+            background: rgba(31, 139, 94, 0.12);
+            color: var(--success);
+        }
+
+        .yes-no-chip.no {
+            background: rgba(240, 163, 47, 0.16);
+            color: var(--warning);
+        }
+
+        .inventory-state-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 28px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .inventory-state-chip.normal {
+            background: rgba(47, 111, 237, 0.1);
+            color: var(--primary);
+        }
+
+        .inventory-state-chip.locked {
+            background: rgba(209, 67, 67, 0.12);
+            color: #c23535;
+        }
+
+        .empty-state {
+            padding: 52px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-sub);
+            background: linear-gradient(180deg, rgba(249, 251, 254, 0.92), rgba(255, 255, 255, 0.98));
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.38);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            width: min(1140px, calc(100vw - 32px));
+            max-height: calc(100vh - 40px);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 24px 60px rgba(18, 38, 63, 0.18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.16);
+            background: linear-gradient(135deg, rgba(47, 111, 237, 0.08), rgba(255, 255, 255, 0.98));
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .close {
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            color: #7f8b97;
+        }
+
+        .close:hover {
+            color: #30465c;
+        }
+
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #f4f8fc 0%, #ffffff 100%);
+        }
+
+        .detail-section {
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            background: #ffffff;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .detail-section + .detail-section {
+            margin-top: 16px;
+        }
+
+        .detail-section-title {
+            margin: 0 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.2px;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .detail-info-grid.cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .detail-info-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .detail-info-card {
+            min-height: 74px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f7fafd;
+            border: 1px solid rgba(145, 158, 171, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            line-height: 1.2;
+            color: #728396;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .detail-badge-chip,
+        .detail-process-chip {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .detail-badge-chip.loaded {
+            background: rgba(47, 111, 237, 0.12);
+            color: #2f6fed;
+        }
+
+        .detail-badge-chip.full {
+            background: rgba(31, 139, 94, 0.14);
+            color: #1f8b5e;
+        }
+
+        .detail-badge-chip.empty-pallet {
+            background: rgba(86, 173, 199, 0.16);
+            color: #1b839c;
+        }
+
+        .detail-badge-chip.neutral {
+            background: rgba(145, 158, 171, 0.16);
+            color: #728396;
+        }
+
+        .detail-badge-chip.yes {
+            background: rgba(31, 139, 94, 0.14);
+            color: #1f8b5e;
+        }
+
+        .detail-badge-chip.no {
+            background: rgba(240, 163, 47, 0.16);
+            color: #b47d15;
+        }
+
+        .detail-process-chip.current {
+            background: rgba(47, 111, 237, 0.12);
+            color: #2f6fed;
+        }
+
+        .detail-process-chip.next {
+            background: rgba(31, 139, 94, 0.12);
+            color: #1f8b5e;
+        }
+
+        .detail-process-chip.muted {
+            background: rgba(145, 158, 171, 0.16);
+            color: #728396;
+        }
+
+        .channel-detail-table-wrap {
+            border: 1px solid rgba(145, 158, 171, 0.16);
+            border-radius: 16px;
+            overflow: auto;
+            max-height: 420px;
+            background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+        }
+
+        .channel-detail-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .channel-detail-table th,
+        .channel-detail-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(145, 158, 171, 0.14);
+            font-size: 13px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .channel-detail-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #eef4fb;
+            color: #4a6179;
+            font-weight: 700;
+        }
+
+        .channel-detail-table td:nth-child(odd) {
+            width: 9%;
+            color: #607487;
+            font-weight: 600;
+        }
+
+        .channel-detail-table td:nth-child(even) {
+            color: var(--text-main);
+        }
+
+        .channel-detail-table tbody tr:nth-child(even) td {
+            background: rgba(247, 249, 252, 0.78);
+        }
+
+        .channel-detail-table tbody tr:hover td {
+            background: rgba(47, 111, 237, 0.06);
+        }
+
+        .modal-footer {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid rgba(145, 158, 171, 0.16);
+            background: #f8fafc;
+        }
+
+        .detail-input {
+            height: 40px;
+            border: 1px solid rgba(145, 158, 171, 0.26);
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .detail-input:focus {
+            border-color: rgba(47, 111, 237, 0.45);
+            box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.08);
+        }
+
+        .detail-input.readonly {
+            background: #f7fafd;
+            color: #607487;
+        }
+
+        .detail-tip {
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-sub);
+        }
+
+        .confirm-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(209, 67, 67, 0.16);
+            background: linear-gradient(180deg, rgba(255, 245, 245, 0.98), rgba(255, 255, 255, 1));
+        }
+
+        .confirm-message {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+
+        .confirm-message strong {
+            color: #c23535;
+        }
+
+        .confirm-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 1400px) {
+            .filter-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 1080px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-item.span-2 {
+                grid-column: span 2;
+            }
+
+            .panel-head {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 14px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-item.span-2 {
+                grid-column: span 1;
+            }
+
+            .panel-head,
+            .query-body,
+            .table-body {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .date-range {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range span {
+                display: none;
+            }
+
+            .modal-content {
+                width: calc(100vw - 20px);
+            }
+
+            .detail-section {
+                padding: 16px;
+            }
+
+            .detail-info-grid.cols-2,
+            .detail-info-grid.cols-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .table-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .table-toolbar-actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container inventory-query-page">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h2 class="page-title">库存查询</h2>
+            </div>
+        </div>
+
+        <section class="panel-card">
+            <div class="query-body">
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label for="palletCodeQuery">托盘编码</label>
+                        <input id="palletCodeQuery" class="filter-input" type="text" placeholder="请输入托盘编码">
+                    </div>
+                    <div class="filter-item">
+                        <label for="palletTypeQuery">托盘类型</label>
+                        <select id="palletTypeQuery" class="filter-select"></select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="locationCodeQuery">库位编码</label>
+                        <input id="locationCodeQuery" class="filter-input" type="text" placeholder="请输入库位编码">
+                    </div>
+                    <div class="filter-item">
+                        <label for="productCodeQuery">产品编码</label>
+                        <input id="productCodeQuery" class="filter-input" type="text" placeholder="请输入产品编码">
+                    </div>
+                    <div class="filter-item">
+                        <label for="routeCodeQuery">工艺路线编码</label>
+                        <select id="routeCodeQuery" class="filter-select"></select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="currentProcessQuery">当前工序</label>
+                        <select id="currentProcessQuery" class="filter-select"></select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="nextProcessQuery">下工序</label>
+                        <select id="nextProcessQuery" class="filter-select"></select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="palletStatusQuery">托盘状态</label>
+                        <select id="palletStatusQuery" class="filter-select">
+                            <option value="">全部</option>
+                            <option value="空托">空托</option>
+                            <option value="实托">实托</option>
+                            <option value="实托（满）">实托（满）</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="inventoryStatusQuery">锁定状态</label>
+                        <select id="inventoryStatusQuery" class="filter-select">
+                            <option value="">全部</option>
+                            <option value="正常">正常</option>
+                            <option value="锁定">锁定</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="canOutboundQuery">是否可出库</label>
+                        <select id="canOutboundQuery" class="filter-select">
+                            <option value="">全部</option>
+                            <option value="是">是</option>
+                            <option value="否">否</option>
+                        </select>
+                    </div>
+                    <div class="filter-item span-2">
+                        <label for="inboundStartQuery">入库时间</label>
+                        <div class="date-range">
+                            <input id="inboundStartQuery" class="filter-input" type="date">
+                            <span>至</span>
+                            <input id="inboundEndQuery" class="filter-input" type="date">
+                        </div>
+                    </div>
+                </div>
+                <div class="query-actions">
+                    <button type="button" class="btn btn-primary" onclick="applyFilters()">查询</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="table-body">
+                <div class="table-toolbar">
+                    <div class="table-toolbar-actions">
+                        <button id="lockMaterialsBtn" type="button" class="btn batch-action-btn lock" onclick="openMaterialStatusModal('lock')" disabled>物料锁定</button>
+                        <button id="unlockMaterialsBtn" type="button" class="btn batch-action-btn unlock" onclick="openMaterialStatusModal('unlock')" disabled>物料解锁</button>
+                    </div>
+                </div>
+                <div class="table-layout" id="inventoryTableLayout">
+                    <div class="table-main-wrap">
+                    <table class="data-table inventory-table">
+                        <colgroup>
+                            <col style="width: 54px;">
+                            <col style="width: 152px;">
+                            <col style="width: 116px;">
+                            <col style="width: 142px;">
+                            <col style="width: 96px;">
+                            <col style="width: 90px;">
+                            <col style="width: 90px;">
+                            <col style="width: 132px;">
+                            <col style="width: 114px;">
+                            <col style="width: 114px;">
+                            <col style="width: 116px;">
+                            <col style="width: 108px;">
+                            <col style="width: 148px;">
+                            <col style="width: 104px;">
+                            <col style="width: 104px;">
+                            <col style="width: 94px;">
+                            <col style="width: 148px;">
+                            <col style="width: 148px;">
+                            <col style="width: 96px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class="selection-cell selection-header"><input id="selectAllInventoryRows" class="table-check" type="checkbox" onclick="toggleSelectAllInventoryRows(this.checked)"></th>
+                                <th>托盘编码</th>
+                                <th>托盘类型</th>
+                                <th>库位编码</th>
+                                <th>产品编码</th>
+                                <th>额定数量</th>
+                                <th>绑定数量</th>
+                                <th>工艺路线编码</th>
+                                <th>当前工序</th>
+                                <th>下工序</th>
+                                <th>托盘状态</th>
+                                <th>锁定状态</th>
+                                <th>入库时间</th>
+                                <th>已静置时间（h）</th>
+                                <th>补偿时间（h）</th>
+                                <th>温度</th>
+                                <th>温度更新时间</th>
+                                <th>预计出库时间</th>
+                                <th>是否可出库</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody"></tbody>
+                    </table>
+                    </div>
+                    <div class="table-side-wrap" id="inventoryActionWrap">
+                        <table class="data-table inventory-action-table">
+                            <thead>
+                                <tr>
+                                    <th class="operation-header">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryActionTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="inventoryDetailModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>库存明细</h4>
+                <span class="close" onclick="closeInventoryDetail()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h5 class="detail-section-title">库位信息</h5>
+                    <div class="detail-info-grid cols-2">
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="inventoryDetailLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位状态</div>
+                            <div class="detail-value detail-badge-chip" id="inventoryDetailLocationStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘信息</h5>
+                    <div class="detail-info-grid cols-3">
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘编码</div>
+                            <div class="detail-value" id="inventoryDetailPalletCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘类型</div>
+                            <div class="detail-value" id="inventoryDetailPalletType">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">产品名称</div>
+                            <div class="detail-value" id="inventoryDetailProductName">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">产品编码</div>
+                            <div class="detail-value" id="inventoryDetailProductCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">绑定数量</div>
+                            <div class="detail-value" id="inventoryDetailBoundQuantity">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘状态</div>
+                            <div class="detail-value detail-badge-chip" id="inventoryDetailPalletStatus">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘工序详情</h5>
+                    <div class="detail-info-grid cols-3">
+                        <div class="detail-info-card">
+                            <div class="detail-label">工艺路线编码</div>
+                            <div class="detail-value" id="inventoryDetailRouteCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">当前工序</div>
+                            <div class="detail-value detail-process-chip current" id="inventoryDetailCurrentProcess">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">下工序</div>
+                            <div class="detail-value detail-process-chip next" id="inventoryDetailNextProcess">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">当前位置</div>
+                            <div class="detail-value" id="inventoryDetailCurrentLocation">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">更新时间</div>
+                            <div class="detail-value" id="inventoryDetailUpdateTime">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h5 class="detail-section-title">托盘通道明细</h5>
+                    <div class="channel-detail-table-wrap">
+                        <table class="channel-detail-table">
+                            <thead>
+                                <tr>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryDetailChannelTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeInventoryDetail()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="compensationModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(760px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4>静置时间补偿</h4>
+                <span class="close" onclick="closeCompensationModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <div class="detail-info-grid cols-2">
+                        <div class="detail-info-card">
+                            <div class="detail-label">已静置时间（h）</div>
+                            <input type="text" id="compensationRestHours" class="detail-input readonly" readonly>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">预计出库时间</div>
+                            <input type="text" id="compensationExpectedOutTime" class="detail-input readonly" readonly>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">可出库标记</div>
+                            <div class="detail-value detail-badge-chip" id="compensationCanOutbound">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">补偿时间设置（h）</div>
+                            <input type="text" id="compensationHoursInput" class="detail-input" inputmode="decimal" placeholder="请输入补偿时间，如 -2 或 1.5">
+                            <div class="detail-tip">减少时间格式为 `-数值`，增加时间格式为 `数值`。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeCompensationModal()">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitCompensation()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forceOutboundModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(720px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4>强制出库确认</h4>
+                <span class="close" onclick="closeForceOutboundModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-card">
+                    <p class="confirm-message">确认对托盘 <strong id="forceOutboundPalletCodeText">-</strong> 执行强制出库吗？确认后该托盘将从当前库存列表中移除。</p>
+                    <div class="confirm-meta">
+                        <div class="detail-info-card">
+                            <div class="detail-label">托盘编码</div>
+                            <div class="detail-value" id="forceOutboundPalletCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">库位编码</div>
+                            <div class="detail-value" id="forceOutboundLocationCode">-</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">是否可出库</div>
+                            <div class="detail-value detail-badge-chip" id="forceOutboundCanOutbound">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeForceOutboundModal()">取消</button>
+                <button class="btn btn-primary" type="button" onclick="submitForceOutbound()">确认出库</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="materialStatusModal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: min(720px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h4 id="materialStatusModalTitle">物料锁定确认</h4>
+                <span class="close" onclick="closeMaterialStatusModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-card">
+                    <p class="confirm-message" id="materialStatusModalMessage">确认执行批量物料状态变更吗？</p>
+                    <div class="confirm-meta">
+                        <div class="detail-info-card">
+                            <div class="detail-label">勾选数量</div>
+                            <div class="detail-value" id="materialStatusModalCount">0 条</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">操作类型</div>
+                            <div class="detail-value" id="materialStatusModalActionLabel">物料锁定</div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="detail-label">更新后库存状态</div>
+                            <div class="detail-value inventory-state-chip normal" id="materialStatusModalTargetStatus">正常</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeMaterialStatusModal()">取消</button>
+                <button class="btn btn-primary" id="materialStatusModalConfirmBtn" type="button" onclick="submitMaterialStatusChange()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mockCurrentTime = '2026-03-19 14:19:00';
+        let activeCompensationPalletCode = '';
+        let activeForceOutboundPalletCode = '';
+        let activeMaterialStatusAction = '';
+        let currentInventoryView = [];
+        let selectedPalletCodes = new Set();
+        let inventoryTableSyncFrame = 0;
+
+        function buildRecord(palletCode, palletType, locationCode, productCode, lineCode, ratedQuantity, boundQuantity, currentProcess, nextProcess, palletStatus, inventoryStatus, inboundTime, restHours, compensationHours, temperature, temperatureUpdateTime, expectedOutTime, canOutbound) {
+            return {
+                palletCode,
+                palletType,
+                locationCode,
+                productCode,
+                lineCode,
+                ratedQuantity,
+                boundQuantity,
+                routeCode: productCode !== '-' && lineCode ? `${productCode}-${lineCode}` : '-',
+                currentProcess,
+                nextProcess,
+                palletStatus,
+                inventoryStatus,
+                inboundTime,
+                restHours,
+                compensationHours,
+                temperature,
+                temperatureUpdateTime,
+                expectedOutTime,
+                canOutbound
+            };
+        }
+
+        const routeProcessSequence = [
+            '高温静置1',
+            '换盘（注塑换拘束）',
+            '人工拔钉',
+            '拘束',
+            '化成',
+            '解拘束',
+            '人工插钉',
+            '换盘（拘束换注塑）',
+            '高温静置2'
+        ];
+
+        function getRouteNextProcess(currentProcess) {
+            const processIndex = routeProcessSequence.indexOf(currentProcess);
+            if (processIndex === -1 || processIndex === routeProcessSequence.length - 1) {
+                return '-';
+            }
+
+            return routeProcessSequence[processIndex + 1];
+        }
+
+        function getInventoryStatusClass(status) {
+            return status === '锁定' ? 'locked' : 'normal';
+        }
+
+        function setInventoryStatusChip(elementId, status) {
+            const element = document.getElementById(elementId);
+            if (!element) {
+                return;
+            }
+
+            element.textContent = status || '-';
+            element.className = `detail-value inventory-state-chip ${getInventoryStatusClass(status)}`;
+        }
+
+        function syncSelectedPalletCodes(records) {
+            currentInventoryView = records.slice();
+            const visibleCodes = new Set(currentInventoryView.map(record => record.palletCode));
+            selectedPalletCodes = new Set(
+                Array.from(selectedPalletCodes).filter(code => visibleCodes.has(code))
+            );
+        }
+
+        function getVisibleSelectedRecords() {
+            return currentInventoryView.filter(record => selectedPalletCodes.has(record.palletCode));
+        }
+
+        function syncMaterialActionState() {
+            const lockButton = document.getElementById('lockMaterialsBtn');
+            const unlockButton = document.getElementById('unlockMaterialsBtn');
+            const selectAllCheckbox = document.getElementById('selectAllInventoryRows');
+            const selectedRecords = getVisibleSelectedRecords();
+            const selectedCount = selectedRecords.length;
+            const visibleCount = currentInventoryView.length;
+            const canLock = selectedCount > 0 && selectedRecords.every(record => record.inventoryStatus === '正常');
+            const canUnlock = selectedCount > 0 && selectedRecords.every(record => record.inventoryStatus === '锁定');
+
+            if (lockButton) {
+                lockButton.disabled = !canLock;
+            }
+
+            if (unlockButton) {
+                unlockButton.disabled = !canUnlock;
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.disabled = visibleCount === 0;
+                selectAllCheckbox.checked = visibleCount > 0 && selectedCount === visibleCount;
+                selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < visibleCount;
+            }
+        }
+
+        function toggleRecordSelection(palletCode, checked) {
+            if (checked) {
+                selectedPalletCodes.add(palletCode);
+            } else {
+                selectedPalletCodes.delete(palletCode);
+            }
+
+            syncMaterialActionState();
+        }
+
+        function toggleSelectAllInventoryRows(checked) {
+            currentInventoryView.forEach(record => {
+                if (checked) {
+                    selectedPalletCodes.add(record.palletCode);
+                } else {
+                    selectedPalletCodes.delete(record.palletCode);
+                }
+            });
+
+            document.querySelectorAll('#inventoryTableBody .table-check').forEach(input => {
+                input.checked = checked;
+            });
+
+            syncMaterialActionState();
+        }
+
+        const inventoryRecords = [
+            buildRecord('PLTA01010105', '注塑托盘', 'A01-01-01-05', 'P001', 'LINE001', 72, 72, '高温静置1', '分容', '实托（满）', '正常', '2026-03-16 08:10:00', 45.0, 1.5, '27.8°C', '2026-03-19 09:12:00', '2026-03-19 16:10:00', '是'),
+            buildRecord('PLTA01010204', '拘束托盘', 'A01-01-02-04', 'P001', 'LINE001', 72, 60, '高温静置1', '分容', '实托', '锁定', '2026-03-17 10:25:00', 31.5, 0.8, '27.1°C', '2026-03-19 09:20:00', '2026-03-20 02:30:00', '否'),
+            buildRecord('PLTA01010303', '注塑托盘', 'A01-01-03-03', '-', '', 72, 0, '空托缓存', '待绑定', '空托', '正常', '2026-03-18 07:40:00', 12.0, 0.0, '26.6°C', '2026-03-19 08:55:00', '2026-03-19 14:30:00', '是'),
+            buildRecord('PLTB01010104', '注塑托盘', 'B01-01-01-04', 'P002', 'LINE003', 72, 72, '高温静置2', 'NG分选', '实托（满）', '正常', '2026-03-16 06:35:00', 46.5, 2.0, '28.0°C', '2026-03-19 09:05:00', '2026-03-19 15:50:00', '是'),
+            buildRecord('PLTB01010203', '拘束托盘', 'B01-01-02-03', 'P003', 'LINE003', 72, 48, '高温静置2', 'NG分选', '实托', '锁定', '2026-03-17 14:05:00', 24.0, 1.2, '27.5°C', '2026-03-19 09:18:00', '2026-03-20 06:20:00', '否'),
+            buildRecord('PLTB01010305', '注塑托盘', 'B01-01-03-05', '-', '', 72, 0, '空托缓存', '待绑定', '空托', '正常', '2026-03-18 09:10:00', 9.5, 0.0, '26.8°C', '2026-03-19 08:48:00', '2026-03-19 13:20:00', '是'),
+            buildRecord('PLTC01010105', '注塑托盘', 'C01-01-01-05', 'P001', 'LINE002', 60, 60, '常温静置', '包装', '实托（满）', '正常', '2026-03-15 19:20:00', 58.0, 3.0, '25.3°C', '2026-03-19 09:16:00', '2026-03-19 18:00:00', '是'),
+            buildRecord('PLTC01010204', '拘束托盘', 'C01-01-02-04', 'P003', 'LINE002', 60, 42, '常温静置', '包装', '实托', '锁定', '2026-03-17 08:45:00', 33.0, 0.5, '25.7°C', '2026-03-19 09:08:00', '2026-03-20 04:40:00', '否'),
+            buildRecord('PLTC01010303', '拘束托盘', 'C01-01-03-03', '-', '', 60, 0, '空托缓存', '待绑定', '空托', '正常', '2026-03-18 11:30:00', 7.0, 0.0, '25.4°C', '2026-03-19 08:40:00', '2026-03-19 12:40:00', '是'),
+            buildRecord('PLTA01020102', '注塑托盘', 'A01-02-01-02', 'P003', 'LINE001', 72, 54, '高温静置1', '分容', '实托', '正常', '2026-03-17 06:55:00', 35.0, 1.0, '27.2°C', '2026-03-19 09:09:00', '2026-03-20 00:10:00', '否'),
+            buildRecord('PLTB01020201', '拘束托盘', 'B01-02-02-01', 'P002', 'LINE003', 72, 72, '高温静置2', 'NG分选', '实托（满）', '正常', '2026-03-16 12:15:00', 40.5, 1.8, '27.9°C', '2026-03-19 09:02:00', '2026-03-19 17:30:00', '是'),
+            buildRecord('PLTC01020402', '注塑托盘', 'C01-02-04-02', 'P002', 'LINE002', 60, 48, '常温静置', '包装', '实托', '锁定', '2026-03-17 15:40:00', 26.5, 0.7, '25.8°C', '2026-03-19 09:15:00', '2026-03-20 07:10:00', '否')
+        ];
+
+        let inventoryQueryRouteCursor = 0;
+        inventoryRecords.forEach(record => {
+            if (record.productCode === '-') {
+                return;
+            }
+
+            const currentProcess = routeProcessSequence[inventoryQueryRouteCursor % routeProcessSequence.length];
+            record.currentProcess = currentProcess;
+            record.nextProcess = getRouteNextProcess(currentProcess);
+            inventoryQueryRouteCursor += 1;
+        });
+
+        function uniqueValues(fieldName) {
+            return Array.from(new Set(
+                inventoryRecords
+                    .map(record => record[fieldName])
+                    .filter(value => value && value !== '-')
+            ));
+        }
+
+        function fillSelect(selectId, values) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = ['<option value="">全部</option>']
+                .concat(values.map(value => `<option value="${value}">${value}</option>`))
+                .join('');
+        }
+
+        function formatHours(value) {
+            return Number(value).toFixed(1);
+        }
+
+        function formatDateTimeCell(value) {
+            if (!value || value === '-') {
+                return '<div class="datetime-cell"><div class="date-line">-</div></div>';
+            }
+
+            const parts = String(value).split(' ');
+            const datePart = parts[0] || '-';
+            const timePart = parts[1] || '';
+
+            return `
+                <div class="datetime-cell">
+                    <div class="date-line">${datePart}</div>
+                    ${timePart ? `<div class="time-line">${timePart}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function formatCompensationInput(value) {
+            const numericValue = Number(value);
+            if (!Number.isFinite(numericValue)) {
+                return '';
+            }
+
+            return numericValue === 0 ? '0' : String(numericValue);
+        }
+
+        function addHoursToDateTime(dateTime, hours) {
+            const normalized = String(dateTime || '').replace(' ', 'T');
+            const baseDate = new Date(normalized);
+
+            if (Number.isNaN(baseDate.getTime())) {
+                return dateTime;
+            }
+
+            baseDate.setTime(baseDate.getTime() + Number(hours || 0) * 60 * 60 * 1000);
+
+            const year = baseDate.getFullYear();
+            const month = String(baseDate.getMonth() + 1).padStart(2, '0');
+            const day = String(baseDate.getDate()).padStart(2, '0');
+            const hour = String(baseDate.getHours()).padStart(2, '0');
+            const minute = String(baseDate.getMinutes()).padStart(2, '0');
+            const second = String(baseDate.getSeconds()).padStart(2, '0');
+
+            return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+        }
+
+        function getOutboundFlag(expectedOutTime) {
+            return expectedOutTime <= mockCurrentTime ? '是' : '否';
+        }
+
+        function showPrototypeMessage(message) {
+            if (window.parent && window.parent.WMSUtils && typeof window.parent.WMSUtils.showMessage === 'function') {
+                window.parent.WMSUtils.showMessage(message, 'info');
+                return;
+            }
+
+            alert(message);
+        }
+
+        function getProductName(productCode) {
+            const productMap = {
+                'P001': '18650锂电池',
+                'P002': '21700锂电池',
+                'P003': '方形铝壳电芯'
+            };
+
+            return productMap[productCode] || '-';
+        }
+
+        function getStatusClass(status) {
+            if (status === '实托（满）') {
+                return 'full';
+            }
+
+            if (status === '实托') {
+                return 'loaded';
+            }
+
+            return 'empty';
+        }
+
+        function getDetailStatusTone(status) {
+            if (status === '实托（满）') {
+                return 'full';
+            }
+
+            if (status === '实托') {
+                return 'loaded';
+            }
+
+            if (status === '空托') {
+                return 'empty-pallet';
+            }
+
+            return 'neutral';
+        }
+
+        function generateChannelData(palletCode, boundQuantity, palletStatus) {
+            const totalChannels = 72;
+            const filledCount = palletStatus === '空托'
+                ? 0
+                : Math.max(0, Math.min(totalChannels, Number(boundQuantity) || 0));
+            const palletSegment = palletCode ? palletCode.slice(-6) : '000000';
+
+            return Array.from({ length: totalChannels }, (_, index) => ({
+                channelNo: String(index + 1).padStart(2, '0'),
+                cellBarcode: index < filledCount
+                    ? `DC${palletSegment}${String(index + 1).padStart(3, '0')}`
+                    : '-'
+            }));
+        }
+
+        function getInventoryRecordByPalletCode(palletCode) {
+            return inventoryRecords.find(record => record.palletCode === palletCode);
+        }
+
+        function setInventoryDetailText(elementId, value) {
+            document.getElementById(elementId).textContent = value || '-';
+        }
+
+        function setInventoryDetailBadge(elementId, text, tone) {
+            const element = document.getElementById(elementId);
+            element.textContent = text || '-';
+            element.className = `detail-value detail-badge-chip ${tone || 'neutral'}`;
+        }
+
+        function setInventoryDetailProcessChip(elementId, text, variant) {
+            const element = document.getElementById(elementId);
+            element.textContent = text || '-';
+            element.className = `detail-value detail-process-chip ${variant || 'muted'}`;
+        }
+
+        function renderInventoryDetailChannelTable(channelData) {
+            const tableBody = document.getElementById('inventoryDetailChannelTableBody');
+            const rows = [];
+
+            for (let index = 0; index < channelData.length; index += 3) {
+                const rowGroup = channelData.slice(index, index + 3);
+
+                while (rowGroup.length < 3) {
+                    rowGroup.push({
+                        channelNo: '-',
+                        cellBarcode: '-'
+                    });
+                }
+
+                rows.push(`
+                    <tr>
+                        <td>${rowGroup[0].channelNo}</td>
+                        <td>${rowGroup[0].cellBarcode}</td>
+                        <td>${rowGroup[1].channelNo}</td>
+                        <td>${rowGroup[1].cellBarcode}</td>
+                        <td>${rowGroup[2].channelNo}</td>
+                        <td>${rowGroup[2].cellBarcode}</td>
+                    </tr>
+                `);
+            }
+
+            tableBody.innerHTML = rows.join('');
+        }
+
+        function openInventoryDetail(palletCode) {
+            const record = getInventoryRecordByPalletCode(palletCode);
+
+            if (!record) {
+                return;
+            }
+
+            setInventoryDetailText('inventoryDetailLocationCode', record.locationCode);
+            setInventoryDetailBadge('inventoryDetailLocationStatus', record.palletStatus, getDetailStatusTone(record.palletStatus));
+            setInventoryDetailText('inventoryDetailPalletCode', record.palletCode);
+            setInventoryDetailText('inventoryDetailPalletType', record.palletType);
+            setInventoryDetailText('inventoryDetailProductName', getProductName(record.productCode));
+            setInventoryDetailText('inventoryDetailProductCode', record.productCode);
+            setInventoryDetailText('inventoryDetailBoundQuantity', String(record.boundQuantity));
+            setInventoryDetailBadge('inventoryDetailPalletStatus', record.palletStatus, getDetailStatusTone(record.palletStatus));
+            setInventoryDetailText('inventoryDetailRouteCode', record.routeCode);
+            setInventoryDetailProcessChip('inventoryDetailCurrentProcess', record.currentProcess, record.currentProcess === '-' ? 'muted' : 'current');
+            setInventoryDetailProcessChip('inventoryDetailNextProcess', record.nextProcess, record.nextProcess === '-' ? 'muted' : 'next');
+            setInventoryDetailText('inventoryDetailCurrentLocation', record.locationCode);
+            setInventoryDetailText('inventoryDetailUpdateTime', record.temperatureUpdateTime);
+            renderInventoryDetailChannelTable(generateChannelData(record.palletCode, record.boundQuantity, record.palletStatus));
+
+            document.getElementById('inventoryDetailModal').style.display = 'flex';
+        }
+
+        function closeInventoryDetail() {
+            document.getElementById('inventoryDetailModal').style.display = 'none';
+        }
+
+        function openCompensationModal(palletCode) {
+            const record = getInventoryRecordByPalletCode(palletCode);
+
+            if (!record) {
+                return;
+            }
+
+            activeCompensationPalletCode = palletCode;
+            document.getElementById('compensationRestHours').value = formatHours(record.restHours);
+            document.getElementById('compensationExpectedOutTime').value = record.expectedOutTime;
+            setInventoryDetailBadge('compensationCanOutbound', record.canOutbound, record.canOutbound === '是' ? 'yes' : 'no');
+            document.getElementById('compensationHoursInput').value = formatCompensationInput(record.compensationHours);
+            document.getElementById('compensationModal').style.display = 'flex';
+        }
+
+        function closeCompensationModal() {
+            activeCompensationPalletCode = '';
+            document.getElementById('compensationModal').style.display = 'none';
+        }
+
+        function openForceOutboundModal(palletCode) {
+            const record = getInventoryRecordByPalletCode(palletCode);
+
+            if (!record || record.canOutbound !== '否') {
+                return;
+            }
+
+            activeForceOutboundPalletCode = palletCode;
+            document.getElementById('forceOutboundPalletCodeText').textContent = palletCode;
+            document.getElementById('forceOutboundPalletCode').textContent = record.palletCode;
+            document.getElementById('forceOutboundLocationCode').textContent = record.locationCode;
+            setInventoryDetailBadge('forceOutboundCanOutbound', record.canOutbound, 'no');
+            document.getElementById('forceOutboundModal').style.display = 'flex';
+        }
+
+        function closeForceOutboundModal() {
+            activeForceOutboundPalletCode = '';
+            document.getElementById('forceOutboundModal').style.display = 'none';
+        }
+
+        function submitForceOutbound() {
+            if (!activeForceOutboundPalletCode) {
+                return;
+            }
+
+            const recordIndex = inventoryRecords.findIndex(record => record.palletCode === activeForceOutboundPalletCode);
+
+            if (recordIndex === -1) {
+                closeForceOutboundModal();
+                return;
+            }
+
+            const [record] = inventoryRecords.splice(recordIndex, 1);
+            selectedPalletCodes.delete(record.palletCode);
+            closeForceOutboundModal();
+            applyFilters();
+            showPrototypeMessage(`托盘 ${record.palletCode} 已强制出库`);
+        }
+
+        function openMaterialStatusModal(actionType) {
+            const selectedRecords = getVisibleSelectedRecords();
+            const isLockAction = actionType === 'lock';
+            const expectedStatus = isLockAction ? '正常' : '锁定';
+            const targetStatus = isLockAction ? '锁定' : '正常';
+            const actionLabel = isLockAction ? '物料锁定' : '物料解锁';
+
+            if (!selectedRecords.length || !selectedRecords.every(record => record.inventoryStatus === expectedStatus)) {
+                syncMaterialActionState();
+                return;
+            }
+
+            activeMaterialStatusAction = actionType;
+            document.getElementById('materialStatusModalTitle').textContent = `${actionLabel}确认`;
+            document.getElementById('materialStatusModalMessage').textContent = `确认对已勾选的 ${selectedRecords.length} 条物料执行${actionLabel}吗？确认后所选物料的库存状态将更新为“${targetStatus}”。`;
+            document.getElementById('materialStatusModalCount').textContent = `${selectedRecords.length} 条`;
+            document.getElementById('materialStatusModalActionLabel').textContent = actionLabel;
+            setInventoryStatusChip('materialStatusModalTargetStatus', targetStatus);
+            document.getElementById('materialStatusModalConfirmBtn').textContent = isLockAction ? '确认锁定' : '确认解锁';
+            document.getElementById('materialStatusModal').style.display = 'flex';
+        }
+
+        function closeMaterialStatusModal() {
+            activeMaterialStatusAction = '';
+            document.getElementById('materialStatusModal').style.display = 'none';
+        }
+
+        function submitMaterialStatusChange() {
+            if (!activeMaterialStatusAction) {
+                return;
+            }
+
+            const selectedRecords = getVisibleSelectedRecords();
+            const isLockAction = activeMaterialStatusAction === 'lock';
+            const expectedStatus = isLockAction ? '正常' : '锁定';
+            const targetStatus = isLockAction ? '锁定' : '正常';
+            const actionText = isLockAction ? '锁定' : '解锁';
+
+            if (!selectedRecords.length || !selectedRecords.every(record => record.inventoryStatus === expectedStatus)) {
+                closeMaterialStatusModal();
+                syncMaterialActionState();
+                return;
+            }
+
+            selectedRecords.forEach(item => {
+                const record = getInventoryRecordByPalletCode(item.palletCode);
+                if (record) {
+                    record.inventoryStatus = targetStatus;
+                }
+            });
+
+            const affectedCount = selectedRecords.length;
+            selectedPalletCodes.clear();
+            closeMaterialStatusModal();
+            applyFilters();
+            showPrototypeMessage(`已${actionText} ${affectedCount} 条物料`);
+        }
+
+        function submitCompensation() {
+            if (!activeCompensationPalletCode) {
+                return;
+            }
+
+            const input = document.getElementById('compensationHoursInput');
+            const value = input.value.trim();
+
+            if (!value) {
+                showPrototypeMessage('请输入补偿时间');
+                input.focus();
+                return;
+            }
+
+            if (!/^-?\d+(\.\d+)?$/.test(value)) {
+                showPrototypeMessage('补偿时间格式不正确，请输入数值；减少时间请使用 -数值，增加时间请直接输入数值');
+                input.focus();
+                return;
+            }
+
+            const record = getInventoryRecordByPalletCode(activeCompensationPalletCode);
+
+            if (!record) {
+                closeCompensationModal();
+                return;
+            }
+
+            const previousCompensation = Number(record.compensationHours || 0);
+            const nextCompensation = Number(value);
+            const deltaHours = nextCompensation - previousCompensation;
+
+            record.compensationHours = nextCompensation;
+            record.expectedOutTime = addHoursToDateTime(record.expectedOutTime, deltaHours);
+            record.canOutbound = getOutboundFlag(record.expectedOutTime);
+
+            applyFilters();
+            closeCompensationModal();
+        }
+
+        function renderSummary(records) {
+            const total = records.length;
+            const fullCount = records.filter(record => record.palletStatus === '实托（满）').length;
+            const outboundCount = records.filter(record => record.canOutbound === '是').length;
+            const resultSummary = document.getElementById('resultSummary');
+            if (resultSummary) {
+                resultSummary.textContent = `共 ${total} 条库存记录，实托（满） ${fullCount} 托，可出库 ${outboundCount} 托。`;
+            }
+        }
+
+        function setMatchedTableRowHeight(mainRow, actionRow) {
+            if (!mainRow || !actionRow) {
+                return;
+            }
+
+            const nextHeight = Math.ceil(Math.max(
+                mainRow.getBoundingClientRect().height,
+                actionRow.getBoundingClientRect().height
+            ));
+
+            if (nextHeight > 0) {
+                const heightValue = `${nextHeight}px`;
+                mainRow.style.height = heightValue;
+                actionRow.style.height = heightValue;
+            }
+        }
+
+        function syncInventoryTableHeights() {
+            const mainTable = document.querySelector('.inventory-table');
+            const actionTable = document.querySelector('.inventory-action-table');
+            const actionWrap = document.getElementById('inventoryActionWrap');
+
+            if (!mainTable || !actionTable || !actionWrap) {
+                return;
+            }
+
+            const mainHeaderRow = mainTable.tHead ? mainTable.tHead.rows[0] : null;
+            const actionHeaderRow = actionTable.tHead ? actionTable.tHead.rows[0] : null;
+            const mainRows = Array.from(document.querySelectorAll('#inventoryTableBody tr'));
+            const actionRows = Array.from(document.querySelectorAll('#inventoryActionTableBody tr'));
+
+            [mainHeaderRow, actionHeaderRow, ...mainRows, ...actionRows].forEach(row => {
+                if (row) {
+                    row.style.height = '';
+                }
+            });
+
+            if (actionWrap.style.display === 'none' || !mainRows.length || !actionRows.length) {
+                return;
+            }
+
+            setMatchedTableRowHeight(mainHeaderRow, actionHeaderRow);
+
+            const rowCount = Math.min(mainRows.length, actionRows.length);
+            for (let index = 0; index < rowCount; index += 1) {
+                setMatchedTableRowHeight(mainRows[index], actionRows[index]);
+            }
+        }
+
+        function queueInventoryTableHeightSync() {
+            if (inventoryTableSyncFrame) {
+                cancelAnimationFrame(inventoryTableSyncFrame);
+            }
+
+            inventoryTableSyncFrame = requestAnimationFrame(() => {
+                inventoryTableSyncFrame = 0;
+                syncInventoryTableHeights();
+            });
+        }
+
+        function renderTable(records) {
+            const tableBody = document.getElementById('inventoryTableBody');
+            const actionTableBody = document.getElementById('inventoryActionTableBody');
+            const actionWrap = document.getElementById('inventoryActionWrap');
+            const tableLayout = document.getElementById('inventoryTableLayout');
+
+            syncSelectedPalletCodes(records);
+
+            if (!records.length) {
+                tableBody.innerHTML = '<tr><td colspan="19" class="empty-state">当前查询条件下未命中库存记录，请调整筛选条件后重试。</td></tr>';
+                actionTableBody.innerHTML = '';
+                actionWrap.style.display = 'none';
+                tableLayout.classList.add('is-actions-hidden');
+                renderSummary(records);
+                syncMaterialActionState();
+                queueInventoryTableHeightSync();
+                return;
+            }
+
+            actionWrap.style.display = '';
+            tableLayout.classList.remove('is-actions-hidden');
+
+            tableBody.innerHTML = records.map(record => `
+                <tr>
+                    <td class="selection-cell"><input class="table-check" type="checkbox" onchange="toggleRecordSelection('${record.palletCode}', this.checked)" ${selectedPalletCodes.has(record.palletCode) ? 'checked' : ''}></td>
+                    <td class="code-cell"><span class="code-text">${record.palletCode}</span></td>
+                    <td class="text-cell">${record.palletType}</td>
+                    <td class="code-cell"><span class="code-text">${record.locationCode}</span></td>
+                    <td class="code-cell"><span class="code-text">${record.productCode}</span></td>
+                    <td class="number-cell">${record.ratedQuantity}</td>
+                    <td class="number-cell">${record.boundQuantity}</td>
+                    <td class="code-cell"><span class="code-text">${record.routeCode}</span></td>
+                    <td class="text-cell">${record.currentProcess}</td>
+                    <td class="text-cell">${record.nextProcess}</td>
+                    <td><span class="status-chip ${getStatusClass(record.palletStatus)}">${record.palletStatus}</span></td>
+                    <td><span class="inventory-state-chip ${getInventoryStatusClass(record.inventoryStatus)}">${record.inventoryStatus}</span></td>
+                    <td>${formatDateTimeCell(record.inboundTime)}</td>
+                    <td class="number-cell metric-cell">${formatHours(record.restHours)}</td>
+                    <td class="number-cell metric-cell">${formatHours(record.compensationHours)}</td>
+                    <td class="number-cell temperature-cell">${record.temperature}</td>
+                    <td>${formatDateTimeCell(record.temperatureUpdateTime)}</td>
+                    <td>${formatDateTimeCell(record.expectedOutTime)}</td>
+                    <td><span class="yes-no-chip ${record.canOutbound === '是' ? 'yes' : 'no'}">${record.canOutbound}</span></td>
+                </tr>
+            `).join('');
+
+            actionTableBody.innerHTML = records.map(record => `
+                <tr>
+                    <td class="operation-cell">
+                        <div class="operation-actions">
+                            <button type="button" class="action-link" onclick="openInventoryDetail('${record.palletCode}')">查看</button>
+                            <button type="button" class="action-link" onclick="openCompensationModal('${record.palletCode}')">静置时间补偿</button>
+                            ${record.canOutbound === '否' ? `<button type="button" class="action-link danger" onclick="openForceOutboundModal('${record.palletCode}')">强制出库</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderSummary(records);
+            syncMaterialActionState();
+            queueInventoryTableHeightSync();
+        }
+
+        function getFilters() {
+            return {
+                palletCode: document.getElementById('palletCodeQuery').value.trim().toLowerCase(),
+                palletType: document.getElementById('palletTypeQuery').value,
+                locationCode: document.getElementById('locationCodeQuery').value.trim().toLowerCase(),
+                productCode: document.getElementById('productCodeQuery').value.trim().toLowerCase(),
+                routeCode: document.getElementById('routeCodeQuery').value,
+                currentProcess: document.getElementById('currentProcessQuery').value,
+                nextProcess: document.getElementById('nextProcessQuery').value,
+                palletStatus: document.getElementById('palletStatusQuery').value,
+                inventoryStatus: document.getElementById('inventoryStatusQuery').value,
+                inboundStart: document.getElementById('inboundStartQuery').value,
+                inboundEnd: document.getElementById('inboundEndQuery').value,
+                canOutbound: document.getElementById('canOutboundQuery').value
+            };
+        }
+
+        function applyFilters() {
+            const filters = getFilters();
+
+            const filtered = inventoryRecords.filter(record => {
+                const inboundDate = record.inboundTime.slice(0, 10);
+
+                if (filters.palletCode && !record.palletCode.toLowerCase().includes(filters.palletCode)) {
+                    return false;
+                }
+
+                if (filters.palletType && record.palletType !== filters.palletType) {
+                    return false;
+                }
+
+                if (filters.locationCode && !record.locationCode.toLowerCase().includes(filters.locationCode)) {
+                    return false;
+                }
+
+                if (filters.productCode && !record.productCode.toLowerCase().includes(filters.productCode)) {
+                    return false;
+                }
+
+                if (filters.routeCode && record.routeCode !== filters.routeCode) {
+                    return false;
+                }
+
+                if (filters.currentProcess && record.currentProcess !== filters.currentProcess) {
+                    return false;
+                }
+
+                if (filters.nextProcess && record.nextProcess !== filters.nextProcess) {
+                    return false;
+                }
+
+                if (filters.palletStatus && record.palletStatus !== filters.palletStatus) {
+                    return false;
+                }
+
+                if (filters.inventoryStatus && record.inventoryStatus !== filters.inventoryStatus) {
+                    return false;
+                }
+
+                if (filters.canOutbound && record.canOutbound !== filters.canOutbound) {
+                    return false;
+                }
+
+                if (filters.inboundStart && inboundDate < filters.inboundStart) {
+                    return false;
+                }
+
+                if (filters.inboundEnd && inboundDate > filters.inboundEnd) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            renderTable(filtered);
+        }
+
+        function resetFilters() {
+            [
+                'palletCodeQuery',
+                'palletTypeQuery',
+                'locationCodeQuery',
+                'productCodeQuery',
+                'routeCodeQuery',
+                'currentProcessQuery',
+                'nextProcessQuery',
+                'palletStatusQuery',
+                'inventoryStatusQuery',
+                'inboundStartQuery',
+                'inboundEndQuery',
+                'canOutboundQuery'
+            ].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            renderTable(inventoryRecords);
+        }
+
+        function initPage() {
+            const inboundLabel = document.querySelector('label[for="inboundStartQuery"]');
+            if (inboundLabel) {
+                inboundLabel.textContent = '\u5165\u5e93\u65f6\u95f4';
+            }
+
+            fillSelect('palletTypeQuery', uniqueValues('palletType'));
+            fillSelect('routeCodeQuery', uniqueValues('routeCode'));
+            fillSelect('currentProcessQuery', uniqueValues('currentProcess'));
+            fillSelect('nextProcessQuery', uniqueValues('nextProcess'));
+            renderTable(inventoryRecords);
+
+            document.querySelectorAll('.filter-input').forEach(input => {
+                input.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') {
+                        applyFilters();
+                    }
+                });
+            });
+        }
+
+        window.addEventListener('click', function(event) {
+            const detailModal = document.getElementById('inventoryDetailModal');
+            const compensationModal = document.getElementById('compensationModal');
+            const forceOutboundModal = document.getElementById('forceOutboundModal');
+            const materialStatusModal = document.getElementById('materialStatusModal');
+
+            if (event.target === detailModal) {
+                closeInventoryDetail();
+            }
+
+            if (event.target === compensationModal) {
+                closeCompensationModal();
+            }
+
+            if (event.target === forceOutboundModal) {
+                closeForceOutboundModal();
+            }
+
+            if (event.target === materialStatusModal) {
+                closeMaterialStatusModal();
+            }
+        });
+
+        window.addEventListener('resize', queueInventoryTableHeightSync);
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

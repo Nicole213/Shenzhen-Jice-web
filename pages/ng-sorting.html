@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NG分选作业</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">NG分选作业</h2>
+        </div>
+
+        <div class="ng-sorting-content">
+            <!-- 顶部信息显示区域 -->
+            <div class="pallet-info-display">
+                <div class="info-display-section">
+                    <div class="info-row">
+                        <div class="info-item">
+                            <label>托盘码：</label>
+                            <input type="text" class="info-input readonly" id="palletCode" value="PLT240318005" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label>托盘类型：</label>
+                            <input type="text" class="info-input readonly" id="palletType" value="注塑托盘" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label>绑定数量：</label>
+                            <input type="text" class="info-input readonly" id="boundQuantity" value="45" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 托盘通道明细表格 -->
+            <div class="pallet-channel-section">
+                <div class="section-header">
+                    <h3>托盘通道明细</h3>
+                    <div class="channel-controls">
+                        <button class="btn btn-success" onclick="completeSorting()">分选完成</button>
+                    </div>
+                </div>
+                
+                <div class="channel-table-container">
+                    <table class="channel-table">
+                        <thead>
+                            <tr>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                                <th>通道号</th>
+                                <th>电芯条码</th>
+                            </tr>
+                        </thead>
+                        <tbody id="channelTableBody">
+                            <!-- 动态生成72个通道行，每行3个通道 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .ng-sorting-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 顶部信息显示区域 */
+        .pallet-info-display {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .info-display-section {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .info-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 100px;
+        }
+
+        .info-input.readonly {
+            background-color: #f5f5f5;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        /* 托盘通道明细表格 */
+        .pallet-channel-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .channel-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .channel-table-container {
+            overflow-x: auto;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            table-layout: fixed;
+        }
+
+        .channel-table th {
+            background-color: #f5f7fa;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            white-space: nowrap;
+        }
+
+        .channel-table th:nth-child(odd) {
+            width: 12%;
+        }
+
+        .channel-table th:nth-child(even) {
+            width: 21%;
+        }
+
+        .channel-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+            text-align: center;
+        }
+
+        .channel-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .channel-number {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .barcode-display {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            box-sizing: border-box;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .barcode-display.filled {
+            background-color: #e8f5e8;
+            border-color: #28a745;
+            color: #2c3e50;
+        }
+
+        .barcode-display.ng-selected {
+            background-color: #ffebee;
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+
+        .barcode-display.ng-selected::before {
+            content: "NG";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #dc3545;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 4px;
+            border-radius: 8px;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .barcode-display:hover {
+            border-color: #667eea;
+        }
+
+        .barcode-cell {
+            padding: 6px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .channel-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .channel-table-container {
+                font-size: 12px;
+                overflow-x: auto;
+            }
+            
+            .channel-table {
+                min-width: 600px;
+            }
+            
+            .channel-table th,
+            .channel-table td {
+                padding: 4px 2px;
+            }
+            
+            .barcode-display {
+                font-size: 12px;
+                padding: 4px 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .channel-table {
+                min-width: 500px;
+            }
+            
+            .channel-table th:nth-child(odd) {
+                width: 15%;
+            }
+
+            .channel-table th:nth-child(even) {
+                width: 18%;
+            }
+            
+            .barcode-display {
+                font-size: 11px;
+                padding: 3px 4px;
+            }
+        }
+    </style>
+
+    <script>
+        // 页面数据
+        let channelData = {};
+        let ngSelectedChannels = new Set();
+
+        // 模拟托盘数据
+        const mockPalletData = {
+            1: 'CELL001234', 2: 'CELL001235', 3: 'CELL001236', 4: 'CELL001237', 5: 'CELL001238',
+            6: 'CELL001239', 7: 'CELL001240', 8: 'CELL001241', 9: 'CELL001242', 10: 'CELL001243',
+            11: 'CELL001244', 12: 'CELL001245', 13: 'CELL001246', 14: 'CELL001247', 15: 'CELL001248',
+            16: 'CELL001249', 17: 'CELL001250', 18: 'CELL001251', 19: 'CELL001252', 20: 'CELL001253',
+            21: 'CELL001254', 22: 'CELL001255', 23: 'CELL001256', 24: 'CELL001257', 25: 'CELL001258',
+            26: 'CELL001259', 27: 'CELL001260', 28: 'CELL001261', 29: 'CELL001262', 30: 'CELL001263',
+            31: 'CELL001264', 32: 'CELL001265', 33: 'CELL001266', 34: 'CELL001267', 35: 'CELL001268',
+            36: 'CELL001269', 37: 'CELL001270', 38: 'CELL001271', 39: 'CELL001272', 40: 'CELL001273',
+            41: 'CELL001274', 42: 'CELL001275', 43: 'CELL001276', 44: 'CELL001277', 45: 'CELL001278'
+        };
+
+        // 预设的NG电芯通道（模拟已检测出的NG电芯）
+        const presetNGChannels = [3, 8, 15, 22, 28, 35, 41];
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+            generateChannelTable();
+            // 初始化预设的NG电芯
+            initializePresetNG();
+        });
+
+        function initializePage() {
+            // 初始化通道数据（72个通道）
+            for (let i = 1; i <= 72; i++) {
+                channelData[i] = {
+                    barcode: mockPalletData[i] || ''
+                };
+            }
+        }
+
+        function initializePresetNG() {
+            // 设置预设的NG电芯
+            presetNGChannels.forEach(channel => {
+                if (channelData[channel].barcode) {
+                    ngSelectedChannels.add(channel);
+                    const barcodeDisplay = document.getElementById(`barcode_${channel}`);
+                    if (barcodeDisplay) {
+                        barcodeDisplay.classList.add('ng-selected');
+                    }
+                }
+            });
+            
+            console.log('预设NG电芯通道:', presetNGChannels);
+            console.log('当前NG选择状态:', Array.from(ngSelectedChannels));
+        }
+
+        function generateChannelTable() {
+            const tbody = document.getElementById('channelTableBody');
+            tbody.innerHTML = '';
+
+            // 生成24行，每行包含3个通道
+            for (let i = 1; i <= 72; i += 3) {
+                const row = document.createElement('tr');
+                
+                // 三个通道
+                const channel1 = i;
+                const channel2 = i + 1;
+                const channel3 = i + 2;
+                
+                row.innerHTML = `
+                    <td class="channel-number">${String(channel1).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="barcode-display ${channelData[channel1].barcode ? 'filled' : ''}" 
+                             id="barcode_${channel1}" 
+                             onclick="toggleNGSelection(${channel1})">
+                            ${channelData[channel1].barcode || '-'}
+                        </div>
+                    </td>
+                    <td class="channel-number">${String(channel2).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="barcode-display ${channelData[channel2].barcode ? 'filled' : ''}" 
+                             id="barcode_${channel2}" 
+                             onclick="toggleNGSelection(${channel2})">
+                            ${channelData[channel2].barcode || '-'}
+                        </div>
+                    </td>
+                    <td class="channel-number">${String(channel3).padStart(2, '0')}</td>
+                    <td class="barcode-cell">
+                        <div class="barcode-display ${channelData[channel3].barcode ? 'filled' : ''}" 
+                             id="barcode_${channel3}" 
+                             onclick="toggleNGSelection(${channel3})">
+                            ${channelData[channel3].barcode || '-'}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function toggleNGSelection(channelNumber) {
+            const barcodeDisplay = document.getElementById(`barcode_${channelNumber}`);
+            
+            // 只有有电芯条码的通道才能进行NG选择
+            if (!channelData[channelNumber].barcode) {
+                return;
+            }
+            
+            if (ngSelectedChannels.has(channelNumber)) {
+                // 取消NG选择
+                ngSelectedChannels.delete(channelNumber);
+                barcodeDisplay.classList.remove('ng-selected');
+            } else {
+                // 标记为NG
+                ngSelectedChannels.add(channelNumber);
+                barcodeDisplay.classList.add('ng-selected');
+            }
+            
+            console.log('NG选择状态:', Array.from(ngSelectedChannels));
+        }
+
+        function completeSorting() {
+            const totalCells = Object.values(channelData).filter(channel => channel.barcode).length;
+            const ngCount = ngSelectedChannels.size;
+            const okCount = totalCells - ngCount;
+            
+            if (ngCount === 0) {
+                alert('请先选择需要分选的NG电芯');
+                return;
+            }
+            
+            const confirmMessage = `确定要完成NG分选吗？\n\n统计信息：\n总电芯数量：${totalCells}\nNG电芯数量：${ngCount}\n合格电芯数量：${okCount}\n\n此操作完成后不可撤回！`;
+            
+            if (confirm(confirmMessage)) {
+                // 获取NG电芯条码列表
+                const ngBarcodes = Array.from(ngSelectedChannels).map(channel => ({
+                    channel: channel,
+                    barcode: channelData[channel].barcode
+                }));
+                
+                console.log('NG分选完成', {
+                    palletCode: document.getElementById('palletCode').value,
+                    totalCells: totalCells,
+                    ngCount: ngCount,
+                    okCount: okCount,
+                    ngBarcodes: ngBarcodes
+                });
+                
+                alert('NG分选完成！');
+                
+                // 可以在这里添加后续处理逻辑，比如跳转到其他页面或重置数据
+            }
+        }
+    </script>
+</body>
+</html>

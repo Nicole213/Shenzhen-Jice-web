@@ -1,0 +1,4364 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仓库配置管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- 三级菜单tab -->
+        <div class="sub-nav-tabs">
+            <div class="tab-item active" data-tab="warehouse" onclick="switchTab('warehouse')">仓库管理</div>
+            <div class="tab-item" data-tab="area" onclick="switchTab('area')">库区管理</div>
+            <div class="tab-item" data-tab="location" onclick="switchTab('location')">库位管理</div>
+            <div class="tab-item" data-tab="port" onclick="switchTab('port')">库口管理</div>
+            <div class="tab-item" data-tab="platform" onclick="switchTab('platform')">库台管理</div>
+            <div class="tab-item" data-tab="aisle" onclick="switchTab('aisle')">巷道管理</div>
+        </div>
+
+        <div class="warehouse-config-content">
+            <!-- 仓库管理tab内容 -->
+            <div class="tab-content active" id="warehouse-content">
+                <div class="warehouse-management-content">
+                    <!-- 条件查询区域 -->
+                    <div class="query-section">
+                        <div class="query-form">
+                            <div class="query-row">
+                                <div class="query-item">
+                                    <label>仓库编码:</label>
+                                    <input type="text" placeholder="请输入仓库编码" class="query-input" id="warehouseCodeQuery">
+                                </div>
+                                <div class="query-item">
+                                    <label>仓库名称:</label>
+                                    <input type="text" placeholder="请输入仓库名称" class="query-input" id="warehouseNameQuery">
+                                </div>
+                                <div class="query-item">
+                                    <label>启用状态:</label>
+                                    <select class="query-select" id="statusQuery">
+                                        <option value="">全部</option>
+                                        <option value="enabled">启用</option>
+                                        <option value="disabled">禁用</option>
+                                    </select>
+                                </div>
+                                <div class="query-actions">
+                                    <button class="btn btn-primary" onclick="queryWarehouses()">查询</button>
+                                    <button class="btn btn-secondary" onclick="resetQuery()">重置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 信息列表 -->
+                    <div class="info-list-section">
+                        <div class="section-header">
+                            <div class="section-title-area">
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-primary" onclick="showAddDialog()">新增</button>
+                            </div>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>仓库编码</th>
+                                    <th>仓库名称</th>
+                                    <th>仓库类型</th>
+                                    <th>启用状态</th>
+                                    <th>创建时间</th>
+                                    <th>最后修改时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>WH001</td>
+                                    <td>主仓库</td>
+                                    <td>自动立库</td>
+                                    <td><span class="status-badge enabled">启用</span></td>
+                                    <td>2026-03-15 10:30:00</td>
+                                    <td>2026-03-18 09:15:00</td>
+                                    <td>
+                                        <a href="#" class="action-link" onclick="editWarehouse('WH001')">编辑</a>
+                                        <a href="#" class="action-link" onclick="toggleWarehouseStatus('WH001', 'enabled')">禁用</a>
+                                        <a href="#" class="action-link delete" onclick="deleteWarehouse('WH001')">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>WH002</td>
+                                    <td>化成仓库</td>
+                                    <td>自动平库</td>
+                                    <td><span class="status-badge enabled">启用</span></td>
+                                    <td>2026-03-15 11:20:00</td>
+                                    <td>2026-03-17 14:30:00</td>
+                                    <td>
+                                        <a href="#" class="action-link" onclick="editWarehouse('WH002')">编辑</a>
+                                        <a href="#" class="action-link" onclick="toggleWarehouseStatus('WH002', 'enabled')">禁用</a>
+                                        <a href="#" class="action-link delete" onclick="deleteWarehouse('WH002')">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>WH003</td>
+                                    <td>分容仓库</td>
+                                    <td>人工货架</td>
+                                    <td><span class="status-badge disabled">禁用</span></td>
+                                    <td>2026-03-14 16:45:00</td>
+                                    <td>2026-03-16 08:20:00</td>
+                                    <td>
+                                        <a href="#" class="action-link" onclick="editWarehouse('WH003')">编辑</a>
+                                        <a href="#" class="action-link enable" onclick="toggleWarehouseStatus('WH003', 'disabled')">启用</a>
+                                        <a href="#" class="action-link delete" onclick="deleteWarehouse('WH003')">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>WH004</td>
+                                    <td>缓存仓库</td>
+                                    <td>自动平库</td>
+                                    <td><span class="status-badge enabled">启用</span></td>
+                                    <td>2026-03-13 09:10:00</td>
+                                    <td>2026-03-18 07:45:00</td>
+                                    <td>
+                                        <a href="#" class="action-link" onclick="editWarehouse('WH004')">编辑</a>
+                                        <a href="#" class="action-link" onclick="toggleWarehouseStatus('WH004', 'enabled')">禁用</a>
+                                        <a href="#" class="action-link delete" onclick="deleteWarehouse('WH004')">删除</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 新增仓库对话框 -->
+                <div id="addWarehouseModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增仓库</h4>
+                            <span class="close" onclick="closeModal('addWarehouseModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>仓库编码 <span class="required">*</span>:</label>
+                                <input type="text" id="newWarehouseCode" class="form-input" placeholder="请输入仓库编码">
+                            </div>
+                            <div class="form-group">
+                                <label>仓库名称 <span class="required">*</span>:</label>
+                                <input type="text" id="newWarehouseName" class="form-input" placeholder="请输入仓库名称">
+                            </div>
+                            <div class="form-group">
+                                <label>仓库类型 <span class="required">*</span>:</label>
+                                <select id="newWarehouseType" class="form-select">
+                                    <option value="">请选择仓库类型</option>
+                                    <option value="自动立库">自动立库</option>
+                                    <option value="自动平库">自动平库</option>
+                                    <option value="人工货架">人工货架</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveWarehouse()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addWarehouseModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑仓库对话框 -->
+                <div id="editWarehouseModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑仓库信息</h4>
+                            <span class="close" onclick="closeModal('editWarehouseModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>仓库编码 <span class="required">*</span>:</label>
+                                <input type="text" id="editWarehouseCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>仓库名称 <span class="required">*</span>:</label>
+                                <input type="text" id="editWarehouseName" class="form-input" placeholder="请输入仓库名称">
+                            </div>
+                            <div class="form-group">
+                                <label>仓库类型 <span class="required">*</span>:</label>
+                                <select id="editWarehouseType" class="form-select">
+                                    <option value="">请选择仓库类型</option>
+                                    <option value="自动立库">自动立库</option>
+                                    <option value="自动平库">自动平库</option>
+                                    <option value="人工货架">人工货架</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updateWarehouse()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editWarehouseModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库区管理tab内容 -->
+            <div class="tab-content" id="area-content">
+                <!-- 条件查询区域 -->
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>库区编码/库区名称:</label>
+                                <input type="text" placeholder="请输入库区编码或库区名称" class="query-input" id="areaQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>所属仓库:</label>
+                                <select class="query-select" id="warehouseQuery">
+                                    <option value="">全部</option>
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="areaStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" onclick="queryAreas()">查询</button>
+                                <button class="btn btn-secondary" onclick="resetAreaQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息列表 -->
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area">
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="showAddAreaDialog()">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>库区编码</th>
+                                <th>库区名称</th>
+                                <th>所属仓库</th>
+                                <th>启用状态</th>
+                                <th>创建时间</th>
+                                <th>最后修改时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>AREA001</td>
+                                <td>A区-化成区域</td>
+                                <td>主仓库</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td>2026-03-15 10:30:00</td>
+                                <td>2026-03-18 09:15:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editArea('AREA001')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleAreaStatus('AREA001', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteArea('AREA001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AREA002</td>
+                                <td>B区-分容区域</td>
+                                <td>化成仓库</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td>2026-03-15 11:20:00</td>
+                                <td>2026-03-17 14:30:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editArea('AREA002')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleAreaStatus('AREA002', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteArea('AREA002')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AREA003</td>
+                                <td>C区-缓存区域</td>
+                                <td>分容仓库</td>
+                                <td><span class="status-badge disabled">禁用</span></td>
+                                <td>2026-03-14 16:45:00</td>
+                                <td>2026-03-16 08:20:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editArea('AREA003')">编辑</a>
+                                    <a href="#" class="action-link enable" onclick="toggleAreaStatus('AREA003', 'disabled')">启用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteArea('AREA003')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AREA004</td>
+                                <td>M区-维护区域</td>
+                                <td>缓存仓库</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td>2026-03-13 09:10:00</td>
+                                <td>2026-03-18 07:45:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editArea('AREA004')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleAreaStatus('AREA004', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteArea('AREA004')">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 新增库区对话框 -->
+                <div id="addAreaModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增库区</h4>
+                            <span class="close" onclick="closeModal('addAreaModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库区编码:</label>
+                                <input type="text" id="newAreaCode" class="form-input" placeholder="请输入库区编码">
+                            </div>
+                            <div class="form-group">
+                                <label>库区名称:</label>
+                                <input type="text" id="newAreaName" class="form-input" placeholder="请输入库区名称">
+                            </div>
+                            <div class="form-group">
+                                <label>所属仓库:</label>
+                                <select id="newAreaWarehouse" class="form-select">
+                                    <option value="">请选择所属仓库</option>
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveArea()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addAreaModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑库区对话框 -->
+                <div id="editAreaModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑库区信息</h4>
+                            <span class="close" onclick="closeModal('editAreaModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库区编码:</label>
+                                <input type="text" id="editAreaCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>库区名称:</label>
+                                <input type="text" id="editAreaName" class="form-input" placeholder="请输入库区名称">
+                            </div>
+                            <div class="form-group">
+                                <label>所属仓库:</label>
+                                <select id="editAreaWarehouse" class="form-select">
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updateArea()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editAreaModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库位管理tab内容 -->
+            <div class="tab-content" id="location-content">
+                <!-- 条件查询区域 -->
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>库位编码:</label>
+                                <input type="text" placeholder="请输入库位编码" class="query-input" id="locationCodeQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>排:</label>
+                                <input type="text" placeholder="请输入排号" class="query-input" id="locationRowQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>列:</label>
+                                <input type="text" placeholder="请输入列号" class="query-input" id="locationColumnQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>层:</label>
+                                <input type="text" placeholder="请输入层号" class="query-input" id="locationLevelQuery">
+                            </div>
+                        </div>
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>所属仓库/库区:</label>
+                                <select class="query-select" id="locationWarehouseAreaQuery">
+                                    <option value="">全部</option>
+                                    <option value="WH001-AREA001">主仓库-A区化成区域</option>
+                                    <option value="WH002-AREA002">化成仓库-B区分容区域</option>
+                                    <option value="WH003-AREA003">分容仓库-C区缓存区域</option>
+                                    <option value="WH004-AREA004">缓存仓库-M区维护区域</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>启用状态:</label>
+                                <select class="query-select" id="locationUsageStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="enabled">启用</option>
+                                    <option value="disabled">禁用</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>库位状态:</label>
+                                <select class="query-select" id="locationStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="empty">空库位</option>
+                                    <option value="occupied">实托</option>
+                                    <option value="reserved">空托</option>
+                                    <option value="allocated">已分配</option>
+                                </select>
+                            </div>
+                            <div class="query-item">
+                                <label>锁定状态:</label>
+                                <select class="query-select" id="locationLockStatusQuery">
+                                    <option value="">全部</option>
+                                    <option value="locked">锁定</option>
+                                    <option value="normal">正常</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" onclick="queryLocations()">查询</button>
+                                <button class="btn btn-secondary" onclick="resetLocationQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息列表 -->
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area">
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="showAddLocationDialog()">新增</button>
+                            <button class="btn btn-primary" onclick="showBatchAddLocationDialog()">批量新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>库位编码</th>
+                                <th>所属仓库</th>
+                                <th>所属库区</th>
+                                <th>所属巷道</th>
+                                <th>排</th>
+                                <th>列</th>
+                                <th>层</th>
+                                <th>温度</th>
+                                <th>温度更新时间</th>
+                                <th>启用状态</th>
+                                <th>库位状态</th>
+                                <th>锁定状态</th>
+                                <th>当前托盘编码</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>LOC001001001</td>
+                                <td>主仓库</td>
+                                <td>A区-化成区域</td>
+                                <td>巷道A-主巷道</td>
+                                <td>001</td>
+                                <td>001</td>
+                                <td>001</td>
+                                <td>25.5°C</td>
+                                <td>2026-03-18 09:15:00</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td><span class="location-status-badge occupied">实托</span></td>
+                                <td><span class="lock-status-badge normal">正常</span></td>
+                                <td>PLT001</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editLocation('LOC001001001')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationUsageStatus('LOC001001001', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationLockStatus('LOC001001001', 'normal')">锁定</a>
+                                    <a href="#" class="action-link delete" onclick="deleteLocation('LOC001001001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>LOC001001002</td>
+                                <td>主仓库</td>
+                                <td>A区-化成区域</td>
+                                <td>巷道A-主巷道</td>
+                                <td>001</td>
+                                <td>001</td>
+                                <td>002</td>
+                                <td>25.2°C</td>
+                                <td>2026-03-18 09:10:00</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td><span class="location-status-badge empty">空库位</span></td>
+                                <td><span class="lock-status-badge normal">正常</span></td>
+                                <td>-</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editLocation('LOC001001002')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationUsageStatus('LOC001001002', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationLockStatus('LOC001001002', 'normal')">锁定</a>
+                                    <a href="#" class="action-link delete" onclick="deleteLocation('LOC001001002')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>LOC002001001</td>
+                                <td>化成仓库</td>
+                                <td>B区-分容区域</td>
+                                <td>巷道A-主巷道</td>
+                                <td>002</td>
+                                <td>001</td>
+                                <td>001</td>
+                                <td>24.8°C</td>
+                                <td>2026-03-18 08:45:00</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td><span class="location-status-badge reserved">空托</span></td>
+                                <td><span class="lock-status-badge locked">锁定</span></td>
+                                <td>PLT002</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editLocation('LOC002001001')">编辑</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationUsageStatus('LOC002001001', 'enabled')">禁用</a>
+                                    <a href="#" class="action-link enable" onclick="toggleLocationLockStatus('LOC002001001', 'locked')">解锁</a>
+                                    <a href="#" class="action-link delete" onclick="deleteLocation('LOC002001001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>LOC003001001</td>
+                                <td>分容仓库</td>
+                                <td>C区-缓存区域</td>
+                                <td>巷道B-辅助巷道</td>
+                                <td>003</td>
+                                <td>001</td>
+                                <td>001</td>
+                                <td>26.1°C</td>
+                                <td>2026-03-18 07:30:00</td>
+                                <td><span class="status-badge disabled">禁用</span></td>
+                                <td><span class="location-status-badge allocated">已分配</span></td>
+                                <td><span class="lock-status-badge normal">正常</span></td>
+                                <td>-</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editLocation('LOC003001001')">编辑</a>
+                                    <a href="#" class="action-link enable" onclick="toggleLocationUsageStatus('LOC003001001', 'disabled')">启用</a>
+                                    <a href="#" class="action-link" onclick="toggleLocationLockStatus('LOC003001001', 'normal')">锁定</a>
+                                    <a href="#" class="action-link delete" onclick="deleteLocation('LOC003001001')">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 新增库位对话框 -->
+                <div id="addLocationModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增库位</h4>
+                            <span class="close" onclick="closeModal('addLocationModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>排:</label>
+                                <input type="text" id="newLocationRow" class="form-input" placeholder="请输入排号">
+                            </div>
+                            <div class="form-group">
+                                <label>列:</label>
+                                <input type="text" id="newLocationColumn" class="form-input" placeholder="请输入列号">
+                            </div>
+                            <div class="form-group">
+                                <label>层:</label>
+                                <input type="text" id="newLocationLevel" class="form-input" placeholder="请输入层号">
+                            </div>
+                            <div class="form-group">
+                                <label>所属仓库:</label>
+                                <select id="newLocationWarehouse" class="form-select" onchange="updateAreaOptions('newLocationWarehouse', 'newLocationArea')">
+                                    <option value="">请选择所属仓库</option>
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>所属库区:</label>
+                                <select id="newLocationArea" class="form-select">
+                                    <option value="">请先选择仓库</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveLocation()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addLocationModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 批量新增库位对话框 -->
+                <div id="batchAddLocationModal" class="modal" style="display: none;">
+                    <div class="modal-content batch-location-modal-content">
+                        <div class="modal-header">
+                            <h4>批量新增库位</h4>
+                            <span class="close" onclick="closeModal('batchAddLocationModal')">&times;</span>
+                        </div>
+                        <div class="modal-body batch-location-modal-body">
+                            <div class="batch-location-form-grid">
+                            <div class="form-group">
+                                <label>起始排号:</label>
+                                <input type="text" id="batchStartRow" class="form-input" placeholder="请输入起始排号">
+                            </div>
+                            <div class="form-group">
+                                <label>终止排号:</label>
+                                <input type="text" id="batchEndRow" class="form-input" placeholder="请输入终止排号">
+                            </div>
+                            <div class="form-group">
+                                <label>起始列号:</label>
+                                <input type="text" id="batchStartColumn" class="form-input" placeholder="请输入起始列号">
+                            </div>
+                            <div class="form-group">
+                                <label>终止列号:</label>
+                                <input type="text" id="batchEndColumn" class="form-input" placeholder="请输入终止列号">
+                            </div>
+                            <div class="form-group">
+                                <label>起始层号:</label>
+                                <input type="text" id="batchStartLevel" class="form-input" placeholder="请输入起始层号">
+                            </div>
+                            <div class="form-group">
+                                <label>终止层号:</label>
+                                <input type="text" id="batchEndLevel" class="form-input" placeholder="请输入终止层号">
+                            </div>
+                            <div class="form-group">
+                                <label>起始深号:</label>
+                                <input type="text" id="batchStartWater" class="form-input" placeholder="请输入起始深号">
+                            </div>
+                            <div class="form-group">
+                                <label>终止深号:</label>
+                                <input type="text" id="batchEndDepth" class="form-input" placeholder="请输入终止深号">
+                            </div>
+                            <div class="form-group">
+                                <label>所属仓库:</label>
+                                <select id="batchLocationWarehouse" class="form-select" onchange="updateAreaOptions('batchLocationWarehouse', 'batchLocationArea')">
+                                    <option value="">请选择所属仓库</option>
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>所属库区:</label>
+                                <select id="batchLocationArea" class="form-select">
+                                    <option value="">请先选择仓库</option>
+                                </select>
+                            </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveBatchLocations()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('batchAddLocationModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑库位对话框 -->
+                <div id="editLocationModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑库位信息</h4>
+                            <span class="close" onclick="closeModal('editLocationModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库位编码:</label>
+                                <input type="text" id="editLocationCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>排:</label>
+                                <input type="text" id="editLocationRow" class="form-input" placeholder="请输入排号">
+                            </div>
+                            <div class="form-group">
+                                <label>列:</label>
+                                <input type="text" id="editLocationColumn" class="form-input" placeholder="请输入列号">
+                            </div>
+                            <div class="form-group">
+                                <label>层:</label>
+                                <input type="text" id="editLocationLevel" class="form-input" placeholder="请输入层号">
+                            </div>
+                            <div class="form-group">
+                                <label>所属仓库:</label>
+                                <select id="editLocationWarehouse" class="form-select" onchange="updateAreaOptions('editLocationWarehouse', 'editLocationArea')">
+                                    <option value="WH001">主仓库</option>
+                                    <option value="WH002">化成仓库</option>
+                                    <option value="WH003">分容仓库</option>
+                                    <option value="WH004">缓存仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>所属库区:</label>
+                                <select id="editLocationArea" class="form-select">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updateLocation()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editLocationModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库口管理tab内容 -->
+            <div class="tab-content" id="port-content">
+                <!-- 条件查询区域 -->
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>库口编码:</label>
+                                <input type="text" placeholder="请输入库口编码" class="query-input" id="portCodeQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>库口名称:</label>
+                                <input type="text" placeholder="请输入库口名称" class="query-input" id="portNameQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>类型:</label>
+                                <select class="query-select" id="portTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="inbound">入库口</option>
+                                    <option value="outbound">出库口</option>
+                                    <option value="mixed">出入库口</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" onclick="queryPorts()">查询</button>
+                                <button class="btn btn-secondary" onclick="resetPortQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息列表 -->
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area">
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="showAddPortDialog()">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>库口编码</th>
+                                <th>库口名称</th>
+                                <th>类型</th>
+                                <th>绑定库台</th>
+                                <th>创建时间</th>
+                                <th>最后修改时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PORT001</td>
+                                <td>1号入库口</td>
+                                <td><span class="port-type-badge inbound">入库口</span></td>
+                                <td>台架001, 台架002</td>
+                                <td>2026-03-15 10:30:00</td>
+                                <td>2026-03-18 09:15:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPort('PORT001')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatforms('PORT001')">绑定库台</a>
+                                    <a href="#" class="action-link delete" onclick="deletePort('PORT001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PORT002</td>
+                                <td>2号出库口</td>
+                                <td><span class="port-type-badge outbound">出库口</span></td>
+                                <td>台架003</td>
+                                <td>2026-03-15 11:20:00</td>
+                                <td>2026-03-17 14:30:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPort('PORT002')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatforms('PORT002')">绑定库台</a>
+                                    <a href="#" class="action-link delete" onclick="deletePort('PORT002')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PORT003</td>
+                                <td>3号出入库口</td>
+                                <td><span class="port-type-badge mixed">出入库口</span></td>
+                                <td>台架004, 台架005, 台架006</td>
+                                <td>2026-03-14 16:45:00</td>
+                                <td>2026-03-16 08:20:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPort('PORT003')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatforms('PORT003')">绑定库台</a>
+                                    <a href="#" class="action-link delete" onclick="deletePort('PORT003')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PORT004</td>
+                                <td>4号入库口</td>
+                                <td><span class="port-type-badge inbound">入库口</span></td>
+                                <td>-</td>
+                                <td>2026-03-13 09:10:00</td>
+                                <td>2026-03-18 07:45:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPort('PORT004')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatforms('PORT004')">绑定库台</a>
+                                    <a href="#" class="action-link delete" onclick="deletePort('PORT004')">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 新增库口对话框 -->
+                <div id="addPortModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增库口</h4>
+                            <span class="close" onclick="closeModal('addPortModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库口编码 <span class="required">*</span>:</label>
+                                <input type="text" id="newPortCode" class="form-input" placeholder="请输入库口编码（必填，唯一）">
+                                <small class="form-hint">库口编码必须唯一</small>
+                            </div>
+                            <div class="form-group">
+                                <label>库口名称 <span class="required">*</span>:</label>
+                                <input type="text" id="newPortName" class="form-input" placeholder="请输入库口名称（必填）">
+                            </div>
+                            <div class="form-group">
+                                <label>类型:</label>
+                                <select id="newPortType" class="form-select">
+                                    <option value="">请选择类型</option>
+                                    <option value="inbound">入库口</option>
+                                    <option value="outbound">出库口</option>
+                                    <option value="mixed">出入库口</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="savePort()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addPortModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑库口对话框 -->
+                <div id="editPortModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑库口信息</h4>
+                            <span class="close" onclick="closeModal('editPortModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库口编码:</label>
+                                <input type="text" id="editPortCode" class="form-input" readonly>
+                                <small class="form-hint">库口编码不可编辑</small>
+                            </div>
+                            <div class="form-group">
+                                <label>库口名称 <span class="required">*</span>:</label>
+                                <input type="text" id="editPortName" class="form-input" placeholder="请输入库口名称">
+                            </div>
+                            <div class="form-group">
+                                <label>类型:</label>
+                                <select id="editPortType" class="form-select">
+                                    <option value="inbound">入库口</option>
+                                    <option value="outbound">出库口</option>
+                                    <option value="mixed">出入库口</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updatePort()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editPortModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 绑定库台对话框 -->
+                <div id="bindPlatformModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>绑定库台</h4>
+                            <span class="close" onclick="closeModal('bindPlatformModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库口编码:</label>
+                                <input type="text" id="bindPortCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>库口名称:</label>
+                                <input type="text" id="bindPortName" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>选择绑定库台:</label>
+                                <div class="platform-selection">
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform001" value="台架001">
+                                        <label for="platform001">台架001</label>
+                                    </div>
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform002" value="台架002">
+                                        <label for="platform002">台架002</label>
+                                    </div>
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform003" value="台架003">
+                                        <label for="platform003">台架003</label>
+                                    </div>
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform004" value="台架004">
+                                        <label for="platform004">台架004</label>
+                                    </div>
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform005" value="台架005">
+                                        <label for="platform005">台架005</label>
+                                    </div>
+                                    <div class="platform-item">
+                                        <input type="checkbox" id="platform006" value="台架006">
+                                        <label for="platform006">台架006</label>
+                                    </div>
+                                </div>
+                                <small class="form-hint">可多选绑定库台</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="savePlatformBinding()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('bindPlatformModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库台管理tab内容 -->
+            <div class="tab-content" id="platform-content">
+                <!-- 条件查询区域 -->
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>库台编码:</label>
+                                <input type="text" placeholder="请输入库台编码" class="query-input" id="platformCodeQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>库台名称:</label>
+                                <input type="text" placeholder="请输入库台名称" class="query-input" id="platformNameQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>类型:</label>
+                                <select class="query-select" id="platformTypeQuery">
+                                    <option value="">全部</option>
+                                    <option value="pickup">取货台</option>
+                                    <option value="storage">放货台</option>
+                                    <option value="mixed">取放货台</option>
+                                </select>
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" onclick="queryPlatforms()">查询</button>
+                                <button class="btn btn-secondary" onclick="resetPlatformQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息列表 -->
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area">
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="showAddPlatformDialog()">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>库台编码</th>
+                                <th>库台名称</th>
+                                <th>类型</th>
+                                <th>所在位置</th>
+                                <th>绑定巷道</th>
+                                <th>备注</th>
+                                <th>创建时间</th>
+                                <th>最后修改时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>台架001</td>
+                                <td>1号取货台</td>
+                                <td><span class="platform-type-badge pickup">取货台</span></td>
+                                <td>排001-列001-层001</td>
+                                <td>巷道A-主巷道</td>
+                                <td>化成工序专用取货台</td>
+                                <td>2026-03-15 10:30:00</td>
+                                <td>2026-03-18 09:15:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPlatform('PLATFORM001')">编辑</a>
+                                    <a href="#" class="action-link delete" onclick="deletePlatform('PLATFORM001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>台架002</td>
+                                <td>2号放货台</td>
+                                <td><span class="platform-type-badge storage">放货台</span></td>
+                                <td>排001-列002-层001</td>
+                                <td>巷道A-主巷道</td>
+                                <td>分容工序专用放货台</td>
+                                <td>2026-03-15 11:20:00</td>
+                                <td>2026-03-17 14:30:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPlatform('PLATFORM002')">编辑</a>
+                                    <a href="#" class="action-link delete" onclick="deletePlatform('PLATFORM002')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>台架003</td>
+                                <td>3号取放货台</td>
+                                <td><span class="platform-type-badge mixed">取放货台</span></td>
+                                <td>排002-列001-层001</td>
+                                <td>巷道B-辅助巷道</td>
+                                <td>通用取放货台</td>
+                                <td>2026-03-14 16:45:00</td>
+                                <td>2026-03-16 08:20:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPlatform('PLATFORM003')">编辑</a>
+                                    <a href="#" class="action-link delete" onclick="deletePlatform('PLATFORM003')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>台架004</td>
+                                <td>4号取货台</td>
+                                <td><span class="platform-type-badge pickup">取货台</span></td>
+                                <td>排002-列002-层001</td>
+                                <td>-</td>
+                                <td>备用取货台</td>
+                                <td>2026-03-13 09:10:00</td>
+                                <td>2026-03-18 07:45:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editPlatform('PLATFORM004')">编辑</a>
+                                    <a href="#" class="action-link delete" onclick="deletePlatform('PLATFORM004')">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 新增库台对话框 -->
+                <div id="addPlatformModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增库台</h4>
+                            <span class="close" onclick="closeModal('addPlatformModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库台编码 <span class="required">*</span>:</label>
+                                <input type="text" id="newPlatformCode" class="form-input" placeholder="请输入库台编码（必填，唯一）">
+                                <small class="form-hint">库台编码必须唯一</small>
+                            </div>
+                            <div class="form-group">
+                                <label>库台名称 <span class="required">*</span>:</label>
+                                <input type="text" id="newPlatformName" class="form-input" placeholder="请输入库台名称（必填）">
+                            </div>
+                            <div class="form-group">
+                                <label>类型:</label>
+                                <select id="newPlatformType" class="form-select">
+                                    <option value="">请选择类型</option>
+                                    <option value="pickup">取货台</option>
+                                    <option value="storage">放货台</option>
+                                    <option value="mixed">取放货台</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>所在位置 <span class="required">*</span>:</label>
+                                <div class="position-inputs">
+                                    <input type="text" id="newPlatformRow" class="form-input-small" placeholder="排">
+                                    <span>-</span>
+                                    <input type="text" id="newPlatformColumn" class="form-input-small" placeholder="列">
+                                    <span>-</span>
+                                    <input type="text" id="newPlatformLevel" class="form-input-small" placeholder="层">
+                                </div>
+                                <small class="form-hint">格式：排-列-层（必填）</small>
+                            </div>
+                            <div class="form-group">
+                                <label>备注:</label>
+                                <textarea id="newPlatformRemark" class="form-textarea" placeholder="请输入备注信息" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="savePlatform()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addPlatformModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑库台对话框 -->
+                <div id="editPlatformModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑库台信息</h4>
+                            <span class="close" onclick="closeModal('editPlatformModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>库台编码:</label>
+                                <input type="text" id="editPlatformCode" class="form-input" readonly>
+                                <small class="form-hint">库台编码不可修改</small>
+                            </div>
+                            <div class="form-group">
+                                <label>库台名称 <span class="required">*</span>:</label>
+                                <input type="text" id="editPlatformName" class="form-input" placeholder="请输入库台名称">
+                            </div>
+                            <div class="form-group">
+                                <label>类型:</label>
+                                <select id="editPlatformType" class="form-select">
+                                    <option value="pickup">取货台</option>
+                                    <option value="storage">放货台</option>
+                                    <option value="mixed">取放货台</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>所在位置 <span class="required">*</span>:</label>
+                                <div class="position-inputs">
+                                    <input type="text" id="editPlatformRow" class="form-input-small" placeholder="排">
+                                    <span>-</span>
+                                    <input type="text" id="editPlatformColumn" class="form-input-small" placeholder="列">
+                                    <span>-</span>
+                                    <input type="text" id="editPlatformLevel" class="form-input-small" placeholder="层">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>备注:</label>
+                                <textarea id="editPlatformRemark" class="form-textarea" placeholder="请输入备注信息" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updatePlatform()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editPlatformModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 巷道管理tab内容 -->
+            <div class="tab-content" id="aisle-content">
+                <!-- 条件查询区域 -->
+                <div class="query-section">
+                    <div class="query-form">
+                        <div class="query-row">
+                            <div class="query-item">
+                                <label>巷道编码:</label>
+                                <input type="text" placeholder="请输入巷道编码" class="query-input" id="aisleCodeQuery">
+                            </div>
+                            <div class="query-item">
+                                <label>巷道名称:</label>
+                                <input type="text" placeholder="请输入巷道名称" class="query-input" id="aisleNameQuery">
+                            </div>
+                            <div class="query-actions">
+                                <button class="btn btn-primary" onclick="queryAisles()">查询</button>
+                                <button class="btn btn-secondary" onclick="resetAisleQuery()">重置</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息列表 -->
+                <div class="info-list-section">
+                    <div class="section-header">
+                        <div class="section-title-area">
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="showAddAisleDialog()">新增</button>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>巷道编码</th>
+                                <th>巷道名称</th>
+                                <th>堆垛机编号</th>
+                                <th>库位结构</th>
+                                <th>绑定库台</th>
+                                <th>绑定库排</th>
+                                <th>状态</th>
+                                <th>备注</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>AISLE001</td>
+                                <td>巷道A-主巷道</td>
+                                <td>SRM001</td>
+                                <td><span class="structure-badge single">单深</span></td>
+                                <td>台架001, 台架002</td>
+                                <td>排001, 排002</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td>主要作业巷道</td>
+                                <td>2026-03-15 10:30:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editAisle('AISLE001')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatformsToAisle('AISLE001')">绑定库台</a>
+                                    <a href="#" class="action-link" onclick="bindRowsToAisle('AISLE001')">绑定库排</a>
+                                    <a href="#" class="action-link" onclick="toggleAisleStatus('AISLE001')">禁用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteAisle('AISLE001')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AISLE002</td>
+                                <td>巷道B-辅助巷道</td>
+                                <td>SRM002</td>
+                                <td><span class="structure-badge double">双深</span></td>
+                                <td>台架003</td>
+                                <td>排003</td>
+                                <td><span class="status-badge enabled">启用</span></td>
+                                <td>辅助作业巷道</td>
+                                <td>2026-03-15 11:20:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editAisle('AISLE002')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatformsToAisle('AISLE002')">绑定库台</a>
+                                    <a href="#" class="action-link" onclick="bindRowsToAisle('AISLE002')">绑定库排</a>
+                                    <a href="#" class="action-link" onclick="toggleAisleStatus('AISLE002')">禁用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteAisle('AISLE002')">删除</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AISLE003</td>
+                                <td>巷道C-备用巷道</td>
+                                <td>SRM003</td>
+                                <td><span class="structure-badge single">单深</span></td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td><span class="status-badge disabled">禁用</span></td>
+                                <td>备用巷道，暂未投入使用</td>
+                                <td>2026-03-14 16:45:00</td>
+                                <td>
+                                    <a href="#" class="action-link" onclick="editAisle('AISLE003')">编辑</a>
+                                    <a href="#" class="action-link" onclick="bindPlatformsToAisle('AISLE003')">绑定库台</a>
+                                    <a href="#" class="action-link" onclick="bindRowsToAisle('AISLE003')">绑定库排</a>
+                                    <a href="#" class="action-link enable" onclick="toggleAisleStatus('AISLE003')">启用</a>
+                                    <a href="#" class="action-link delete" onclick="deleteAisle('AISLE003')">删除</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 新增巷道对话框 -->
+                <div id="addAisleModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>新增巷道</h4>
+                            <span class="close" onclick="closeModal('addAisleModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>巷道编码 <span class="required">*</span>:</label>
+                                <input type="text" id="newAisleCode" class="form-input" placeholder="请输入巷道编码（必填，唯一）">
+                                <small class="form-hint">巷道编码必须唯一</small>
+                            </div>
+                            <div class="form-group">
+                                <label>巷道名称 <span class="required">*</span>:</label>
+                                <input type="text" id="newAisleName" class="form-input" placeholder="请输入巷道名称（必填）">
+                            </div>
+                            <div class="form-group">
+                                <label>堆垛机编号 <span class="required">*</span>:</label>
+                                <input type="text" id="newAisleStackerCode" class="form-input" placeholder="请输入堆垛机编号（必填）">
+                            </div>
+                            <div class="form-group">
+                                <label>库位结构:</label>
+                                <select id="newAisleStructure" class="form-select">
+                                    <option value="">请选择库位结构</option>
+                                    <option value="single">单深</option>
+                                    <option value="double">双深</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>备注:</label>
+                                <textarea id="newAisleRemark" class="form-textarea" placeholder="请输入备注信息" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveAisle()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('addAisleModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑巷道对话框 -->
+                <div id="editAisleModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>编辑巷道信息</h4>
+                            <span class="close" onclick="closeModal('editAisleModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>巷道编码:</label>
+                                <input type="text" id="editAisleCode" class="form-input" readonly>
+                                <small class="form-hint">巷道编码不可修改</small>
+                            </div>
+                            <div class="form-group">
+                                <label>巷道名称 <span class="required">*</span>:</label>
+                                <input type="text" id="editAisleName" class="form-input" placeholder="请输入巷道名称">
+                            </div>
+                            <div class="form-group">
+                                <label>堆垛机编号 <span class="required">*</span>:</label>
+                                <input type="text" id="editAisleStackerCode" class="form-input" placeholder="请输入堆垛机编号">
+                            </div>
+                            <div class="form-group">
+                                <label>库位结构:</label>
+                                <select id="editAisleStructure" class="form-select">
+                                    <option value="single">单深</option>
+                                    <option value="double">双深</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>备注:</label>
+                                <textarea id="editAisleRemark" class="form-textarea" placeholder="请输入备注信息" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="updateAisle()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('editAisleModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 绑定库台对话框 -->
+                <div id="bindAislePlatformModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>绑定库台</h4>
+                            <span class="close" onclick="closeModal('bindAislePlatformModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>巷道编码:</label>
+                                <input type="text" id="bindAisleCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>巷道名称:</label>
+                                <input type="text" id="bindAisleName" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>选择绑定库台:</label>
+                                <div class="platform-selection" id="aislePlatformSelection">
+                                    <!-- 动态生成库台选项 -->
+                                </div>
+                                <small class="form-hint">支持批量勾选绑定，形成"库口→库台→巷道"流转链路</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveAislePlatformBinding()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('bindAislePlatformModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 绑定库排对话框 -->
+                <div id="bindAisleRowModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>绑定库排</h4>
+                            <span class="close" onclick="closeModal('bindAisleRowModal')">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>巷道编码:</label>
+                                <input type="text" id="bindRowAisleCode" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>巷道名称:</label>
+                                <input type="text" id="bindRowAisleName" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>选择绑定库排:</label>
+                                <div class="row-selection" id="aisleRowSelection">
+                                    <!-- 动态生成库排选项 -->
+                                </div>
+                                <small class="form-hint">支持批量勾选绑定，提交后同步至库位管理模块，用于库位分配时的巷道匹配逻辑</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="saveAisleRowBinding()">保存</button>
+                            <button class="btn btn-secondary" onclick="closeModal('bindAisleRowModal')">取消</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* 三级菜单tab样式 */
+        .sub-nav-tabs {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0 20px;
+            display: flex;
+            gap: 0;
+        }
+
+        .tab-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-item:hover {
+            color: #4285f4;
+        }
+
+        .tab-item.active {
+            color: #4285f4;
+            border-bottom-color: #4285f4;
+            background-color: #f8f9ff;
+        }
+
+        /* tab内容样式 */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .warehouse-management-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .query-form {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .query-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .query-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .query-input,
+        .query-select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .info-list-section {
+            background: white;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .section-title-area {
+            flex: 1;
+        }
+
+        .section-title-area h3 {
+            margin: 0 0 5px 0;
+            color: #606266;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            order: -1;
+            margin-right: 20px;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.enabled {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge.disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* 表格样式优化 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 操作链接样式 */
+        .action-link {
+            color: #4285f4;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .action-link:hover {
+            color: #1976d2;
+            text-decoration: underline;
+        }
+
+        .action-link.delete {
+            color: #ea4335;
+        }
+
+        .action-link.delete:hover {
+            color: #d32f2f;
+        }
+
+        .action-link.enable {
+            color: #34a853;
+        }
+
+        .action-link.enable:hover {
+            color: #2e7d32;
+        }
+
+        .action-link:last-child {
+            margin-right: 0;
+        }
+
+        /* 按钮样式优化 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+            border: 1px solid #4285f4;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ecf5ff;
+            border-color: #b3d8ff;
+            color: #409eff;
+        }
+
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+            border: 1px solid #ff9800;
+        }
+
+        .btn-danger {
+            background-color: #ea4335;
+            color: white;
+            border: 1px solid #ea4335;
+        }
+
+        .status-badge.online {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge.offline {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* 库位状态样式 */
+        .location-status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .location-status-badge.empty {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .location-status-badge.occupied {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .location-status-badge.reserved {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .location-status-badge.allocated {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+
+        /* 锁定状态样式 */
+        .lock-status-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .lock-status-badge.normal {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .lock-status-badge.locked {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* 库口类型样式 */
+        .port-type-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .port-type-badge.inbound {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .port-type-badge.outbound {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .port-type-badge.mixed {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        /* 表单样式增强 */
+        .required {
+            color: #ea4335;
+        }
+
+        .form-hint {
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* 库台选择样式 */
+        .platform-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+        }
+
+        .platform-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .platform-item input[type="checkbox"] {
+            margin: 0;
+        }
+
+        /* 库台类型样式 */
+        .platform-type-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .platform-type-badge.pickup {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .platform-type-badge.storage {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .platform-type-badge.mixed {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* 位置输入框样式 */
+        .position-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-input-small {
+            width: 80px;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            color: #606266;
+            box-sizing: border-box;
+        }
+
+        .form-input-small:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            color: #606266;
+            box-sizing: border-box;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        /* 库位结构样式 */
+        .structure-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .structure-badge.single {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .structure-badge.double {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* 库排选择样式 */
+        .row-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .row-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .row-item input[type="checkbox"] {
+            margin: 0;
+        }
+
+        .row-item label {
+            margin: 0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            color: #606266;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .form-input:read-only {
+            background-color: #f5f5f5;
+            color: #666;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .batch-location-modal-content {
+            max-width: 760px;
+            max-height: 78vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .batch-location-modal-body {
+            overflow-y: auto;
+        }
+
+        .batch-location-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+
+        .batch-location-form-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .query-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .query-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+            
+            .query-actions {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .section-actions {
+                justify-content: flex-start;
+                order: -1;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .sub-nav-tabs {
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+
+            .tab-item {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+
+            .batch-location-modal-content {
+                max-width: none;
+                max-height: 82vh;
+            }
+
+            .batch-location-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        // tab切换功能
+        function switchTab(tabName) {
+            // 移除所有tab的active状态
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 激活当前tab
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-content`).classList.add('active');
+        }
+
+        function generateLocations() {
+            alert('批量生成货位');
+        }
+
+        // 仓库管理相关函数
+        let allWarehouses = [
+            { id: 'WH001', code: 'WH001', name: '主仓库', type: '自动立库', status: 'enabled', statusName: '启用', createTime: '2026-03-15 10:30:00', updateTime: '2026-03-18 09:15:00' },
+            { id: 'WH002', code: 'WH002', name: '化成仓库', type: '自动平库', status: 'enabled', statusName: '启用', createTime: '2026-03-15 11:20:00', updateTime: '2026-03-17 14:30:00' },
+            { id: 'WH003', code: 'WH003', name: '分容仓库', type: '人工货架', status: 'disabled', statusName: '禁用', createTime: '2026-03-14 16:45:00', updateTime: '2026-03-16 08:20:00' },
+            { id: 'WH004', code: 'WH004', name: '缓存仓库', type: '自动平库', status: 'enabled', statusName: '启用', createTime: '2026-03-13 09:10:00', updateTime: '2026-03-18 07:45:00' }
+        ];
+
+        let currentWarehouses = [...allWarehouses];
+
+        function queryWarehouses() {
+            const code = document.getElementById('warehouseCodeQuery').value.trim();
+            const name = document.getElementById('warehouseNameQuery').value.trim();
+            const status = document.getElementById('statusQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredWarehouses = allWarehouses.filter(warehouse => {
+                let match = true;
+                
+                // 仓库编码模糊匹配
+                if (code && !warehouse.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 仓库名称模糊匹配
+                if (name && !warehouse.name.toLowerCase().includes(name.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 启用状态精确匹配
+                if (status && warehouse.status !== status) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentWarehouses = filteredWarehouses;
+            renderWarehouseTable(currentWarehouses);
+            
+            console.log('查询条件:', { code, name, status });
+            console.log('查询结果:', filteredWarehouses.length + '条记录');
+        }
+
+        function resetQuery() {
+            document.getElementById('warehouseCodeQuery').value = '';
+            document.getElementById('warehouseNameQuery').value = '';
+            document.getElementById('statusQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentWarehouses = [...allWarehouses];
+            renderWarehouseTable(currentWarehouses);
+        }
+
+        function renderWarehouseTable(warehouses) {
+            const tbody = document.querySelector('.data-table tbody');
+            tbody.innerHTML = '';
+
+            warehouses.forEach(warehouse => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${warehouse.code}</td>
+                    <td>${warehouse.name}</td>
+                    <td>${warehouse.type || '-'}</td>
+                    <td><span class="status-badge ${warehouse.status}">${warehouse.statusName}</span></td>
+                    <td>${warehouse.createTime}</td>
+                    <td>${warehouse.updateTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editWarehouse('${warehouse.id}')">编辑</a>
+                        <a href="#" class="action-link ${warehouse.status === 'enabled' ? '' : 'enable'}" onclick="toggleWarehouseStatus('${warehouse.id}', '${warehouse.status}')">${warehouse.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="deleteWarehouse('${warehouse.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindSelectAllEvent();
+        }
+
+        // 绑定全选事件
+        function bindSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAll').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.warehouse-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddDialog() {
+            document.getElementById('addWarehouseModal').style.display = 'flex';
+        }
+
+        function editWarehouse(id) {
+            const warehouse = allWarehouses.find(item => item.id === id);
+            if (warehouse) {
+                document.getElementById('editWarehouseCode').value = warehouse.code;
+                document.getElementById('editWarehouseName').value = warehouse.name;
+                document.getElementById('editWarehouseType').value = warehouse.type || '';
+                document.getElementById('editWarehouseModal').setAttribute('data-id', id);
+                document.getElementById('editWarehouseModal').style.display = 'flex';
+            }
+        }
+
+        function toggleWarehouseStatus(id, currentStatus) {
+            const warehouse = allWarehouses.find(item => item.id === id);
+            if (warehouse) {
+                const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+                const action = newStatus === 'disabled' ? '禁用' : '启用';
+                
+                if (newStatus === 'disabled') {
+                    if (confirm('禁用后，该仓库将不可参与出入库移库等一切业务')) {
+                        warehouse.status = newStatus;
+                        warehouse.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                        warehouse.updateTime = new Date().toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        }).replace(/\//g, '-');
+                        renderWarehouseTable(currentWarehouses);
+                        console.log(`${action}仓库:`, id);
+                    }
+                } else {
+                    warehouse.status = newStatus;
+                    warehouse.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                    warehouse.updateTime = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-');
+                    renderWarehouseTable(currentWarehouses);
+                    console.log(`${action}仓库:`, id);
+                }
+            }
+        }
+
+        function deleteWarehouse(id) {
+            // 检查是否有业务数据
+            const hasBusinessData = Math.random() > 0.5; // 模拟检查
+            if (hasBusinessData) {
+                alert('删除仓库：若该仓库存在业务数据（如有库存），不可删除');
+                return;
+            }
+            
+            if (confirm(`确定要删除仓库 ${id} 吗？`)) {
+                const index = allWarehouses.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allWarehouses.splice(index, 1);
+                    currentWarehouses = currentWarehouses.filter(item => item.id !== id);
+                    renderWarehouseTable(currentWarehouses);
+                }
+                console.log('删除仓库:', id);
+            }
+        }
+
+        function saveWarehouse() {
+            const code = document.getElementById('newWarehouseCode').value.trim();
+            const name = document.getElementById('newWarehouseName').value.trim();
+            const type = document.getElementById('newWarehouseType').value;
+            
+            if (!code || !name || !type) {
+                alert('请填写完整信息，仓库编码、仓库名称、仓库类型为必填项');
+                return;
+            }
+            
+            if (allWarehouses.find(item => item.code === code)) {
+                alert('仓库编码已存在');
+                return;
+            }
+            
+            const newWarehouse = {
+                id: 'WH' + String(Date.now()).slice(-3),
+                code: code,
+                name: name,
+                type: type,
+                status: 'enabled',
+                statusName: '启用',
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allWarehouses.push(newWarehouse);
+            currentWarehouses = [...allWarehouses];
+            renderWarehouseTable(currentWarehouses);
+            closeModal('addWarehouseModal');
+            
+            // 清空表单
+            document.getElementById('newWarehouseCode').value = '';
+            document.getElementById('newWarehouseName').value = '';
+            document.getElementById('newWarehouseType').value = '';
+            
+            console.log('新增仓库:', { code, name, type });
+        }
+
+        function updateWarehouse() {
+            const id = document.getElementById('editWarehouseModal').getAttribute('data-id');
+            const code = document.getElementById('editWarehouseCode').value.trim();
+            const name = document.getElementById('editWarehouseName').value.trim();
+            const type = document.getElementById('editWarehouseType').value;
+            
+            if (!code || !name || !type) {
+                alert('请填写完整信息，仓库编码、仓库名称、仓库类型为必填项');
+                return;
+            }
+            
+            const warehouse = allWarehouses.find(item => item.id === id);
+            if (warehouse) {
+                warehouse.code = code;
+                warehouse.name = name;
+                warehouse.type = type;
+                warehouse.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                renderWarehouseTable(currentWarehouses);
+                closeModal('editWarehouseModal');
+                
+                console.log('更新仓库:', { id, code, name, type });
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // 库区管理相关函数
+        let allAreas = [
+            { id: 'AREA001', code: 'AREA001', name: 'A区-化成区域', warehouse: 'WH001', warehouseName: '主仓库', status: 'enabled', statusName: '启用', createTime: '2026-03-15 10:30:00', updateTime: '2026-03-18 09:15:00' },
+            { id: 'AREA002', code: 'AREA002', name: 'B区-分容区域', warehouse: 'WH002', warehouseName: '化成仓库', status: 'enabled', statusName: '启用', createTime: '2026-03-15 11:20:00', updateTime: '2026-03-17 14:30:00' },
+            { id: 'AREA003', code: 'AREA003', name: 'C区-缓存区域', warehouse: 'WH003', warehouseName: '分容仓库', status: 'disabled', statusName: '禁用', createTime: '2026-03-14 16:45:00', updateTime: '2026-03-16 08:20:00' },
+            { id: 'AREA004', code: 'AREA004', name: 'M区-维护区域', warehouse: 'WH004', warehouseName: '缓存仓库', status: 'enabled', statusName: '启用', createTime: '2026-03-13 09:10:00', updateTime: '2026-03-18 07:45:00' }
+        ];
+
+        let currentAreas = [...allAreas];
+
+        function queryAreas() {
+            const query = document.getElementById('areaQuery').value.trim();
+            const warehouse = document.getElementById('warehouseQuery').value;
+            const status = document.getElementById('areaStatusQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredAreas = allAreas.filter(area => {
+                let match = true;
+                
+                // 库区编码或库区名称模糊匹配
+                if (query && !area.code.toLowerCase().includes(query.toLowerCase()) && !area.name.toLowerCase().includes(query.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 所属仓库精确匹配
+                if (warehouse && area.warehouse !== warehouse) {
+                    match = false;
+                }
+                
+                // 启用状态精确匹配
+                if (status && area.status !== status) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentAreas = filteredAreas;
+            renderAreaTable(currentAreas);
+            
+            console.log('库区查询条件:', { query, warehouse, status });
+            console.log('库区查询结果:', filteredAreas.length + '条记录');
+        }
+
+        function resetAreaQuery() {
+            document.getElementById('areaQuery').value = '';
+            document.getElementById('warehouseQuery').value = '';
+            document.getElementById('areaStatusQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentAreas = [...allAreas];
+            renderAreaTable(currentAreas);
+        }
+
+        function renderAreaTable(areas) {
+            const tbody = document.querySelector('#area-content .data-table tbody');
+            tbody.innerHTML = '';
+
+            areas.forEach(area => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${area.code}</td>
+                    <td>${area.name}</td>
+                    <td>${area.warehouseName}</td>
+                    <td><span class="status-badge ${area.status}">${area.statusName}</span></td>
+                    <td>${area.createTime}</td>
+                    <td>${area.updateTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editArea('${area.id}')">编辑</a>
+                        <a href="#" class="action-link ${area.status === 'enabled' ? '' : 'enable'}" onclick="toggleAreaStatus('${area.id}', '${area.status}')">${area.status === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link delete" onclick="deleteArea('${area.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindAreaSelectAllEvent();
+        }
+
+        // 绑定库区全选事件
+        function bindAreaSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAllAreas');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAllAreas').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.area-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddAreaDialog() {
+            document.getElementById('addAreaModal').style.display = 'flex';
+        }
+
+        function editArea(id) {
+            const area = allAreas.find(item => item.id === id);
+            if (area) {
+                document.getElementById('editAreaCode').value = area.code;
+                document.getElementById('editAreaName').value = area.name;
+                document.getElementById('editAreaWarehouse').value = area.warehouse;
+                document.getElementById('editAreaModal').setAttribute('data-id', id);
+                document.getElementById('editAreaModal').style.display = 'flex';
+            }
+        }
+
+        function toggleAreaStatus(id, currentStatus) {
+            const area = allAreas.find(item => item.id === id);
+            if (area) {
+                const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+                const action = newStatus === 'disabled' ? '禁用' : '启用';
+                
+                if (newStatus === 'disabled') {
+                    if (confirm('禁用后，该库区将不可参与出入库移库等一切业务')) {
+                        area.status = newStatus;
+                        area.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                        area.updateTime = new Date().toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        }).replace(/\//g, '-');
+                        renderAreaTable(currentAreas);
+                        console.log(`${action}库区:`, id);
+                    }
+                } else {
+                    area.status = newStatus;
+                    area.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                    area.updateTime = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-');
+                    renderAreaTable(currentAreas);
+                    console.log(`${action}库区:`, id);
+                }
+            }
+        }
+
+        function deleteArea(id) {
+            // 检查是否有业务数据
+            const hasBusinessData = Math.random() > 0.5; // 模拟检查
+            if (hasBusinessData) {
+                alert('删除库区：若该库区存在业务数据（如有库存），不可删除');
+                return;
+            }
+            
+            if (confirm(`确定要删除库区 ${id} 吗？`)) {
+                const index = allAreas.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allAreas.splice(index, 1);
+                    currentAreas = currentAreas.filter(item => item.id !== id);
+                    renderAreaTable(currentAreas);
+                }
+                console.log('删除库区:', id);
+            }
+        }
+
+        function saveArea() {
+            const code = document.getElementById('newAreaCode').value.trim();
+            const name = document.getElementById('newAreaName').value.trim();
+            const warehouse = document.getElementById('newAreaWarehouse').value;
+            
+            if (!code || !name || !warehouse) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            if (allAreas.find(item => item.code === code)) {
+                alert('库区编码已存在');
+                return;
+            }
+            
+            // 获取仓库名称
+            const warehouseInfo = allWarehouses.find(wh => wh.id === warehouse);
+            const warehouseName = warehouseInfo ? warehouseInfo.name : warehouse;
+            
+            const newArea = {
+                id: 'AREA' + String(Date.now()).slice(-3),
+                code: code,
+                name: name,
+                warehouse: warehouse,
+                warehouseName: warehouseName,
+                status: 'enabled',
+                statusName: '启用',
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allAreas.push(newArea);
+            currentAreas = [...allAreas];
+            renderAreaTable(currentAreas);
+            closeModal('addAreaModal');
+            
+            // 清空表单
+            document.getElementById('newAreaCode').value = '';
+            document.getElementById('newAreaName').value = '';
+            document.getElementById('newAreaWarehouse').value = '';
+            
+            console.log('新增库区:', { code, name, warehouse });
+        }
+
+        function updateArea() {
+            const id = document.getElementById('editAreaModal').getAttribute('data-id');
+            const name = document.getElementById('editAreaName').value.trim();
+            const warehouse = document.getElementById('editAreaWarehouse').value;
+            
+            if (!name || !warehouse) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            const area = allAreas.find(item => item.id === id);
+            if (area) {
+                // 获取仓库名称
+                const warehouseInfo = allWarehouses.find(wh => wh.id === warehouse);
+                const warehouseName = warehouseInfo ? warehouseInfo.name : warehouse;
+                
+                area.name = name;
+                area.warehouse = warehouse;
+                area.warehouseName = warehouseName;
+                area.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                renderAreaTable(currentAreas);
+                closeModal('editAreaModal');
+                
+                console.log('更新库区:', { id, name, warehouse });
+            }
+        }
+
+        // 库位管理相关函数
+        let allLocations = [
+            { 
+                id: 'LOC001001001', 
+                code: 'LOC001001001', 
+                row: '001', 
+                column: '001', 
+                level: '001', 
+                warehouse: 'WH001', 
+                warehouseName: '主仓库', 
+                area: 'AREA001', 
+                areaName: 'A区-化成区域',
+                temperature: '25.5°C',
+                temperatureUpdateTime: '2026-03-18 09:15:00',
+                usageStatus: 'enabled', 
+                usageStatusName: '启用',
+                locationStatus: 'occupied',
+                locationStatusName: '实托',
+                lockStatus: 'normal',
+                lockStatusName: '正常',
+                currentPallet: 'PLT001',
+                createTime: '2026-03-15 10:30:00', 
+                updateTime: '2026-03-18 09:15:00' 
+            },
+            { 
+                id: 'LOC001001002', 
+                code: 'LOC001001002', 
+                row: '001', 
+                column: '001', 
+                level: '002', 
+                warehouse: 'WH001', 
+                warehouseName: '主仓库', 
+                area: 'AREA001', 
+                areaName: 'A区-化成区域',
+                temperature: '25.2°C',
+                temperatureUpdateTime: '2026-03-18 09:10:00',
+                usageStatus: 'enabled', 
+                usageStatusName: '启用',
+                locationStatus: 'empty',
+                locationStatusName: '空库位',
+                lockStatus: 'normal',
+                lockStatusName: '正常',
+                currentPallet: '-',
+                createTime: '2026-03-15 11:20:00', 
+                updateTime: '2026-03-17 14:30:00' 
+            },
+            { 
+                id: 'LOC002001001', 
+                code: 'LOC002001001', 
+                row: '002', 
+                column: '001', 
+                level: '001', 
+                warehouse: 'WH002', 
+                warehouseName: '化成仓库', 
+                area: 'AREA002', 
+                areaName: 'B区-分容区域',
+                temperature: '24.8°C',
+                temperatureUpdateTime: '2026-03-18 08:45:00',
+                usageStatus: 'enabled', 
+                usageStatusName: '启用',
+                locationStatus: 'reserved',
+                locationStatusName: '空托',
+                lockStatus: 'locked',
+                lockStatusName: '锁定',
+                currentPallet: 'PLT002',
+                createTime: '2026-03-14 16:45:00', 
+                updateTime: '2026-03-16 08:20:00' 
+            },
+            { 
+                id: 'LOC003001001', 
+                code: 'LOC003001001', 
+                row: '003', 
+                column: '001', 
+                level: '001', 
+                warehouse: 'WH003', 
+                warehouseName: '分容仓库', 
+                area: 'AREA003', 
+                areaName: 'C区-缓存区域',
+                temperature: '26.1°C',
+                temperatureUpdateTime: '2026-03-18 07:30:00',
+                usageStatus: 'disabled', 
+                usageStatusName: '禁用',
+                locationStatus: 'allocated',
+                locationStatusName: '已分配',
+                lockStatus: 'normal',
+                lockStatusName: '正常',
+                currentPallet: '-',
+                createTime: '2026-03-13 09:10:00', 
+                updateTime: '2026-03-18 07:45:00' 
+            }
+        ];
+
+        let currentLocations = [...allLocations];
+
+        // 仓库-库区映射关系
+        const warehouseAreaMap = {
+            'WH001': [{ id: 'AREA001', name: 'A区-化成区域' }],
+            'WH002': [{ id: 'AREA002', name: 'B区-分容区域' }],
+            'WH003': [{ id: 'AREA003', name: 'C区-缓存区域' }],
+            'WH004': [{ id: 'AREA004', name: 'M区-维护区域' }]
+        };
+
+        function queryLocations() {
+            const code = document.getElementById('locationCodeQuery').value.trim();
+            const row = document.getElementById('locationRowQuery').value.trim();
+            const column = document.getElementById('locationColumnQuery').value.trim();
+            const level = document.getElementById('locationLevelQuery').value.trim();
+            const warehouseArea = document.getElementById('locationWarehouseAreaQuery').value;
+            const usageStatus = document.getElementById('locationUsageStatusQuery').value;
+            const locationStatus = document.getElementById('locationStatusQuery').value;
+            const lockStatus = document.getElementById('locationLockStatusQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredLocations = allLocations.filter(location => {
+                let match = true;
+                
+                // 库位编码模糊匹配
+                if (code && !location.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 排号模糊匹配
+                if (row && !location.row.includes(row)) {
+                    match = false;
+                }
+                
+                // 列号模糊匹配
+                if (column && !location.column.includes(column)) {
+                    match = false;
+                }
+                
+                // 层号模糊匹配
+                if (level && !location.level.includes(level)) {
+                    match = false;
+                }
+                
+                // 仓库库区匹配
+                if (warehouseArea) {
+                    const [warehouseId, areaId] = warehouseArea.split('-');
+                    if (location.warehouse !== warehouseId || location.area !== areaId) {
+                        match = false;
+                    }
+                }
+                
+                // 启用状态精确匹配
+                if (usageStatus && location.usageStatus !== usageStatus) {
+                    match = false;
+                }
+                
+                // 库位状态精确匹配
+                if (locationStatus && location.locationStatus !== locationStatus) {
+                    match = false;
+                }
+                
+                // 锁定状态精确匹配
+                if (lockStatus && location.lockStatus !== lockStatus) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentLocations = filteredLocations;
+            renderLocationTable(currentLocations);
+            
+            console.log('库位查询条件:', { code, row, column, level, warehouseArea, usageStatus, locationStatus, lockStatus });
+            console.log('库位查询结果:', filteredLocations.length + '条记录');
+        }
+
+        function resetLocationQuery() {
+            document.getElementById('locationCodeQuery').value = '';
+            document.getElementById('locationRowQuery').value = '';
+            document.getElementById('locationColumnQuery').value = '';
+            document.getElementById('locationLevelQuery').value = '';
+            document.getElementById('locationWarehouseAreaQuery').value = '';
+            document.getElementById('locationUsageStatusQuery').value = '';
+            document.getElementById('locationStatusQuery').value = '';
+            document.getElementById('locationLockStatusQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentLocations = [...allLocations];
+            renderLocationTable(currentLocations);
+        }
+
+        function getLocationAisleName(location) {
+            if (location.aisleName) {
+                return location.aisleName;
+            }
+
+            const rowCode = `排${String(location.row || '').padStart(3, '0')}`;
+            const matchedAisle = allAisles.find(aisle => Array.isArray(aisle.boundRows) && aisle.boundRows.includes(rowCode));
+            return matchedAisle ? matchedAisle.name : '-';
+        }
+
+        function renderLocationTable(locations) {
+            const tbody = document.querySelector('#location-content .data-table tbody');
+            tbody.innerHTML = '';
+
+            locations.forEach(location => {
+                const aisleName = getLocationAisleName(location);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${location.code}</td>
+                    <td>${location.warehouseName}</td>
+                    <td>${location.areaName}</td>
+                    <td>${aisleName}</td>
+                    <td>${location.row}</td>
+                    <td>${location.column}</td>
+                    <td>${location.level}</td>
+                    <td>${location.temperature}</td>
+                    <td>${location.temperatureUpdateTime}</td>
+                    <td><span class="status-badge ${location.usageStatus}">${location.usageStatusName}</span></td>
+                    <td><span class="location-status-badge ${location.locationStatus}">${location.locationStatusName}</span></td>
+                    <td><span class="lock-status-badge ${location.lockStatus}">${location.lockStatusName}</span></td>
+                    <td>${location.currentPallet}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editLocation('${location.id}')">编辑</a>
+                        <a href="#" class="action-link ${location.usageStatus === 'enabled' ? '' : 'enable'}" onclick="toggleLocationUsageStatus('${location.id}', '${location.usageStatus}')">${location.usageStatus === 'enabled' ? '禁用' : '启用'}</a>
+                        <a href="#" class="action-link ${location.lockStatus === 'locked' ? 'enable' : ''}" onclick="toggleLocationLockStatus('${location.id}', '${location.lockStatus}')">${location.lockStatus === 'locked' ? '解锁' : '锁定'}</a>
+                        <a href="#" class="action-link delete" onclick="deleteLocation('${location.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindLocationSelectAllEvent();
+        }
+
+        // 绑定库位全选事件
+        function bindLocationSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAllLocations');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAllLocations').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.location-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddLocationDialog() {
+            document.getElementById('addLocationModal').style.display = 'flex';
+        }
+
+        function showBatchAddLocationDialog() {
+            document.getElementById('batchAddLocationModal').style.display = 'flex';
+        }
+
+        function updateAreaOptions(warehouseSelectId, areaSelectId) {
+            const warehouseSelect = document.getElementById(warehouseSelectId);
+            const areaSelect = document.getElementById(areaSelectId);
+            const selectedWarehouse = warehouseSelect.value;
+            
+            // 清空库区选项
+            areaSelect.innerHTML = '';
+            
+            if (selectedWarehouse && warehouseAreaMap[selectedWarehouse]) {
+                warehouseAreaMap[selectedWarehouse].forEach(area => {
+                    const option = document.createElement('option');
+                    option.value = area.id;
+                    option.textContent = area.name;
+                    areaSelect.appendChild(option);
+                });
+            } else {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '请先选择仓库';
+                areaSelect.appendChild(option);
+            }
+        }
+
+        function editLocation(id) {
+            const location = allLocations.find(item => item.id === id);
+            if (location) {
+                document.getElementById('editLocationCode').value = location.code;
+                document.getElementById('editLocationRow').value = location.row;
+                document.getElementById('editLocationColumn').value = location.column;
+                document.getElementById('editLocationLevel').value = location.level;
+                document.getElementById('editLocationWarehouse').value = location.warehouse;
+                
+                // 更新库区选项并设置值
+                updateAreaOptions('editLocationWarehouse', 'editLocationArea');
+                setTimeout(() => {
+                    document.getElementById('editLocationArea').value = location.area;
+                }, 100);
+                
+                document.getElementById('editLocationModal').setAttribute('data-id', id);
+                document.getElementById('editLocationModal').style.display = 'flex';
+            }
+        }
+
+        function toggleLocationUsageStatus(id, currentStatus) {
+            const location = allLocations.find(item => item.id === id);
+            if (location) {
+                const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+                const action = newStatus === 'disabled' ? '禁用' : '启用';
+                
+                if (newStatus === 'disabled') {
+                    if (confirm('禁用后该库位不可参与出入库移库等业务')) {
+                        location.usageStatus = newStatus;
+                        location.usageStatusName = newStatus === 'enabled' ? '启用' : '禁用';
+                        location.updateTime = new Date().toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        }).replace(/\//g, '-');
+                        renderLocationTable(currentLocations);
+                        console.log(`${action}库位:`, id);
+                    }
+                } else {
+                    location.usageStatus = newStatus;
+                    location.usageStatusName = newStatus === 'enabled' ? '启用' : '禁用';
+                    location.updateTime = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-');
+                    renderLocationTable(currentLocations);
+                    console.log(`${action}库位:`, id);
+                }
+            }
+        }
+
+        function toggleLocationLockStatus(id, currentStatus) {
+            const location = allLocations.find(item => item.id === id);
+            if (location) {
+                const newStatus = currentStatus === 'locked' ? 'normal' : 'locked';
+                const action = newStatus === 'locked' ? '锁定' : '解锁';
+                
+                if (newStatus === 'locked') {
+                    if (confirm('锁定后的库位不允许出入库移库等业务操作')) {
+                        location.lockStatus = newStatus;
+                        location.lockStatusName = newStatus === 'locked' ? '锁定' : '正常';
+                        location.updateTime = new Date().toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        }).replace(/\//g, '-');
+                        renderLocationTable(currentLocations);
+                        console.log(`${action}库位:`, id);
+                    }
+                } else {
+                    location.lockStatus = newStatus;
+                    location.lockStatusName = newStatus === 'locked' ? '锁定' : '正常';
+                    location.updateTime = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-');
+                    renderLocationTable(currentLocations);
+                    console.log(`${action}库位:`, id);
+                }
+            }
+        }
+
+        function deleteLocation(id) {
+            // 检查是否有业务数据
+            const hasBusinessData = Math.random() > 0.5; // 模拟检查
+            if (hasBusinessData) {
+                alert('删除库位：存在业务数据的库位不可删除');
+                return;
+            }
+            
+            if (confirm(`确定要删除库位 ${id} 吗？`)) {
+                const index = allLocations.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allLocations.splice(index, 1);
+                    currentLocations = currentLocations.filter(item => item.id !== id);
+                    renderLocationTable(currentLocations);
+                }
+                console.log('删除库位:', id);
+            }
+        }
+
+        function saveLocation() {
+            const row = document.getElementById('newLocationRow').value.trim();
+            const column = document.getElementById('newLocationColumn').value.trim();
+            const level = document.getElementById('newLocationLevel').value.trim();
+            const warehouse = document.getElementById('newLocationWarehouse').value;
+            const area = document.getElementById('newLocationArea').value;
+            
+            if (!row || !column || !level || !warehouse || !area) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            // 生成库位编码
+            const code = `LOC${row.padStart(3, '0')}${column.padStart(3, '0')}${level.padStart(3, '0')}`;
+            
+            if (allLocations.find(item => item.code === code)) {
+                alert('库位编码已存在');
+                return;
+            }
+            
+            // 获取仓库和库区名称
+            const warehouseInfo = allWarehouses.find(wh => wh.id === warehouse);
+            const areaInfo = allAreas.find(ar => ar.id === area);
+            
+            const newLocation = {
+                id: code,
+                code: code,
+                row: row.padStart(3, '0'),
+                column: column.padStart(3, '0'),
+                level: level.padStart(3, '0'),
+                warehouse: warehouse,
+                warehouseName: warehouseInfo ? warehouseInfo.name : warehouse,
+                area: area,
+                areaName: areaInfo ? areaInfo.name : area,
+                temperature: '25.0°C',
+                temperatureUpdateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                usageStatus: 'enabled',
+                usageStatusName: '启用',
+                locationStatus: 'empty',
+                locationStatusName: '空库位',
+                lockStatus: 'normal',
+                lockStatusName: '正常',
+                currentPallet: '-',
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allLocations.push(newLocation);
+            currentLocations = [...allLocations];
+            renderLocationTable(currentLocations);
+            closeModal('addLocationModal');
+            
+            // 清空表单
+            document.getElementById('newLocationRow').value = '';
+            document.getElementById('newLocationColumn').value = '';
+            document.getElementById('newLocationLevel').value = '';
+            document.getElementById('newLocationWarehouse').value = '';
+            document.getElementById('newLocationArea').innerHTML = '<option value="">请先选择仓库</option>';
+            
+            console.log('新增库位:', { code, row, column, level, warehouse, area });
+        }
+
+        function saveBatchLocations() {
+            const startRow = parseInt(document.getElementById('batchStartRow').value.trim());
+            const endRow = parseInt(document.getElementById('batchEndRow').value.trim());
+            const startColumn = parseInt(document.getElementById('batchStartColumn').value.trim());
+            const endColumn = parseInt(document.getElementById('batchEndColumn').value.trim());
+            const startLevel = parseInt(document.getElementById('batchStartLevel').value.trim());
+            const endLevel = parseInt(document.getElementById('batchEndLevel').value.trim());
+            const warehouse = document.getElementById('batchLocationWarehouse').value;
+            const area = document.getElementById('batchLocationArea').value;
+            
+            if (!startRow || !endRow || !startColumn || !endColumn || !startLevel || !endLevel || !warehouse || !area) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            if (startRow > endRow || startColumn > endColumn || startLevel > endLevel) {
+                alert('起始值不能大于终止值');
+                return;
+            }
+            
+            // 获取仓库和库区名称
+            const warehouseInfo = allWarehouses.find(wh => wh.id === warehouse);
+            const areaInfo = allAreas.find(ar => ar.id === area);
+            
+            let addedCount = 0;
+            const currentTime = new Date().toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).replace(/\//g, '-');
+            
+            for (let row = startRow; row <= endRow; row++) {
+                for (let column = startColumn; column <= endColumn; column++) {
+                    for (let level = startLevel; level <= endLevel; level++) {
+                        const code = `LOC${String(row).padStart(3, '0')}${String(column).padStart(3, '0')}${String(level).padStart(3, '0')}`;
+                        
+                        // 检查是否已存在
+                        if (!allLocations.find(item => item.code === code)) {
+                            const newLocation = {
+                                id: code,
+                                code: code,
+                                row: String(row).padStart(3, '0'),
+                                column: String(column).padStart(3, '0'),
+                                level: String(level).padStart(3, '0'),
+                                warehouse: warehouse,
+                                warehouseName: warehouseInfo ? warehouseInfo.name : warehouse,
+                                area: area,
+                                areaName: areaInfo ? areaInfo.name : area,
+                                temperature: '25.0°C',
+                                temperatureUpdateTime: currentTime,
+                                usageStatus: 'enabled',
+                                usageStatusName: '启用',
+                                locationStatus: 'empty',
+                                locationStatusName: '空库位',
+                                lockStatus: 'normal',
+                                lockStatusName: '正常',
+                                currentPallet: '-',
+                                createTime: currentTime,
+                                updateTime: currentTime
+                            };
+                            
+                            allLocations.push(newLocation);
+                            addedCount++;
+                        }
+                    }
+                }
+            }
+            
+            currentLocations = [...allLocations];
+            renderLocationTable(currentLocations);
+            closeModal('batchAddLocationModal');
+            
+            // 清空表单
+            document.getElementById('batchStartRow').value = '';
+            document.getElementById('batchEndRow').value = '';
+            document.getElementById('batchStartColumn').value = '';
+            document.getElementById('batchEndColumn').value = '';
+            document.getElementById('batchStartLevel').value = '';
+            document.getElementById('batchEndLevel').value = '';
+            document.getElementById('batchLocationWarehouse').value = '';
+            document.getElementById('batchLocationArea').innerHTML = '<option value="">请先选择仓库</option>';
+            
+            alert(`批量新增完成，共新增 ${addedCount} 个库位`);
+            console.log('批量新增库位:', { addedCount, warehouse, area });
+        }
+
+        function updateLocation() {
+            const id = document.getElementById('editLocationModal').getAttribute('data-id');
+            const row = document.getElementById('editLocationRow').value.trim();
+            const column = document.getElementById('editLocationColumn').value.trim();
+            const level = document.getElementById('editLocationLevel').value.trim();
+            const warehouse = document.getElementById('editLocationWarehouse').value;
+            const area = document.getElementById('editLocationArea').value;
+            
+            if (!row || !column || !level || !warehouse || !area) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            const location = allLocations.find(item => item.id === id);
+            if (location) {
+                // 获取仓库和库区名称
+                const warehouseInfo = allWarehouses.find(wh => wh.id === warehouse);
+                const areaInfo = allAreas.find(ar => ar.id === area);
+                
+                location.row = row.padStart(3, '0');
+                location.column = column.padStart(3, '0');
+                location.level = level.padStart(3, '0');
+                location.warehouse = warehouse;
+                location.warehouseName = warehouseInfo ? warehouseInfo.name : warehouse;
+                location.area = area;
+                location.areaName = areaInfo ? areaInfo.name : area;
+                location.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderLocationTable(currentLocations);
+                closeModal('editLocationModal');
+                
+                console.log('更新库位:', { id, row, column, level, warehouse, area });
+            }
+        }
+
+        // 库口管理相关函数
+        let allPorts = [
+            { 
+                id: 'PORT001', 
+                code: 'PORT001', 
+                name: '1号入库口', 
+                type: 'inbound', 
+                typeName: '入库口',
+                boundPlatforms: ['台架001', '台架002'],
+                createTime: '2026-03-15 10:30:00', 
+                updateTime: '2026-03-18 09:15:00' 
+            },
+            { 
+                id: 'PORT002', 
+                code: 'PORT002', 
+                name: '2号出库口', 
+                type: 'outbound', 
+                typeName: '出库口',
+                boundPlatforms: ['台架003'],
+                createTime: '2026-03-15 11:20:00', 
+                updateTime: '2026-03-17 14:30:00' 
+            },
+            { 
+                id: 'PORT003', 
+                code: 'PORT003', 
+                name: '3号出入库口', 
+                type: 'mixed', 
+                typeName: '出入库口',
+                boundPlatforms: ['台架004', '台架005', '台架006'],
+                createTime: '2026-03-14 16:45:00', 
+                updateTime: '2026-03-16 08:20:00' 
+            },
+            { 
+                id: 'PORT004', 
+                code: 'PORT004', 
+                name: '4号入库口', 
+                type: 'inbound', 
+                typeName: '入库口',
+                boundPlatforms: [],
+                createTime: '2026-03-13 09:10:00', 
+                updateTime: '2026-03-18 07:45:00' 
+            }
+        ];
+
+        let currentPorts = [...allPorts];
+
+        // 可用库台列表
+        const availablePlatforms = ['台架001', '台架002', '台架003', '台架004', '台架005', '台架006'];
+
+        function queryPorts() {
+            const code = document.getElementById('portCodeQuery').value.trim();
+            const name = document.getElementById('portNameQuery').value.trim();
+            const type = document.getElementById('portTypeQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredPorts = allPorts.filter(port => {
+                let match = true;
+                
+                // 库口编码模糊匹配
+                if (code && !port.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 库口名称模糊匹配
+                if (name && !port.name.toLowerCase().includes(name.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 类型精确匹配
+                if (type && port.type !== type) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentPorts = filteredPorts;
+            renderPortTable(currentPorts);
+            
+            console.log('库口查询条件:', { code, name, type });
+            console.log('库口查询结果:', filteredPorts.length + '条记录');
+        }
+
+        function resetPortQuery() {
+            document.getElementById('portCodeQuery').value = '';
+            document.getElementById('portNameQuery').value = '';
+            document.getElementById('portTypeQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentPorts = [...allPorts];
+            renderPortTable(currentPorts);
+        }
+
+        function renderPortTable(ports) {
+            const tbody = document.querySelector('#port-content .data-table tbody');
+            tbody.innerHTML = '';
+
+            ports.forEach(port => {
+                const row = document.createElement('tr');
+                const boundPlatformsText = port.boundPlatforms.length > 0 ? port.boundPlatforms.join(', ') : '-';
+                
+                row.innerHTML = `
+                    <td>${port.code}</td>
+                    <td>${port.name}</td>
+                    <td><span class="port-type-badge ${port.type}">${port.typeName}</span></td>
+                    <td>${boundPlatformsText}</td>
+                    <td>${port.createTime}</td>
+                    <td>${port.updateTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editPort('${port.id}')">编辑</a>
+                        <a href="#" class="action-link" onclick="bindPlatforms('${port.id}')">绑定库台</a>
+                        <a href="#" class="action-link delete" onclick="deletePort('${port.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindPortSelectAllEvent();
+        }
+
+        // 绑定库口全选事件
+        function bindPortSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAllPorts');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAllPorts').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.port-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddPortDialog() {
+            document.getElementById('addPortModal').style.display = 'flex';
+        }
+
+        function editPort(id) {
+            const port = allPorts.find(item => item.id === id);
+            if (port) {
+                document.getElementById('editPortCode').value = port.code;
+                document.getElementById('editPortName').value = port.name;
+                document.getElementById('editPortType').value = port.type;
+                document.getElementById('editPortModal').setAttribute('data-id', id);
+                document.getElementById('editPortModal').style.display = 'flex';
+            }
+        }
+
+        function bindPlatforms(id) {
+            const port = allPorts.find(item => item.id === id);
+            if (port) {
+                document.getElementById('bindPortCode').value = port.code;
+                document.getElementById('bindPortName').value = port.name;
+                
+                // 重置所有复选框
+                availablePlatforms.forEach((platform, index) => {
+                    const checkbox = document.getElementById(`platform${String(index + 1).padStart(3, '0')}`);
+                    if (checkbox) {
+                        checkbox.checked = port.boundPlatforms.includes(platform);
+                    }
+                });
+                
+                document.getElementById('bindPlatformModal').setAttribute('data-id', id);
+                document.getElementById('bindPlatformModal').style.display = 'flex';
+            }
+        }
+
+        function deletePort(id) {
+            // 检查是否绑定了库台
+            const port = allPorts.find(item => item.id === id);
+            if (port && port.boundPlatforms.length > 0) {
+                alert('删除确认弹窗：提示"已被库台绑定的库口需先解绑再删除"，未绑定库口直接删除，删除后不可恢复。');
+                return;
+            }
+            
+            if (confirm(`确定要删除库口 ${id} 吗？删除后不可恢复。`)) {
+                const index = allPorts.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allPorts.splice(index, 1);
+                    currentPorts = currentPorts.filter(item => item.id !== id);
+                    renderPortTable(currentPorts);
+                }
+                console.log('删除库口:', id);
+            }
+        }
+
+        function savePort() {
+            const code = document.getElementById('newPortCode').value.trim();
+            const name = document.getElementById('newPortName').value.trim();
+            const type = document.getElementById('newPortType').value;
+            
+            if (!code || !name) {
+                alert('请填写完整信息，库口编码和库口名称为必填项');
+                return;
+            }
+            
+            if (allPorts.find(item => item.code === code)) {
+                alert('库口编码已存在，请使用其他编码');
+                return;
+            }
+            
+            // 获取类型名称
+            const typeNames = {
+                'inbound': '入库口',
+                'outbound': '出库口',
+                'mixed': '出入库口'
+            };
+            
+            const newPort = {
+                id: code,
+                code: code,
+                name: name,
+                type: type,
+                typeName: typeNames[type] || type,
+                boundPlatforms: [],
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allPorts.push(newPort);
+            currentPorts = [...allPorts];
+            renderPortTable(currentPorts);
+            closeModal('addPortModal');
+            
+            // 清空表单
+            document.getElementById('newPortCode').value = '';
+            document.getElementById('newPortName').value = '';
+            document.getElementById('newPortType').value = '';
+            
+            console.log('新增库口:', { code, name, type });
+        }
+
+        function updatePort() {
+            const id = document.getElementById('editPortModal').getAttribute('data-id');
+            const name = document.getElementById('editPortName').value.trim();
+            const type = document.getElementById('editPortType').value;
+            
+            if (!name) {
+                alert('请填写库口名称');
+                return;
+            }
+            
+            const port = allPorts.find(item => item.id === id);
+            if (port) {
+                // 获取类型名称
+                const typeNames = {
+                    'inbound': '入库口',
+                    'outbound': '出库口',
+                    'mixed': '出入库口'
+                };
+                
+                port.name = name;
+                port.type = type;
+                port.typeName = typeNames[type] || type;
+                port.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderPortTable(currentPorts);
+                closeModal('editPortModal');
+                
+                console.log('更新库口:', { id, name, type });
+            }
+        }
+
+        function savePlatformBinding() {
+            const id = document.getElementById('bindPlatformModal').getAttribute('data-id');
+            const port = allPorts.find(item => item.id === id);
+            
+            if (port) {
+                // 获取选中的库台
+                const selectedPlatforms = [];
+                availablePlatforms.forEach((platform, index) => {
+                    const checkbox = document.getElementById(`platform${String(index + 1).padStart(3, '0')}`);
+                    if (checkbox && checkbox.checked) {
+                        selectedPlatforms.push(platform);
+                    }
+                });
+                
+                port.boundPlatforms = selectedPlatforms;
+                port.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderPortTable(currentPorts);
+                closeModal('bindPlatformModal');
+                
+                console.log('绑定库台:', { id, selectedPlatforms });
+            }
+        }
+
+        // 库台管理相关函数
+        let allPlatforms = [
+            { 
+                id: 'PLATFORM001', 
+                code: '台架001', 
+                name: '1号取货台', 
+                type: 'pickup', 
+                typeName: '取货台',
+                position: '排001-列001-层001',
+                row: '001',
+                column: '001',
+                level: '001',
+                boundAisle: '巷道A-主巷道',
+                remark: '化成工序专用取货台',
+                createTime: '2026-03-15 10:30:00', 
+                updateTime: '2026-03-18 09:15:00' 
+            },
+            { 
+                id: 'PLATFORM002', 
+                code: '台架002', 
+                name: '2号放货台', 
+                type: 'storage', 
+                typeName: '放货台',
+                position: '排001-列002-层001',
+                row: '001',
+                column: '002',
+                level: '001',
+                boundAisle: '巷道A-主巷道',
+                remark: '分容工序专用放货台',
+                createTime: '2026-03-15 11:20:00', 
+                updateTime: '2026-03-17 14:30:00' 
+            },
+            { 
+                id: 'PLATFORM003', 
+                code: '台架003', 
+                name: '3号取放货台', 
+                type: 'mixed', 
+                typeName: '取放货台',
+                position: '排002-列001-层001',
+                row: '002',
+                column: '001',
+                level: '001',
+                boundAisle: '巷道B-辅助巷道',
+                remark: '通用取放货台',
+                createTime: '2026-03-14 16:45:00', 
+                updateTime: '2026-03-16 08:20:00' 
+            },
+            { 
+                id: 'PLATFORM004', 
+                code: '台架004', 
+                name: '4号取货台', 
+                type: 'pickup', 
+                typeName: '取货台',
+                position: '排002-列002-层001',
+                row: '002',
+                column: '002',
+                level: '001',
+                boundAisle: '-',
+                remark: '备用取货台',
+                createTime: '2026-03-13 09:10:00', 
+                updateTime: '2026-03-18 07:45:00' 
+            }
+        ];
+
+        let currentPlatforms = [...allPlatforms];
+
+        function queryPlatforms() {
+            const code = document.getElementById('platformCodeQuery').value.trim();
+            const name = document.getElementById('platformNameQuery').value.trim();
+            const type = document.getElementById('platformTypeQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredPlatforms = allPlatforms.filter(platform => {
+                let match = true;
+                
+                // 库台编码模糊匹配
+                if (code && !platform.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 库台名称模糊匹配
+                if (name && !platform.name.toLowerCase().includes(name.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 类型精确匹配
+                if (type && platform.type !== type) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentPlatforms = filteredPlatforms;
+            renderPlatformTable(currentPlatforms);
+            
+            console.log('库台查询条件:', { code, name, type });
+            console.log('库台查询结果:', filteredPlatforms.length + '条记录');
+        }
+
+        function resetPlatformQuery() {
+            document.getElementById('platformCodeQuery').value = '';
+            document.getElementById('platformNameQuery').value = '';
+            document.getElementById('platformTypeQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentPlatforms = [...allPlatforms];
+            renderPlatformTable(currentPlatforms);
+        }
+
+        function renderPlatformTable(platforms) {
+            const tbody = document.querySelector('#platform-content .data-table tbody');
+            tbody.innerHTML = '';
+
+            platforms.forEach(platform => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${platform.code}</td>
+                    <td>${platform.name}</td>
+                    <td><span class="platform-type-badge ${platform.type}">${platform.typeName}</span></td>
+                    <td>${platform.position}</td>
+                    <td>${platform.boundAisle}</td>
+                    <td>${platform.remark}</td>
+                    <td>${platform.createTime}</td>
+                    <td>${platform.updateTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editPlatform('${platform.id}')">编辑</a>
+                        <a href="#" class="action-link delete" onclick="deletePlatform('${platform.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindPlatformSelectAllEvent();
+        }
+
+        // 绑定库台全选事件
+        function bindPlatformSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAllPlatforms');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAllPlatforms').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.platform-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddPlatformDialog() {
+            document.getElementById('addPlatformModal').style.display = 'flex';
+        }
+
+        function editPlatform(id) {
+            const platform = allPlatforms.find(item => item.id === id);
+            if (platform) {
+                document.getElementById('editPlatformCode').value = platform.code;
+                document.getElementById('editPlatformName').value = platform.name;
+                document.getElementById('editPlatformType').value = platform.type;
+                document.getElementById('editPlatformRow').value = platform.row;
+                document.getElementById('editPlatformColumn').value = platform.column;
+                document.getElementById('editPlatformLevel').value = platform.level;
+                document.getElementById('editPlatformRemark').value = platform.remark;
+                document.getElementById('editPlatformModal').setAttribute('data-id', id);
+                document.getElementById('editPlatformModal').style.display = 'flex';
+            }
+        }
+
+        function deletePlatform(id) {
+            // 检查是否绑定了库口、绑定巷道且无历史任务
+            const platform = allPlatforms.find(item => item.id === id);
+            if (platform) {
+                // 检查是否绑定了库口
+                const boundToPorts = allPorts.some(port => port.boundPlatforms.includes(platform.code));
+                if (boundToPorts) {
+                    alert('无绑定库口、绑定巷道且无历史任务时可删除');
+                    return;
+                }
+                
+                // 检查是否绑定了巷道
+                if (platform.boundAisle && platform.boundAisle !== '-') {
+                    alert('无绑定库口、绑定巷道且无历史任务时可删除');
+                    return;
+                }
+                
+                // 模拟检查历史任务
+                const hasHistoryTasks = Math.random() > 0.7; // 30% 概率有历史任务
+                if (hasHistoryTasks) {
+                    alert('无绑定库口、绑定巷道且无历史任务时可删除');
+                    return;
+                }
+            }
+            
+            if (confirm(`确定要删除库台 ${id} 吗？`)) {
+                const index = allPlatforms.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allPlatforms.splice(index, 1);
+                    currentPlatforms = currentPlatforms.filter(item => item.id !== id);
+                    renderPlatformTable(currentPlatforms);
+                }
+                console.log('删除库台:', id);
+            }
+        }
+
+        function savePlatform() {
+            const code = document.getElementById('newPlatformCode').value.trim();
+            const name = document.getElementById('newPlatformName').value.trim();
+            const type = document.getElementById('newPlatformType').value;
+            const row = document.getElementById('newPlatformRow').value.trim();
+            const column = document.getElementById('newPlatformColumn').value.trim();
+            const level = document.getElementById('newPlatformLevel').value.trim();
+            const remark = document.getElementById('newPlatformRemark').value.trim();
+            
+            if (!code || !name || !row || !column || !level) {
+                alert('请填写完整信息，库台编码、库台名称和所在位置为必填项');
+                return;
+            }
+            
+            if (allPlatforms.find(item => item.code === code)) {
+                alert('库台编码已存在，请使用其他编码');
+                return;
+            }
+            
+            // 获取类型名称
+            const typeNames = {
+                'pickup': '取货台',
+                'storage': '放货台',
+                'mixed': '取放货台'
+            };
+            
+            const position = `排${row.padStart(3, '0')}-列${column.padStart(3, '0')}-层${level.padStart(3, '0')}`;
+            
+            const newPlatform = {
+                id: 'PLATFORM' + String(Date.now()).slice(-3),
+                code: code,
+                name: name,
+                type: type,
+                typeName: typeNames[type] || type,
+                position: position,
+                row: row.padStart(3, '0'),
+                column: column.padStart(3, '0'),
+                level: level.padStart(3, '0'),
+                boundAisle: '-',
+                remark: remark || '-',
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allPlatforms.push(newPlatform);
+            currentPlatforms = [...allPlatforms];
+            renderPlatformTable(currentPlatforms);
+            closeModal('addPlatformModal');
+            
+            // 清空表单
+            document.getElementById('newPlatformCode').value = '';
+            document.getElementById('newPlatformName').value = '';
+            document.getElementById('newPlatformType').value = '';
+            document.getElementById('newPlatformRow').value = '';
+            document.getElementById('newPlatformColumn').value = '';
+            document.getElementById('newPlatformLevel').value = '';
+            document.getElementById('newPlatformRemark').value = '';
+            
+            console.log('新增库台:', { code, name, type, position, remark });
+        }
+
+        function updatePlatform() {
+            const id = document.getElementById('editPlatformModal').getAttribute('data-id');
+            const name = document.getElementById('editPlatformName').value.trim();
+            const type = document.getElementById('editPlatformType').value;
+            const row = document.getElementById('editPlatformRow').value.trim();
+            const column = document.getElementById('editPlatformColumn').value.trim();
+            const level = document.getElementById('editPlatformLevel').value.trim();
+            const remark = document.getElementById('editPlatformRemark').value.trim();
+            
+            if (!name || !row || !column || !level) {
+                alert('请填写完整信息，库台名称和所在位置为必填项');
+                return;
+            }
+            
+            const platform = allPlatforms.find(item => item.id === id);
+            if (platform) {
+                // 获取类型名称
+                const typeNames = {
+                    'pickup': '取货台',
+                    'storage': '放货台',
+                    'mixed': '取放货台'
+                };
+                
+                const position = `排${row.padStart(3, '0')}-列${column.padStart(3, '0')}-层${level.padStart(3, '0')}`;
+                
+                platform.name = name;
+                platform.type = type;
+                platform.typeName = typeNames[type] || type;
+                platform.position = position;
+                platform.row = row.padStart(3, '0');
+                platform.column = column.padStart(3, '0');
+                platform.level = level.padStart(3, '0');
+                platform.remark = remark || '-';
+                platform.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderPlatformTable(currentPlatforms);
+                closeModal('editPlatformModal');
+                
+                console.log('更新库台:', { id, name, type, position, remark });
+            }
+        }
+
+        // 巷道管理相关函数
+        let allAisles = [
+            { 
+                id: 'AISLE001', 
+                code: 'AISLE001', 
+                name: '巷道A-主巷道', 
+                stackerCode: 'SRM001',
+                structure: 'single', 
+                structureName: '单深',
+                boundPlatforms: ['台架001', '台架002'],
+                boundRows: ['排001', '排002'],
+                status: 'enabled',
+                statusName: '启用',
+                remark: '主要作业巷道',
+                createTime: '2026-03-15 10:30:00', 
+                updateTime: '2026-03-18 09:15:00' 
+            },
+            { 
+                id: 'AISLE002', 
+                code: 'AISLE002', 
+                name: '巷道B-辅助巷道', 
+                stackerCode: 'SRM002',
+                structure: 'double', 
+                structureName: '双深',
+                boundPlatforms: ['台架003'],
+                boundRows: ['排003'],
+                status: 'enabled',
+                statusName: '启用',
+                remark: '辅助作业巷道',
+                createTime: '2026-03-15 11:20:00', 
+                updateTime: '2026-03-17 14:30:00' 
+            },
+            { 
+                id: 'AISLE003', 
+                code: 'AISLE003', 
+                name: '巷道C-备用巷道', 
+                stackerCode: 'SRM003',
+                structure: 'single', 
+                structureName: '单深',
+                boundPlatforms: [],
+                boundRows: [],
+                status: 'disabled',
+                statusName: '禁用',
+                remark: '备用巷道，暂未投入使用',
+                createTime: '2026-03-14 16:45:00', 
+                updateTime: '2026-03-16 08:20:00' 
+            }
+        ];
+
+        let currentAisles = [...allAisles];
+
+        // 可用库排列表（从库位管理中获取）
+        const availableRows = ['排001', '排002', '排003', '排004', '排005'];
+
+        function queryAisles() {
+            const code = document.getElementById('aisleCodeQuery').value.trim();
+            const name = document.getElementById('aisleNameQuery').value.trim();
+            
+            // 根据查询条件过滤数据
+            let filteredAisles = allAisles.filter(aisle => {
+                let match = true;
+                
+                // 巷道编码模糊匹配
+                if (code && !aisle.code.toLowerCase().includes(code.toLowerCase())) {
+                    match = false;
+                }
+                
+                // 巷道名称模糊匹配
+                if (name && !aisle.name.toLowerCase().includes(name.toLowerCase())) {
+                    match = false;
+                }
+                
+                return match;
+            });
+
+            currentAisles = filteredAisles;
+            renderAisleTable(currentAisles);
+            
+            console.log('巷道查询条件:', { code, name });
+            console.log('巷道查询结果:', filteredAisles.length + '条记录');
+        }
+
+        function resetAisleQuery() {
+            document.getElementById('aisleCodeQuery').value = '';
+            document.getElementById('aisleNameQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentAisles = [...allAisles];
+            renderAisleTable(currentAisles);
+        }
+
+        function renderAisleTable(aisles) {
+            const tbody = document.querySelector('#aisle-content .data-table tbody');
+            tbody.innerHTML = '';
+
+            aisles.forEach(aisle => {
+                const row = document.createElement('tr');
+                const boundPlatformsText = aisle.boundPlatforms.length > 0 ? aisle.boundPlatforms.join(', ') : '-';
+                const boundRowsText = aisle.boundRows.length > 0 ? aisle.boundRows.join(', ') : '-';
+                
+                // 根据状态显示对应的按钮
+                const statusButton = aisle.status === 'enabled' 
+                    ? `<a href="#" class="action-link" onclick="toggleAisleStatus('${aisle.id}')">禁用</a>`
+                    : `<a href="#" class="action-link enable" onclick="toggleAisleStatus('${aisle.id}')">启用</a>`;
+                
+                row.innerHTML = `
+                    <td>${aisle.code}</td>
+                    <td>${aisle.name}</td>
+                    <td>${aisle.stackerCode || '-'}</td>
+                    <td><span class="structure-badge ${aisle.structure}">${aisle.structureName}</span></td>
+                    <td>${boundPlatformsText}</td>
+                    <td>${boundRowsText}</td>
+                    <td><span class="status-badge ${aisle.status}">${aisle.statusName}</span></td>
+                    <td>${aisle.remark}</td>
+                    <td>${aisle.createTime}</td>
+                    <td>
+                        <a href="#" class="action-link" onclick="editAisle('${aisle.id}')">编辑</a>
+                        <a href="#" class="action-link" onclick="bindPlatformsToAisle('${aisle.id}')">绑定库台</a>
+                        <a href="#" class="action-link" onclick="bindRowsToAisle('${aisle.id}')">绑定库排</a>
+                        ${statusButton}
+                        <a href="#" class="action-link delete" onclick="deleteAisle('${aisle.id}')">删除</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 重新绑定全选功能
+            bindAisleSelectAllEvent();
+        }
+
+        // 绑定巷道全选事件
+        function bindAisleSelectAllEvent() {
+            const selectAllCheckbox = document.getElementById('selectAllAisles');
+            if (selectAllCheckbox) {
+                // 移除旧的事件监听器
+                selectAllCheckbox.replaceWith(selectAllCheckbox.cloneNode(true));
+                
+                // 重新获取元素并绑定事件
+                document.getElementById('selectAllAisles').addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.aisle-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        }
+
+        function showAddAisleDialog() {
+            document.getElementById('addAisleModal').style.display = 'flex';
+        }
+
+        function editAisle(id) {
+            const aisle = allAisles.find(item => item.id === id);
+            if (aisle) {
+                document.getElementById('editAisleCode').value = aisle.code;
+                document.getElementById('editAisleName').value = aisle.name;
+                document.getElementById('editAisleStackerCode').value = aisle.stackerCode || '';
+                document.getElementById('editAisleStructure').value = aisle.structure;
+                document.getElementById('editAisleRemark').value = aisle.remark;
+                document.getElementById('editAisleModal').setAttribute('data-id', id);
+                document.getElementById('editAisleModal').style.display = 'flex';
+            }
+        }
+
+        function bindPlatformsToAisle(id) {
+            const aisle = allAisles.find(item => item.id === id);
+            if (aisle) {
+                document.getElementById('bindAisleCode').value = aisle.code;
+                document.getElementById('bindAisleName').value = aisle.name;
+                
+                // 生成库台选择列表
+                const platformSelection = document.getElementById('aislePlatformSelection');
+                platformSelection.innerHTML = '';
+                
+                // 获取所有可用库台
+                allPlatforms.forEach(platform => {
+                    const platformItem = document.createElement('div');
+                    platformItem.className = 'platform-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `aisle-platform-${platform.id}`;
+                    checkbox.value = platform.code;
+                    checkbox.checked = aisle.boundPlatforms.includes(platform.code);
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `aisle-platform-${platform.id}`;
+                    label.textContent = platform.code;
+                    
+                    platformItem.appendChild(checkbox);
+                    platformItem.appendChild(label);
+                    platformSelection.appendChild(platformItem);
+                });
+                
+                document.getElementById('bindAislePlatformModal').setAttribute('data-id', id);
+                document.getElementById('bindAislePlatformModal').style.display = 'flex';
+            }
+        }
+
+        function bindRowsToAisle(id) {
+            const aisle = allAisles.find(item => item.id === id);
+            if (aisle) {
+                document.getElementById('bindRowAisleCode').value = aisle.code;
+                document.getElementById('bindRowAisleName').value = aisle.name;
+                
+                // 生成库排选择列表
+                const rowSelection = document.getElementById('aisleRowSelection');
+                rowSelection.innerHTML = '';
+                
+                availableRows.forEach((row, index) => {
+                    const rowItem = document.createElement('div');
+                    rowItem.className = 'row-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `aisle-row-${index}`;
+                    checkbox.value = row;
+                    checkbox.checked = aisle.boundRows.includes(row);
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `aisle-row-${index}`;
+                    label.textContent = row;
+                    
+                    rowItem.appendChild(checkbox);
+                    rowItem.appendChild(label);
+                    rowSelection.appendChild(rowItem);
+                });
+                
+                document.getElementById('bindAisleRowModal').setAttribute('data-id', id);
+                document.getElementById('bindAisleRowModal').style.display = 'flex';
+            }
+        }
+
+        function toggleAisleStatus(id) {
+            const aisle = allAisles.find(item => item.id === id);
+            if (aisle) {
+                const newStatus = aisle.status === 'enabled' ? 'disabled' : 'enabled';
+                const action = newStatus === 'disabled' ? '禁用' : '启用';
+                
+                if (newStatus === 'disabled') {
+                    if (confirm('禁用时提示"禁用后堆垛机将不再执行该巷道的出入库任务，是否确认？"，启用后恢复正常任务分配')) {
+                        aisle.status = newStatus;
+                        aisle.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                        aisle.updateTime = new Date().toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        }).replace(/\//g, '-');
+                        renderAisleTable(currentAisles);
+                        console.log(`${action}巷道:`, id);
+                    }
+                } else {
+                    aisle.status = newStatus;
+                    aisle.statusName = newStatus === 'enabled' ? '启用' : '禁用';
+                    aisle.updateTime = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-');
+                    renderAisleTable(currentAisles);
+                    console.log(`${action}巷道:`, id);
+                }
+            }
+        }
+
+        function deleteAisle(id) {
+            if (confirm(`确定要删除巷道 ${id} 吗？删除巷道信息`)) {
+                const index = allAisles.findIndex(item => item.id === id);
+                if (index > -1) {
+                    allAisles.splice(index, 1);
+                    currentAisles = currentAisles.filter(item => item.id !== id);
+                    renderAisleTable(currentAisles);
+                }
+                console.log('删除巷道:', id);
+            }
+        }
+
+        function saveAisle() {
+            const code = document.getElementById('newAisleCode').value.trim();
+            const name = document.getElementById('newAisleName').value.trim();
+            const stackerCode = document.getElementById('newAisleStackerCode').value.trim();
+            const structure = document.getElementById('newAisleStructure').value;
+            const remark = document.getElementById('newAisleRemark').value.trim();
+            
+            if (!code || !name || !stackerCode) {
+                alert('请填写完整信息，巷道编码、巷道名称和堆垛机编号为必填项');
+                return;
+            }
+            
+            if (allAisles.find(item => item.code === code)) {
+                alert('巷道编码已存在，请使用其他编码');
+                return;
+            }
+            
+            // 获取结构名称
+            const structureNames = {
+                'single': '单深',
+                'double': '双深'
+            };
+            
+            const newAisle = {
+                id: 'AISLE' + String(Date.now()).slice(-3),
+                code: code,
+                name: name,
+                stackerCode: stackerCode,
+                structure: structure,
+                structureName: structureNames[structure] || structure,
+                boundPlatforms: [],
+                boundRows: [],
+                status: 'enabled',
+                statusName: '启用',
+                remark: remark || '-',
+                createTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-'),
+                updateTime: new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-')
+            };
+            
+            allAisles.push(newAisle);
+            currentAisles = [...allAisles];
+            renderAisleTable(currentAisles);
+            closeModal('addAisleModal');
+            
+            // 清空表单
+            document.getElementById('newAisleCode').value = '';
+            document.getElementById('newAisleName').value = '';
+            document.getElementById('newAisleStackerCode').value = '';
+            document.getElementById('newAisleStructure').value = '';
+            document.getElementById('newAisleRemark').value = '';
+            
+            console.log('新增巷道:', { code, name, stackerCode, structure, remark });
+        }
+
+        function updateAisle() {
+            const id = document.getElementById('editAisleModal').getAttribute('data-id');
+            const name = document.getElementById('editAisleName').value.trim();
+            const stackerCode = document.getElementById('editAisleStackerCode').value.trim();
+            const structure = document.getElementById('editAisleStructure').value;
+            const remark = document.getElementById('editAisleRemark').value.trim();
+            
+            if (!name || !stackerCode) {
+                alert('请填写巷道名称和堆垛机编号');
+                return;
+            }
+            
+            const aisle = allAisles.find(item => item.id === id);
+            if (aisle) {
+                // 获取结构名称
+                const structureNames = {
+                    'single': '单深',
+                    'double': '双深'
+                };
+                
+                aisle.name = name;
+                aisle.stackerCode = stackerCode;
+                aisle.structure = structure;
+                aisle.structureName = structureNames[structure] || structure;
+                aisle.remark = remark || '-';
+                aisle.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderAisleTable(currentAisles);
+                closeModal('editAisleModal');
+                
+                console.log('更新巷道:', { id, name, stackerCode, structure, remark });
+            }
+        }
+
+        function saveAislePlatformBinding() {
+            const id = document.getElementById('bindAislePlatformModal').getAttribute('data-id');
+            const aisle = allAisles.find(item => item.id === id);
+            
+            if (aisle) {
+                // 获取选中的库台
+                const selectedPlatforms = [];
+                const checkboxes = document.querySelectorAll('#aislePlatformSelection input[type="checkbox"]:checked');
+                checkboxes.forEach(checkbox => {
+                    selectedPlatforms.push(checkbox.value);
+                });
+                
+                aisle.boundPlatforms = selectedPlatforms;
+                aisle.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                // 同步更新库台的绑定巷道信息
+                allPlatforms.forEach(platform => {
+                    if (selectedPlatforms.includes(platform.code)) {
+                        platform.boundAisle = aisle.name;
+                    } else if (platform.boundAisle === aisle.name) {
+                        platform.boundAisle = '-';
+                    }
+                });
+                
+                renderAisleTable(currentAisles);
+                renderPlatformTable(currentPlatforms);
+                closeModal('bindAislePlatformModal');
+                
+                console.log('绑定库台:', { id, selectedPlatforms });
+            }
+        }
+
+        function saveAisleRowBinding() {
+            const id = document.getElementById('bindAisleRowModal').getAttribute('data-id');
+            const aisle = allAisles.find(item => item.id === id);
+            
+            if (aisle) {
+                // 获取选中的库排
+                const selectedRows = [];
+                const checkboxes = document.querySelectorAll('#aisleRowSelection input[type="checkbox"]:checked');
+                checkboxes.forEach(checkbox => {
+                    selectedRows.push(checkbox.value);
+                });
+                
+                aisle.boundRows = selectedRows;
+                aisle.updateTime = new Date().toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\//g, '-');
+                
+                renderAisleTable(currentAisles);
+                renderLocationTable(currentLocations);
+                closeModal('bindAisleRowModal');
+                
+                console.log('绑定库排:', { id, selectedRows });
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderWarehouseTable(currentWarehouses);
+            renderAreaTable(currentAreas);
+            renderLocationTable(currentLocations);
+            renderPortTable(currentPorts);
+            renderPlatformTable(currentPlatforms);
+            renderAisleTable(currentAisles);
+        });
+    </script>
+</body>
+</html>
+

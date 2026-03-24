@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NG分选记录</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">NG分选记录</h2>
+        </div>
+
+        <div class="ng-records-content">
+            <!-- 查询条件区域 -->
+            <div class="query-section">
+                <div class="query-form">
+                    <div class="query-row">
+                        <div class="query-item">
+                            <label>托盘编码:</label>
+                            <input type="text" placeholder="请输入托盘编码" class="query-input" id="palletCodeQuery">
+                        </div>
+                        <div class="query-item">
+                            <label>托盘类型:</label>
+                            <select class="query-select" id="palletTypeQuery">
+                                <option value="">全部</option>
+                                <option value="injection">注塑托盘</option>
+                                <option value="binding">拘束托盘</option>
+                            </select>
+                        </div>
+                        <div class="query-item">
+                            <label>产品编码/产品名称:</label>
+                            <input type="text" placeholder="请输入产品编码或名称" class="query-input" id="productQuery">
+                        </div>
+                        <div class="query-item">
+                            <label>工艺路线编码:</label>
+                            <select class="query-select" id="processRouteQuery">
+                                <option value="">全部</option>
+                                <option value="P001-LINE001">P001-LINE001</option>
+                                <option value="P001-LINE002">P001-LINE002</option>
+                                <option value="P002-LINE003">P002-LINE003</option>
+                                <option value="P002-LINE004">P002-LINE004</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="query-row">
+                        <div class="query-item">
+                            <label>作业时间:</label>
+                            <input type="date" class="query-input" id="startTimeQuery">
+                        </div>
+                        <div class="query-item">
+                            <label>至:</label>
+                            <input type="date" class="query-input" id="endTimeQuery">
+                        </div>
+                        <div class="query-actions">
+                            <button class="btn btn-primary" onclick="queryRecords()">查询</button>
+                            <button class="btn btn-secondary" onclick="resetQuery()">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记录列表 -->
+            <div class="records-list-section">
+                <div class="section-header">
+                    <h3>NG分选记录</h3>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>托盘编码</th>
+                            <th>托盘类型</th>
+                            <th>产品编码</th>
+                            <th>产品名称</th>
+                            <th>工艺路线编码</th>
+                            <th>绑定数量</th>
+                            <th>NG品数量</th>
+                            <th>当前工序</th>
+                            <th>下工序</th>
+                            <th>开始时间</th>
+                            <th>完成时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- 动态生成的记录行 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 详情页面模态框 -->
+        <div id="detailModal" class="modal" style="display: none;">
+            <div class="modal-content detail-modal">
+                <div class="modal-header">
+                    <h4>NG分选记录详情</h4>
+                    <span class="close" onclick="closeDetailModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <!-- 详情信息 -->
+                    <div class="detail-info-section">
+                        <div class="detail-info-grid">
+                            <div class="detail-item">
+                                <label>托盘编码:</label>
+                                <span id="detailPalletCode">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>托盘类型:</label>
+                                <span id="detailPalletType">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>产品编码:</label>
+                                <span id="detailProductCode">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>产品名称:</label>
+                                <span id="detailProductName">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>工艺路线编码:</label>
+                                <span id="detailProcessRoute">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>绑定数量:</label>
+                                <span id="detailBoundQuantity">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>NG品数量:</label>
+                                <span id="detailNgCount">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>当前工序:</label>
+                                <span id="detailCurrentProcess">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>下工序:</label>
+                                <span id="detailNextProcess">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>开始时间:</label>
+                                <span id="detailStartTime">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>完成时间:</label>
+                                <span id="detailCompleteTime">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 托盘通道明细表 -->
+                    <div class="detail-channel-section">
+                        <h4>托盘通道明细</h4>
+                        <div class="channel-table-container">
+                            <table class="channel-table">
+                                <thead>
+                                    <tr>
+                                        <th>通道号</th>
+                                        <th>电芯条码</th>
+                                        <th>通道号</th>
+                                        <th>电芯条码</th>
+                                        <th>通道号</th>
+                                        <th>电芯条码</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailChannelTableBody">
+                                    <!-- 动态生成的通道明细 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeDetailModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .ng-records-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* 查询条件区域 */
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .query-form {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .query-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .query-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .query-input,
+        .query-select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        /* 记录列表区域 */
+        .records-list-section {
+            background: white;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #606266;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+            border: 1px solid #4285f4;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ecf5ff;
+            border-color: #b3d8ff;
+            color: #409eff;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        /* 操作链接样式 */
+        .action-link {
+            color: #4285f4;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .action-link:hover {
+            color: #3367d6;
+            text-decoration: underline;
+        }
+
+        .action-link:visited {
+            color: #4285f4;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content.detail-modal {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8f9fa;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background-color: #f8f9fa;
+        }
+
+        /* 详情信息区域 */
+        .detail-info-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            min-width: 100px;
+        }
+
+        .detail-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 详情通道表格 */
+        .detail-channel-section h4 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .channel-table-container {
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            table-layout: fixed;
+        }
+
+        .channel-table th {
+            background-color: #f5f7fa;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            white-space: nowrap;
+        }
+
+        .channel-table th:nth-child(odd) {
+            width: 12%;
+        }
+
+        .channel-table th:nth-child(even) {
+            width: 21%;
+        }
+
+        .channel-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+            text-align: center;
+        }
+
+        .channel-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .channel-number {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .barcode-display {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            box-sizing: border-box;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .barcode-display.filled {
+            background-color: #e8f5e8;
+            border-color: #28a745;
+            color: #2c3e50;
+        }
+
+        .barcode-display.ng-selected {
+            background-color: #ffebee;
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+
+        .barcode-display.ng-selected::before {
+            content: "NG";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #dc3545;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 4px;
+            border-radius: 8px;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .barcode-cell {
+            padding: 6px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .query-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .query-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+            
+            .query-actions {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .detail-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content.detail-modal {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .channel-table {
+                min-width: 600px;
+            }
+        }
+    </style>
+
+    <script>
+        const routeProcessSequence = [
+            '高温静置1',
+            '换盘（注塑换拘束）',
+            '人工拔钉',
+            '拘束',
+            '化成',
+            '解拘束',
+            '人工插钉',
+            '换盘（拘束换注塑）',
+            '高温静置2'
+        ];
+
+        function getRouteNextProcess(currentProcess) {
+            const processIndex = routeProcessSequence.indexOf(currentProcess);
+            if (processIndex === -1 || processIndex === routeProcessSequence.length - 1) {
+                return '-';
+            }
+
+            return routeProcessSequence[processIndex + 1];
+        }
+
+        // 模拟数据
+        const mockRecords = [
+            {
+                id: 1,
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                productCode: 'P001',
+                productName: '锂电池18650',
+                processRoute: 'P001-LINE001',
+                boundQuantity: 45,
+                ngCount: 7,
+                currentProcess: 'NG分选',
+                nextProcess: '包装',
+                startTime: '2026-03-18 08:30:15',
+                completeTime: '2026-03-18 09:15:30',
+                channelData: {
+                    1: 'CELL001001', 2: 'CELL001002', 3: 'CELL001003', 4: 'CELL001004', 5: 'CELL001005',
+                    6: 'CELL001006', 7: 'CELL001007', 8: 'CELL001008', 9: 'CELL001009', 10: 'CELL001010',
+                    11: 'CELL001011', 12: 'CELL001012', 13: 'CELL001013', 14: 'CELL001014', 15: 'CELL001015',
+                    16: 'CELL001016', 17: 'CELL001017', 18: 'CELL001018', 19: 'CELL001019', 20: 'CELL001020',
+                    21: 'CELL001021', 22: 'CELL001022', 23: 'CELL001023', 24: 'CELL001024', 25: 'CELL001025',
+                    26: 'CELL001026', 27: 'CELL001027', 28: 'CELL001028', 29: 'CELL001029', 30: 'CELL001030',
+                    31: 'CELL001031', 32: 'CELL001032', 33: 'CELL001033', 34: 'CELL001034', 35: 'CELL001035',
+                    36: 'CELL001036', 37: 'CELL001037', 38: 'CELL001038', 39: 'CELL001039', 40: 'CELL001040',
+                    41: 'CELL001041', 42: 'CELL001042', 43: 'CELL001043', 44: 'CELL001044', 45: 'CELL001045'
+                },
+                ngChannels: [3, 8, 15, 22, 28, 35, 41]
+            },
+            {
+                id: 2,
+                palletCode: 'PLT240318002',
+                palletType: '注塑托盘',
+                productCode: 'P002',
+                productName: '锂电池21700',
+                processRoute: 'P002-LINE003',
+                boundQuantity: 38,
+                ngCount: 5,
+                currentProcess: 'NG分选',
+                nextProcess: '包装',
+                startTime: '2026-03-18 10:20:10',
+                completeTime: '2026-03-18 11:05:45',
+                channelData: {
+                    1: 'CELL002001', 2: 'CELL002002', 3: 'CELL002003', 4: 'CELL002004', 5: 'CELL002005',
+                    6: 'CELL002006', 7: 'CELL002007', 8: 'CELL002008', 9: 'CELL002009', 10: 'CELL002010',
+                    11: 'CELL002011', 12: 'CELL002012', 13: 'CELL002013', 14: 'CELL002014', 15: 'CELL002015',
+                    16: 'CELL002016', 17: 'CELL002017', 18: 'CELL002018', 19: 'CELL002019', 20: 'CELL002020',
+                    21: 'CELL002021', 22: 'CELL002022', 23: 'CELL002023', 24: 'CELL002024', 25: 'CELL002025',
+                    26: 'CELL002026', 27: 'CELL002027', 28: 'CELL002028', 29: 'CELL002029', 30: 'CELL002030',
+                    31: 'CELL002031', 32: 'CELL002032', 33: 'CELL002033', 34: 'CELL002034', 35: 'CELL002035',
+                    36: 'CELL002036', 37: 'CELL002037', 38: 'CELL002038'
+                },
+                ngChannels: [5, 12, 18, 25, 32]
+            },
+            {
+                id: 3,
+                palletCode: 'PLT240318003',
+                palletType: '拘束托盘',
+                productCode: 'P001',
+                productName: '锂电池18650',
+                processRoute: 'P001-LINE002',
+                boundQuantity: 42,
+                ngCount: 3,
+                currentProcess: 'NG分选',
+                nextProcess: '包装',
+                startTime: '2026-03-18 14:15:20',
+                completeTime: '2026-03-18 14:50:35',
+                channelData: {
+                    1: 'CELL003001', 2: 'CELL003002', 3: 'CELL003003', 4: 'CELL003004', 5: 'CELL003005',
+                    6: 'CELL003006', 7: 'CELL003007', 8: 'CELL003008', 9: 'CELL003009', 10: 'CELL003010',
+                    11: 'CELL003011', 12: 'CELL003012', 13: 'CELL003013', 14: 'CELL003014', 15: 'CELL003015',
+                    16: 'CELL003016', 17: 'CELL003017', 18: 'CELL003018', 19: 'CELL003019', 20: 'CELL003020',
+                    21: 'CELL003021', 22: 'CELL003022', 23: 'CELL003023', 24: 'CELL003024', 25: 'CELL003025',
+                    26: 'CELL003026', 27: 'CELL003027', 28: 'CELL003028', 29: 'CELL003029', 30: 'CELL003030',
+                    31: 'CELL003031', 32: 'CELL003032', 33: 'CELL003033', 34: 'CELL003034', 35: 'CELL003035',
+                    36: 'CELL003036', 37: 'CELL003037', 38: 'CELL003038', 39: 'CELL003039', 40: 'CELL003040',
+                    41: 'CELL003041', 42: 'CELL003042'
+                },
+                ngChannels: [9, 23, 36]
+            }
+        ];
+
+        const ngSortingProcessSequence = ['化成', '解拘束', '人工插钉'];
+        mockRecords.forEach((record, index) => {
+            const currentProcess = ngSortingProcessSequence[index] || routeProcessSequence[index % routeProcessSequence.length];
+            record.currentProcess = currentProcess;
+            record.nextProcess = getRouteNextProcess(currentProcess);
+        });
+
+        let currentRecords = [...mockRecords];
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRecordsTable(currentRecords);
+            initializeDateInputs();
+        });
+
+        function initializeDateInputs() {
+            // 设置默认时间范围（今天）
+            const today = new Date();
+            const todayStr = formatDate(today);
+            
+            document.getElementById('startTimeQuery').value = todayStr;
+            document.getElementById('endTimeQuery').value = todayStr;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function renderRecordsTable(records) {
+            const tbody = document.getElementById('recordsTableBody');
+            tbody.innerHTML = '';
+
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.palletCode}</td>
+                    <td>${record.palletType}</td>
+                    <td>${record.productCode}</td>
+                    <td>${record.productName}</td>
+                    <td>${record.processRoute}</td>
+                    <td>${record.boundQuantity}</td>
+                    <td>${record.ngCount}</td>
+                    <td>${record.currentProcess}</td>
+                    <td>${record.nextProcess}</td>
+                    <td>${record.startTime}</td>
+                    <td>${record.completeTime}</td>
+                    <td>
+                        <a href="javascript:void(0)" class="action-link" onclick="showDetail(${record.id})">查看</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function queryRecords() {
+            const palletCode = document.getElementById('palletCodeQuery').value.trim();
+            const palletType = document.getElementById('palletTypeQuery').value;
+            const product = document.getElementById('productQuery').value.trim();
+            const processRoute = document.getElementById('processRouteQuery').value;
+            const startTime = document.getElementById('startTimeQuery').value;
+            const endTime = document.getElementById('endTimeQuery').value;
+            
+            // 根据查询条件过滤数据
+            let filteredRecords = mockRecords.filter(record => {
+                let match = true;
+                
+                if (palletCode && !record.palletCode.toLowerCase().includes(palletCode.toLowerCase())) {
+                    match = false;
+                }
+                
+                if (palletType && record.palletType !== (palletType === 'injection' ? '注塑托盘' : '拘束托盘')) {
+                    match = false;
+                }
+                
+                if (product && !record.productCode.toLowerCase().includes(product.toLowerCase()) && 
+                    !record.productName.toLowerCase().includes(product.toLowerCase())) {
+                    match = false;
+                }
+                
+                if (processRoute && record.processRoute !== processRoute) {
+                    match = false;
+                }
+                
+                // 时间范围过滤（简化处理）
+                if (startTime || endTime) {
+                    // 这里可以添加更复杂的时间过滤逻辑
+                }
+                
+                return match;
+            });
+
+            currentRecords = filteredRecords;
+            renderRecordsTable(currentRecords);
+            
+            console.log('查询条件:', { palletCode, palletType, product, processRoute, startTime, endTime });
+            console.log('查询结果:', filteredRecords.length + '条记录');
+        }
+
+        function resetQuery() {
+            document.getElementById('palletCodeQuery').value = '';
+            document.getElementById('palletTypeQuery').value = '';
+            document.getElementById('productQuery').value = '';
+            document.getElementById('processRouteQuery').value = '';
+            
+            // 重置为显示所有数据
+            currentRecords = [...mockRecords];
+            renderRecordsTable(currentRecords);
+            initializeDateInputs();
+        }
+
+        function showDetail(recordId) {
+            const record = mockRecords.find(r => r.id === recordId);
+            if (!record) return;
+
+            // 填充详情信息
+            document.getElementById('detailPalletCode').textContent = record.palletCode;
+            document.getElementById('detailPalletType').textContent = record.palletType;
+            document.getElementById('detailProductCode').textContent = record.productCode;
+            document.getElementById('detailProductName').textContent = record.productName;
+            document.getElementById('detailProcessRoute').textContent = record.processRoute;
+            document.getElementById('detailBoundQuantity').textContent = record.boundQuantity;
+            document.getElementById('detailNgCount').textContent = record.ngCount;
+            document.getElementById('detailCurrentProcess').textContent = record.currentProcess;
+            document.getElementById('detailNextProcess').textContent = record.nextProcess;
+            document.getElementById('detailStartTime').textContent = record.startTime;
+            document.getElementById('detailCompleteTime').textContent = record.completeTime;
+
+            // 生成通道明细表
+            generateDetailChannelTable(record.channelData, record.ngChannels);
+
+            // 显示模态框
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function generateDetailChannelTable(channelData, ngChannels) {
+            const tbody = document.getElementById('detailChannelTableBody');
+            tbody.innerHTML = '';
+
+            // 生成24行，每行包含3个通道
+            for (let i = 1; i <= 72; i += 3) {
+                const row = document.createElement('tr');
+                
+                const channel1 = i;
+                const channel2 = i + 1;
+                const channel3 = i + 2;
+                
+                // 生成每个通道的HTML
+                const generateChannelHtml = (channelNum) => {
+                    const hasBarcode = channelData[channelNum];
+                    const isNG = ngChannels.includes(channelNum);
+                    const displayClass = hasBarcode ? (isNG ? 'filled ng-selected' : 'filled') : '';
+                    const displayText = hasBarcode ? channelData[channelNum] : '-';
+                    
+                    return `
+                        <td class="channel-number">${String(channelNum).padStart(2, '0')}</td>
+                        <td class="barcode-cell">
+                            <div class="barcode-display ${displayClass}">
+                                ${displayText}
+                            </div>
+                        </td>
+                    `;
+                };
+                
+                row.innerHTML = `
+                    ${generateChannelHtml(channel1)}
+                    ${generateChannelHtml(channel2)}
+                    ${generateChannelHtml(channel3)}
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeDetailModal();
+            }
+        });
+    </script>
+</body>
+</html>

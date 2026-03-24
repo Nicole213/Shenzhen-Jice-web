@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信息报表</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="reports-content">
+            <!-- Tab导航 -->
+            <div class="tab-navigation">
+                <div class="tab-item active" onclick="switchTab('pallet-info')">
+                    <span>托盘信息查询</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('cell-info')">
+                    <span>电芯信息查询</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('cell-history')">
+                    <span>电芯历史流转信息</span>
+                </div>
+            </div>
+
+            <!-- Tab内容区域 -->
+            <div class="tab-content-container">
+                <!-- 托盘信息查询 -->
+<div id="pallet-info" class="tab-content active">
+    <!-- 查询条件区域 -->
+    <div class="query-section">
+        <div class="query-form">
+            <div class="query-row">
+                <div class="query-item">
+                    <label>托盘编码:</label>
+                    <input type="text" placeholder="请输入托盘编码" class="query-input" id="palletCodeQuery">
+                </div>
+                <div class="query-item">
+                    <label>托盘类型:</label>
+                    <select class="query-select" id="palletTypeQuery">
+                        <option value="">全部</option>
+                        <option value="injection">注塑托盘</option>
+                        <option value="binding">拘束托盘</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>托盘状态:</label>
+                    <select class="query-select" id="palletStatusQuery">
+                        <option value="">全部</option>
+                        <option value="empty">空托盘</option>
+                        <option value="loaded">实托盘</option>
+                        <option value="full">满托盘</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>产品编码:</label>
+                    <input type="text" placeholder="请输入产品编码" class="query-input" id="productCodeQuery">
+                </div>
+            </div>
+            <div class="query-row">
+                <div class="query-item">
+                    <label>工艺路线编码:</label>
+                    <select class="query-select" id="processRouteQuery">
+                        <option value="">全部</option>
+                        <option value="P001-LINE001">P001-LINE001</option>
+                        <option value="P001-LINE002">P001-LINE002</option>
+                        <option value="P002-LINE003">P002-LINE003</option>
+                        <option value="P002-LINE004">P002-LINE004</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>当前工序:</label>
+                    <select class="query-select" id="currentProcessQuery">
+                        <option value="">全部</option>
+                        <option value="高温静置1">高温静置1</option>
+                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                        <option value="人工拔钉">人工拔钉</option>
+                        <option value="拘束">拘束</option>
+                        <option value="化成">化成</option>
+                        <option value="解拘束">解拘束</option>
+                        <option value="人工插钉">人工插钉</option>
+                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                        <option value="高温静置2">高温静置2</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>下工序:</label>
+                    <select class="query-select" id="nextProcessQuery">
+                        <option value="">全部</option>
+                        <option value="高温静置1">高温静置1</option>
+                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                        <option value="人工拔钉">人工拔钉</option>
+                        <option value="拘束">拘束</option>
+                        <option value="化成">化成</option>
+                        <option value="解拘束">解拘束</option>
+                        <option value="人工插钉">人工插钉</option>
+                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                        <option value="高温静置2">高温静置2</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>是否在库内:</label>
+                    <select class="query-select" id="inWarehouseQuery">
+                        <option value="">全部</option>
+                        <option value="yes">是</option>
+                        <option value="no">否</option>
+                    </select>
+                </div>
+            </div>
+            <div class="query-row">
+                <div class="query-item">
+                    <label>入库时间:</label>
+                    <input type="date" class="query-input" id="startTimeQuery">
+                </div>
+                <div class="query-item">
+                    <label class="short-label">至:</label>
+                    <input type="date" class="query-input" id="endTimeQuery">
+                </div>
+                <div class="query-item">
+                    <label>预计出库时间:</label>
+                    <input type="date" class="query-input" id="expectedOutStartQuery">
+                </div>
+                <div class="query-item">
+                    <label class="short-label">至:</label>
+                    <input type="date" class="query-input" id="expectedOutEndQuery">
+                </div>
+                <div class="query-actions">
+                    <button class="btn btn-primary" onclick="queryPallets()">查询</button>
+                    <button class="btn btn-secondary" onclick="resetPalletQuery()">重置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 信息列表 -->
+    <div class="pallet-list-section">
+        <div class="section-header">
+            <h3>托盘信息列表</h3>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>托盘编码</th>
+                    <th>托盘类型</th>
+                    <th>托盘状态</th>
+                    <th>当前位置</th>
+                    <th>产品编码</th>
+                    <th>工艺路线编码</th>
+                    <th>当前工序</th>
+                    <th>下工序</th>
+                    <th>更新时间</th>
+                    <th>入库时间</th>
+                    <th>预计出库时间</th>
+                </tr>
+            </thead>
+            <tbody id="palletTableBody">
+                <!-- 动态生成的托盘记录 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+                <!-- 电芯信息查询 -->
+<div id="cell-info" class="tab-content">
+    <!-- 查询条件区域 -->
+    <div class="query-section">
+        <div class="query-form">
+            <div class="query-row">
+                <div class="query-item">
+                    <label>电芯条码:</label>
+                    <input type="text" placeholder="请输入电芯条码" class="query-input" id="cellBarcodeQuery">
+                </div>
+                <div class="query-item">
+                    <label>托盘编码:</label>
+                    <input type="text" placeholder="请输入托盘编码" class="query-input" id="cellPalletCodeQuery">
+                </div>
+                <div class="query-item">
+                    <label>托盘类型:</label>
+                    <select class="query-select" id="cellPalletTypeQuery">
+                        <option value="">全部</option>
+                        <option value="injection">注塑托盘</option>
+                        <option value="binding">拘束托盘</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>产品编码:</label>
+                    <input type="text" placeholder="请输入产品编码" class="query-input" id="cellProductCodeQuery">
+                </div>
+            </div>
+            <div class="query-row">
+                <div class="query-item">
+                    <label>工艺路线编码:</label>
+                    <select class="query-select" id="cellProcessRouteQuery">
+                        <option value="">全部</option>
+                        <option value="P001-LINE001">P001-LINE001</option>
+                        <option value="P001-LINE002">P001-LINE002</option>
+                        <option value="P002-LINE003">P002-LINE003</option>
+                        <option value="P002-LINE004">P002-LINE004</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>当前工序:</label>
+                    <select class="query-select" id="cellCurrentProcessQuery">
+                        <option value="">全部</option>
+                        <option value="高温静置1">高温静置1</option>
+                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                        <option value="人工拔钉">人工拔钉</option>
+                        <option value="拘束">拘束</option>
+                        <option value="化成">化成</option>
+                        <option value="解拘束">解拘束</option>
+                        <option value="人工插钉">人工插钉</option>
+                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                        <option value="高温静置2">高温静置2</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>下工序:</label>
+                    <select class="query-select" id="cellNextProcessQuery">
+                        <option value="">全部</option>
+                        <option value="高温静置1">高温静置1</option>
+                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                        <option value="人工拔钉">人工拔钉</option>
+                        <option value="拘束">拘束</option>
+                        <option value="化成">化成</option>
+                        <option value="解拘束">解拘束</option>
+                        <option value="人工插钉">人工插钉</option>
+                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                        <option value="高温静置2">高温静置2</option>
+                    </select>
+                </div>
+                <div class="query-item">
+                    <label>是否在库内:</label>
+                    <select class="query-select" id="cellInWarehouseQuery">
+                        <option value="">全部</option>
+                        <option value="yes">是</option>
+                        <option value="no">否</option>
+                    </select>
+                </div>
+            </div>
+            <div class="query-row">
+                <div class="query-item">
+                    <label>入库时间:</label>
+                    <input type="date" class="query-input" id="cellStartTimeQuery">
+                </div>
+                <div class="query-item">
+                    <label class="short-label">至:</label>
+                    <input type="date" class="query-input" id="cellEndTimeQuery">
+                </div>
+                <div class="query-item">
+                    <label>预计出库时间:</label>
+                    <input type="date" class="query-input" id="cellExpectedOutStartQuery">
+                </div>
+                <div class="query-item">
+                    <label class="short-label">至:</label>
+                    <input type="date" class="query-input" id="cellExpectedOutEndQuery">
+                </div>
+                <div class="query-actions">
+                    <button class="btn btn-primary" onclick="queryCells()">查询</button>
+                    <button class="btn btn-secondary" onclick="resetCellQuery()">重置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 信息列表 -->
+    <div class="cell-list-section">
+        <div class="section-header">
+            <h3>电芯信息列表</h3>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>电芯条码</th>
+                    <th>托盘编码</th>
+                    <th>托盘类型</th>
+                    <th>通道号</th>
+                    <th>产品编码</th>
+                    <th>当前位置</th>
+                    <th>工艺路线编码</th>
+                    <th>当前工序</th>
+                    <th>下工序</th>
+                    <th>托盘状态</th>
+                    <th>更新时间</th>
+                    <th>入库时间</th>
+                    <th>预计出库时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="cellTableBody">
+                <!-- 动态生成的电芯记录 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+                <!-- 电芯历史流转信息 -->
+                <div id="cell-history" class="tab-content">
+                    <!-- 查询条件区域 -->
+                    <div class="query-section">
+                        <div class="query-form">
+                            <div class="query-row">
+                                <div class="query-item">
+                                    <label>电芯条码:</label>
+                                    <input type="text" placeholder="请输入电芯条码" class="query-input" id="historyBarcodeQuery">
+                                </div>
+                                <div class="query-item">
+                                    <label>托盘编码:</label>
+                                    <input type="text" placeholder="请输入托盘编码" class="query-input" id="historyPalletCodeQuery">
+                                </div>
+                                <div class="query-item">
+                                    <label>托盘类型:</label>
+                                    <select class="query-select" id="historyPalletTypeQuery">
+                                        <option value="">全部</option>
+                                        <option value="injection">注塑托盘</option>
+                                        <option value="binding">拘束托盘</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label>托盘状态:</label>
+                                    <select class="query-select" id="historyPalletStatusQuery">
+                                        <option value="">全部</option>
+                                        <option value="empty">空托</option>
+                                        <option value="loaded">实托</option>
+                                        <option value="full">实托（满）</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="query-row">
+                                <div class="query-item">
+                                    <label>产品编码:</label>
+                                    <input type="text" placeholder="请输入产品编码" class="query-input" id="historyProductCodeQuery">
+                                </div>
+                                <div class="query-item">
+                                    <label>当前工序:</label>
+                                    <select class="query-select" id="historyCurrentProcessQuery">
+                                        <option value="">全部</option>
+                                        <option value="高温静置1">高温静置1</option>
+                                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                                        <option value="人工拔钉">人工拔钉</option>
+                                        <option value="拘束">拘束</option>
+                                        <option value="化成">化成</option>
+                                        <option value="解拘束">解拘束</option>
+                                        <option value="人工插钉">人工插钉</option>
+                                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                                        <option value="高温静置2">高温静置2</option>
+                                    </select>
+                                </div>
+                                <div class="query-item">
+                                    <label>下工序:</label>
+                                    <select class="query-select" id="historyNextProcessQuery">
+                                        <option value="">全部</option>
+                                        <option value="高温静置1">高温静置1</option>
+                                        <option value="换盘（注塑换拘束）">换盘（注塑换拘束）</option>
+                                        <option value="人工拔钉">人工拔钉</option>
+                                        <option value="拘束">拘束</option>
+                                        <option value="化成">化成</option>
+                                        <option value="解拘束">解拘束</option>
+                                        <option value="人工插钉">人工插钉</option>
+                                        <option value="换盘（拘束换注塑）">换盘（拘束换注塑）</option>
+                                        <option value="高温静置2">高温静置2</option>
+                                    </select>
+                                </div>
+                                <div class="query-item query-time-range">
+                                    <label>更新时间:</label>
+                                    <div class="time-range-inputs">
+                                        <input type="date" class="query-input" id="historyStartTimeQuery">
+                                        <span class="time-separator">至</span>
+                                        <input type="date" class="query-input" id="historyEndTimeQuery">
+                                    </div>
+                                </div>
+                                <div class="query-actions">
+                                    <button class="btn btn-primary" onclick="queryCellHistory()">查询</button>
+                                    <button class="btn btn-secondary" onclick="resetCellHistoryQuery()">重置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 信息列表 -->
+                    <div class="cell-list-section">
+                        <div class="section-header">
+                            <h3>电芯历史流转信息列表</h3>
+                        </div>
+                        
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>托盘编码</th>
+                                    <th>托盘类型</th>
+                                    <th>绑定数量</th>
+                                    <th>托盘状态</th>
+                                    <th>产品编码</th>
+                                    <th>当前工序</th>
+                                    <th>下工序</th>
+                                    <th>更新时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cellHistoryTableBody">
+                                <!-- 动态生成的电芯历史记录 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 托盘详情对话框 -->
+    <div id="palletDetailModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h4>托盘详情</h4>
+                <span class="close" onclick="closePalletDetailModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h5>基本信息</h5>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>托盘编码:</label>
+                            <span id="detailPalletCode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>托盘类型:</label>
+                            <span id="detailPalletType">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>产品名称:</label>
+                            <span id="detailProductName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>产品编码:</label>
+                            <span id="detailProductCode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>绑定数量:</label>
+                            <span id="detailBindingCount">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>托盘状态:</label>
+                            <span id="detailPalletStatus" class="pallet-status-badge">-</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h5>托盘工序详情</h5>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>工艺路线编码:</label>
+                            <span id="processRouteCode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>当前工序:</label>
+                            <span id="processCurrentStep" class="process-step-badge current">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>下工序:</label>
+                            <span id="processNextStep" class="process-step-badge next">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>当前位置:</label>
+                            <span id="processCurrentLocation">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>更新时间:</label>
+                            <span id="processUpdateTime">-</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h5>托盘通道明细</h5>
+                    <div class="channel-table-container">
+                        <table class="channel-table">
+                            <thead>
+                                <tr>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                    <th>通道号</th>
+                                    <th>电芯条码</th>
+                                </tr>
+                            </thead>
+                            <tbody id="channelDetailTable">
+                                <!-- 动态生成72个通道，分左右两列显示 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePalletDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 电芯历史流转详情弹窗 -->
+    <div id="cellHistoryDetailModal" class="modal" style="display: none;">
+        <div class="modal-content modal-xlarge">
+            <div class="modal-header">
+                <h4>电芯历史流转详情</h4>
+                <span class="close" onclick="closeCellHistoryDetailModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h5>电芯流转信息</h5>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>电芯条码:</label>
+                            <span id="historyDetailCellBarcode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>通道号:</label>
+                            <span id="historyDetailChannelNumber">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>托盘编码:</label>
+                            <span id="historyDetailPalletCode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>托盘类型:</label>
+                            <span id="historyDetailPalletType">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>绑定数量:</label>
+                            <span id="historyDetailBoundQuantity">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>托盘状态:</label>
+                            <span id="historyDetailPalletStatus" class="pallet-status-badge">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>产品编码:</label>
+                            <span id="historyDetailProductCode">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>当前工序:</label>
+                            <span id="historyDetailCurrentProcess">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>下工序:</label>
+                            <span id="historyDetailNextProcess">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>更新时间:</label>
+                            <span id="historyDetailUpdateTime">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section history-task-section" id="stackerTaskSection" style="display: none;">
+                    <h5>堆垛机任务信息</h5>
+                    <div class="history-task-table-container">
+                        <table class="process-data-table task-info-table">
+                            <thead>
+                                <tr>
+                                    <th>任务编号</th>
+                                    <th>任务类型</th>
+                                    <th>任务状态</th>
+                                    <th>异常原因</th>
+                                    <th>托盘编码</th>
+                                    <th>堆垛机名称</th>
+                                    <th>取货库台</th>
+                                    <th>放货库台</th>
+                                    <th>取货库位</th>
+                                    <th>放货库位</th>
+                                    <th>作业库区名称</th>
+                                    <th>创建时间</th>
+                                    <th>开始时间</th>
+                                    <th>结束时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stackerTaskTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="detail-section history-task-section" id="conveyorTaskSection" style="display: none;">
+                    <h5>滚筒线任务信息</h5>
+                    <div class="history-task-table-container">
+                        <table class="process-data-table task-info-table">
+                            <thead>
+                                <tr>
+                                    <th>任务编号</th>
+                                    <th>任务类型</th>
+                                    <th>任务状态</th>
+                                    <th>异常信息</th>
+                                    <th>托盘编码</th>
+                                    <th>起点点位编码</th>
+                                    <th>起点点位名称</th>
+                                    <th>起点滚筒线工位</th>
+                                    <th>终点点位编码</th>
+                                    <th>终点点位名称</th>
+                                    <th>终点滚筒线工位</th>
+                                    <th>创建时间</th>
+                                    <th>开始时间</th>
+                                    <th>结束时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conveyorTaskTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="historyNoTaskState" class="history-task-empty" style="display: none;">
+                    当前电芯暂无关联的堆垛机任务或滚筒线任务信息。
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCellHistoryDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工序结果详情弹窗 -->
+    <div id="processResultModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h4>工序结果详情</h4>
+                <span class="close" onclick="closeProcessResultModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- 基本信息 -->
+                <div class="process-result-header">
+                    <div class="header-info-grid">
+                        <div class="info-item">
+                            <label>电芯条码:</label>
+                            <span id="processResultCellBarcode">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>托盘编码:</label>
+                            <span id="processResultPalletCode">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>托盘类型:</label>
+                            <span id="processResultPalletType">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>通道号:</label>
+                            <span id="processResultChannelNo">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>产品编码:</label>
+                            <span id="processResultProductCode">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>工艺路线编码:</label>
+                            <span id="processResultProcessRoute">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>当前工序:</label>
+                            <span id="processResultCurrentProcess">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工序内容区域 -->
+                <div class="process-content-layout">
+                    <!-- 左侧工序导航 -->
+                    <div class="process-steps-sidebar">
+                        <div class="step-item completed" data-step="rest1" onclick="switchProcessStep('rest1')">
+                            <span class="step-icon">✓</span>
+                            <span class="step-name">常温静置1</span>
+                        </div>
+                        <div class="step-item completed" data-step="grading" onclick="switchProcessStep('grading')">
+                            <span class="step-icon">✓</span>
+                            <span class="step-name">分容</span>
+                        </div>
+                        <div class="step-item completed" data-step="rest2" onclick="switchProcessStep('rest2')">
+                            <span class="step-icon">✓</span>
+                            <span class="step-name">常温静置2</span>
+                        </div>
+                        <div class="step-item completed" data-step="dcr" onclick="switchProcessStep('dcr')">
+                            <span class="step-icon">✓</span>
+                            <span class="step-name">DCR</span>
+                        </div>
+                        <div class="step-item active" data-step="rest3" onclick="switchProcessStep('rest3')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">常温静置3</span>
+                        </div>
+                        <div class="step-item" data-step="ocv1" onclick="switchProcessStep('ocv1')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">OCV1</span>
+                        </div>
+                        <div class="step-item" data-step="rest4" onclick="switchProcessStep('rest4')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">常温静置4</span>
+                        </div>
+                        <div class="step-item" data-step="ocv2" onclick="switchProcessStep('ocv2')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">OCV2</span>
+                        </div>
+                        <div class="step-item" data-step="rest5" onclick="switchProcessStep('rest5')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">常温静置5</span>
+                        </div>
+                        <div class="step-item" data-step="ocv3" onclick="switchProcessStep('ocv3')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">OCV3</span>
+                        </div>
+                        <div class="step-item" data-step="soc" onclick="switchProcessStep('soc')">
+                            <span class="step-icon">○</span>
+                            <span class="step-name">SOC</span>
+                        </div>
+                    </div>
+
+                    <!-- 右侧工序详情内容 -->
+                    <div class="process-step-content">
+                        <!-- 常温静置1工序详情 -->
+                        <div id="rest1-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>电芯温度</th>
+                                            <th>环境温度</th>
+                                            <th>静置时长</th>
+                                            <th>起始电压（部分产线采集）</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>25.2°C</td>
+                                            <td>24.8°C</td>
+                                            <td>24小时</td>
+                                            <td>3.65V</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 分容工序详情 -->
+                        <div id="grading-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>充电容量（Ah）</th>
+                                            <th>放电容量（Ah）</th>
+                                            <th>充电截止电压</th>
+                                            <th>放电截止电压</th>
+                                            <th>充电电流</th>
+                                            <th>放电电流</th>
+                                            <th>充电时长</th>
+                                            <th>放电时长</th>
+                                            <th>容量合格率（系统判定）</th>
+                                            <th>电芯温度/环境温度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2.865</td>
+                                            <td>2.850</td>
+                                            <td>4.20V</td>
+                                            <td>2.75V</td>
+                                            <td>1.425A</td>
+                                            <td>1.425A</td>
+                                            <td>2.5h</td>
+                                            <td>2.0h</td>
+                                            <td>合格</td>
+                                            <td>25.1°C/24.9°C</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 常温静置2工序详情 -->
+                        <div id="rest2-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>静置时长</th>
+                                            <th>电芯温度</th>
+                                            <th>环境温度</th>
+                                            <th>静置后电压（部分产线）</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>12小时</td>
+                                            <td>25.0°C</td>
+                                            <td>24.8°C</td>
+                                            <td>3.64V</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- DCR工序详情 -->
+                        <div id="dcr-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>DCR内阻（mΩ）</th>
+                                            <th>测试电压（脉冲前/脉冲后）</th>
+                                            <th>脉冲电流</th>
+                                            <th>脉冲时长</th>
+                                            <th>测试温度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>45.2</td>
+                                            <td>3.65V/3.62V</td>
+                                            <td>1.0A</td>
+                                            <td>10s</td>
+                                            <td>25.1°C</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 常温静置3工序详情 -->
+                        <div id="rest3-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>静置时长</th>
+                                            <th>电芯温度</th>
+                                            <th>环境温度</th>
+                                            <th>静置后电压</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>6小时</td>
+                                            <td>24.9°C</td>
+                                            <td>24.7°C</td>
+                                            <td>3.63V</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- OCV1工序详情 -->
+                        <div id="ocv1-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>OCV1电压（mV）</th>
+                                            <th>测试温度</th>
+                                            <th>测试时间点</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>3628</td>
+                                            <td>25.0°C</td>
+                                            <td>2025-10-23 14:30:15</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 常温静置4工序详情 -->
+                        <div id="rest4-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>静置时长</th>
+                                            <th>电芯温度</th>
+                                            <th>环境温度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>24小时</td>
+                                            <td>25.1°C</td>
+                                            <td>24.9°C</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- OCV2工序详情 -->
+                        <div id="ocv2-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>OCV2电压（mV）</th>
+                                            <th>测试温度</th>
+                                            <th>电压差</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>3625</td>
+                                            <td>25.2°C</td>
+                                            <td>-3mV</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 常温静置5工序详情 -->
+                        <div id="rest5-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>静置时长</th>
+                                            <th>电芯温度</th>
+                                            <th>环境温度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>72小时</td>
+                                            <td>25.0°C</td>
+                                            <td>24.8°C</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- OCV3工序详情 -->
+                        <div id="ocv3-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>OCV3电压（mV）</th>
+                                            <th>测试温度</th>
+                                            <th>电压差（OCV3–OCV2）</th>
+                                            <th>自放电等级/判定结果</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>3620</td>
+                                            <td>25.1°C</td>
+                                            <td>-5mV</td>
+                                            <td>A级/合格</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- SOC工序详情 -->
+                        <div id="soc-content" class="step-content">
+                            <div class="step-data-table">
+                                <table class="process-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>目标SOC（常用30%/50%/80%）</th>
+                                            <th>校准后电压</th>
+                                            <th>校准后容量</th>
+                                            <th>最终SOC值</th>
+                                            <th>最终内阻（汇总值）</th>
+                                            <th>最终等级/分档结果（A/B/C/不合格）</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>50%</td>
+                                            <td>3.72V</td>
+                                            <td>1.425Ah</td>
+                                            <td>50.2%</td>
+                                            <td>45.8mΩ</td>
+                                            <td>A级/合格</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProcessResultModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .reports-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Tab导航样式 */
+        .tab-navigation {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-item {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            color: #606266;
+            position: relative;
+            background: white;
+        }
+
+        .tab-item:hover {
+            color: #4285f4;
+            background-color: #f8f9ff;
+        }
+
+        .tab-item.active {
+            color: #4285f4;
+            border-bottom-color: #4285f4;
+            background-color: #f8f9ff;
+        }
+
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #f8f9ff;
+        }
+
+        /* Tab内容区域 */
+        .tab-content-container {
+            flex: 1;
+            background: white;
+            overflow: hidden;
+        }
+
+        .tab-content {
+            display: none;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 占位内容样式 */
+        .content-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        .content-placeholder p {
+            margin: 0;
+            text-align: center;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .tab-navigation {
+                flex-direction: column;
+            }
+            
+            .tab-item {
+                padding: 12px 20px;
+                border-bottom: none;
+                border-right: 3px solid transparent;
+            }
+            
+            .tab-item.active {
+                border-bottom-color: transparent;
+                border-right-color: #4285f4;
+            }
+            
+            .tab-item.active::after {
+                display: none;
+            }
+
+            .query-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .query-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+
+            .query-time-range {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+
+            .query-time-range label {
+                min-width: auto;
+                margin-right: 0;
+            }
+
+            .time-range-inputs {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .time-range-inputs .query-input {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .time-separator {
+                text-align: center;
+                padding: 5px 0;
+            }
+            
+            .query-actions {
+                margin-left: 0;
+                justify-content: center;
+            }
+        }
+
+        /* 查询条件区域样式 */
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .query-form {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        .query-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .query-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .query-item {
+            display: flex;
+            align-items: center;
+            gap: 0px;
+        }
+
+        .query-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            min-width: 80px;
+            margin-right: 2px;
+        }
+
+        /* 特殊处理"至"标签的间距 */
+        .query-item label.short-label {
+            margin-right: 1px;
+            min-width: 20px;
+        }
+
+        .query-input,
+        .query-select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+            background-color: white;
+            color: #606266;
+        }
+
+        .query-input:focus,
+        .query-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        /* 时间范围查询组件样式 */
+        .query-time-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-time-range label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            min-width: 80px;
+            margin-right: 8px;
+        }
+
+        .time-range-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-separator {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            padding: 0 4px;
+        }
+
+        .time-range-inputs .query-input {
+            min-width: 140px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+            border: 1px solid #4285f4;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ecf5ff;
+            border-color: #b3d8ff;
+            color: #409eff;
+        }
+
+        /* 列表区域样式 */
+        .pallet-list-section {
+            background: white;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #606266;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        /* 状态标签样式 */
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.empty {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+
+        .status-badge.loaded {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-badge.full {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        /* 托盘详情模态框样式 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-content.modal-large {
+            max-width: 1200px;
+        }
+
+        .modal-content.modal-xlarge {
+            max-width: 1400px;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8f9fa;
+        }
+
+        .modal-header h4,
+        .modal-header h5 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background-color: #f8f9fa;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+        }
+
+        .detail-section h5 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 16px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            min-width: 100px;
+        }
+
+        .detail-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pallet-status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .pallet-status-badge.empty {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+
+        .pallet-status-badge.loaded {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .pallet-status-badge.full {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .process-step-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .process-step-badge.current {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .process-step-badge.next {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .channel-table-container {
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .channel-table th {
+            background-color: #f5f7fa;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+        }
+
+        .channel-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+            text-align: center;
+        }
+
+        .channel-table tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        /* 托盘编码链接样式 */
+        .pallet-code-link,
+        .history-view-link {
+            color: #4285f4;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .pallet-code-link:hover,
+        .history-view-link:hover {
+            color: #3367d6;
+            text-decoration: underline;
+        }
+
+        .history-task-section {
+            margin-top: 25px;
+        }
+
+        .history-task-table-container {
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        .task-info-table {
+            min-width: 1500px;
+        }
+
+        .task-info-table th,
+        .task-info-table td {
+            white-space: nowrap;
+        }
+
+        .history-task-empty {
+            padding: 16px 18px;
+            border: 1px dashed #d7dde6;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            color: #7a8797;
+            font-size: 14px;
+        }
+
+        /* 工序结果弹窗样式 */
+        .process-result-header {
+            color: #2c3e50;
+            padding: 15px 20px;
+            margin: -20px -20px 20px -20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .header-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+            min-width: 80px;
+        }
+
+        .info-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 工序步骤导航 */
+        .process-steps-nav {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+
+        .step-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .step-item:hover {
+            background-color: #f8f9ff;
+            color: #4285f4;
+        }
+
+        .step-item.active {
+            color: #4285f4;
+            border-bottom-color: #4285f4;
+            background-color: #f8f9ff;
+        }
+
+        .step-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .step-item.active .step-icon {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .step-item:not(.active) .step-icon {
+            border: 2px solid #ddd;
+            color: #999;
+        }
+
+        /* 工序内容布局 */
+        .process-content-layout {
+            display: flex;
+            gap: 0;
+            height: 500px;
+        }
+
+        /* 左侧工序导航 */
+        .process-steps-sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            overflow-y: auto;
+        }
+
+        .process-steps-sidebar .step-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            border-right: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .process-steps-sidebar .step-item:hover {
+            background-color: #ecf5ff;
+            color: #4285f4;
+        }
+
+        .process-steps-sidebar .step-item.active {
+            color: #4285f4;
+            background-color: white;
+            border-right-color: #4285f4;
+        }
+
+        .process-steps-sidebar .step-item.completed {
+            color: #28a745;
+            background-color: #f8fff9;
+            border-right-color: #28a745;
+        }
+
+        .process-steps-sidebar .step-item.completed:hover {
+            background-color: #e8f5e8;
+            color: #1e7e34;
+        }
+
+        .process-steps-sidebar .step-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .process-steps-sidebar .step-item.active .step-icon {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .process-steps-sidebar .step-item.completed .step-icon {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .process-steps-sidebar .step-item:not(.active):not(.completed) .step-icon {
+            border: 2px solid #ddd;
+            color: #999;
+        }
+
+        .process-steps-sidebar .step-name {
+            font-size: 13px;
+        }
+
+        /* 工序详情内容 */
+        .process-step-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: white;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .step-detail-header {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .step-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .step-detail-grid .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-detail-grid .detail-item label {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .step-detail-grid .detail-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 工序数据表格 */
+        .step-data-table {
+            margin-top: 20px;
+        }
+
+        .process-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .process-data-table th {
+            background-color: #f5f7fa;
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 500;
+            color: #606266;
+        }
+
+        .process-data-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+            color: #606266;
+        }
+
+        .process-data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+    </style>
+
+    <script>
+        const routeProcessSequence = [
+            '高温静置1',
+            '换盘（注塑换拘束）',
+            '人工拔钉',
+            '拘束',
+            '化成',
+            '解拘束',
+            '人工插钉',
+            '换盘（拘束换注塑）',
+            '高温静置2'
+        ];
+
+        function getRouteNextProcess(currentProcess) {
+            const processIndex = routeProcessSequence.indexOf(currentProcess);
+            if (processIndex === -1 || processIndex === routeProcessSequence.length - 1) {
+                return '';
+            }
+
+            return routeProcessSequence[processIndex + 1];
+        }
+
+        function buildProcessQueryOptions() {
+            return ['<option value="">全部</option>']
+                .concat(routeProcessSequence.map(process => `<option value="${process}">${process}</option>`))
+                .join('');
+        }
+
+        function initializeProcessQuerySelects() {
+            [
+                'currentProcessQuery',
+                'nextProcessQuery',
+                'cellCurrentProcessQuery',
+                'cellNextProcessQuery',
+                'historyCurrentProcessQuery',
+                'historyNextProcessQuery'
+            ].forEach(selectId => {
+                const selectElement = document.getElementById(selectId);
+                if (selectElement) {
+                    selectElement.innerHTML = buildProcessQueryOptions();
+                }
+            });
+        }
+
+        function normalizeRouteProcessData() {
+            const processByPalletCode = new Map();
+            let processCursor = routeProcessSequence.indexOf('化成');
+
+            [mockPalletData, mockCellData, mockCellHistoryData].forEach(records => {
+                records.forEach(record => {
+                    if (!record.currentProcess || !record.palletCode || processByPalletCode.has(record.palletCode)) {
+                        return;
+                    }
+
+                    processByPalletCode.set(
+                        record.palletCode,
+                        routeProcessSequence[processCursor % routeProcessSequence.length]
+                    );
+                    processCursor += 1;
+                });
+            });
+
+            [mockPalletData, mockCellData, mockCellHistoryData].forEach(records => {
+                records.forEach(record => {
+                    const currentProcess = processByPalletCode.get(record.palletCode);
+                    if (!currentProcess) {
+                        return;
+                    }
+
+                    record.currentProcess = currentProcess;
+                    record.nextProcess = getRouteNextProcess(currentProcess);
+                });
+            });
+        }
+
+        // 模拟托盘数据
+        const mockPalletData = [
+            {
+                id: 1,
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                status: 'loaded',
+                currentLocation: 'A区-01-05-12',
+                productCode: 'P001',
+                processRoute: 'P001-LINE001',
+                currentProcess: '化成',
+                nextProcess: '分容',
+                updateTime: '2026-03-18 09:30:15',
+                inboundTime: '2026-03-18 08:30:15',
+                expectedOutTime: '2026-03-19 14:30:00'
+            },
+            {
+                id: 2,
+                palletCode: 'PLT240318002',
+                palletType: '注塑托盘',
+                status: 'full',
+                currentLocation: 'B区-02-03-08',
+                productCode: 'P002',
+                processRoute: 'P002-LINE003',
+                currentProcess: '分容',
+                nextProcess: 'NG分选',
+                updateTime: '2026-03-18 09:25:22',
+                inboundTime: '2026-03-18 07:45:22',
+                expectedOutTime: '2026-03-19 16:45:00'
+            },
+            {
+                id: 3,
+                palletCode: 'PLT240318003',
+                palletType: '拘束托盘',
+                status: 'loaded',
+                currentLocation: 'A区-03-02-15',
+                productCode: 'P001',
+                processRoute: 'P001-LINE002',
+                currentProcess: 'NG分选',
+                nextProcess: '包装',
+                updateTime: '2026-03-18 09:20:10',
+                inboundTime: '2026-03-18 06:20:10',
+                expectedOutTime: '2026-03-19 12:20:00'
+            },
+            {
+                id: 4,
+                palletCode: 'PLT240318004',
+                palletType: '注塑托盘',
+                status: 'empty',
+                currentLocation: 'B区-01-04-20',
+                productCode: '',
+                processRoute: '',
+                currentProcess: '',
+                nextProcess: '',
+                updateTime: '2026-03-18 09:15:30',
+                inboundTime: '2026-03-17 22:15:30',
+                expectedOutTime: ''
+            }
+        ];
+
+        // 模拟电芯数据
+        const mockCellData = [
+            {
+                id: 1,
+                cellBarcode: 'CELL001001',
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                channelNumber: '01',
+                productCode: 'P001',
+                currentLocation: 'A区-01-05-12',
+                processRoute: 'P001-LINE001',
+                currentProcess: '化成',
+                nextProcess: '分容',
+                palletStatus: '实托（满）',
+                updateTime: '2026-03-18 09:30:15',
+                inboundTime: '2026-03-18 08:30:15',
+                expectedOutTime: '2026-03-19 14:30:00',
+                inWarehouse: true
+            },
+            {
+                id: 2,
+                cellBarcode: 'CELL001002',
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                channelNumber: '02',
+                productCode: 'P001',
+                currentLocation: 'A区-01-05-12',
+                processRoute: 'P001-LINE001',
+                currentProcess: '化成',
+                nextProcess: '分容',
+                palletStatus: '实托（满）',
+                updateTime: '2026-03-18 09:30:15',
+                inboundTime: '2026-03-18 08:30:15',
+                expectedOutTime: '2026-03-19 14:30:00',
+                inWarehouse: true
+            },
+            {
+                id: 3,
+                cellBarcode: 'CELL002001',
+                palletCode: 'PLT240318002',
+                palletType: '注塑托盘',
+                channelNumber: '01',
+                productCode: 'P002',
+                currentLocation: 'B区-02-03-08',
+                processRoute: 'P002-LINE003',
+                currentProcess: '分容',
+                nextProcess: 'NG分选',
+                palletStatus: '实托（满）',
+                updateTime: '2026-03-18 09:25:22',
+                inboundTime: '2026-03-18 07:45:22',
+                expectedOutTime: '2026-03-19 16:45:00',
+                inWarehouse: true
+            },
+            {
+                id: 4,
+                cellBarcode: 'CELL003001',
+                palletCode: 'PLT240318005',
+                palletType: '拘束托盘',
+                channelNumber: '01',
+                productCode: 'P001',
+                currentLocation: '',
+                processRoute: 'P001-LINE002',
+                currentProcess: '包装',
+                nextProcess: '出库',
+                palletStatus: '空托',
+                updateTime: '2026-03-18 09:20:10',
+                inboundTime: '',
+                expectedOutTime: '',
+                inWarehouse: false
+            }
+        ];
+
+        let currentPalletData = [...mockPalletData];
+        let currentCellData = [...mockCellData];
+        // 模拟电芯历史流转数据
+        const mockCellHistoryData = [
+            {
+                id: 1,
+                cellBarcode: 'CELL001001',
+                channelNumber: '01',
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                boundQuantity: 48,
+                palletStatus: 'full',
+                productCode: 'P001',
+                currentProcess: '化成',
+                nextProcess: '分容',
+                updateTime: '2026-03-18 09:30:15',
+                stackerTasks: [
+                    {
+                        taskId: 'ST001',
+                        taskType: '工序入库',
+                        taskStatus: '已完成',
+                        exceptionReason: '-',
+                        palletCode: 'PLT240318001',
+                        stackerName: '堆垛机001',
+                        pickupPlatform: '化成入口库台01',
+                        dropoffPlatform: '化成缓存库台03',
+                        pickupLocation: 'LOC-IN-001',
+                        dropoffLocation: 'LOC001005012',
+                        workAreaName: 'A区-化成区域',
+                        createTime: '2026-03-18 08:18:20',
+                        startTime: '2026-03-18 08:20:10',
+                        endTime: '2026-03-18 08:24:36'
+                    }
+                ],
+                conveyorTasks: []
+            },
+            {
+                id: 2,
+                cellBarcode: 'CELL001002',
+                channelNumber: '02',
+                palletCode: 'PLT240318001',
+                palletType: '注塑托盘',
+                boundQuantity: 48,
+                palletStatus: 'full',
+                productCode: 'P001',
+                currentProcess: '化成',
+                nextProcess: '分容',
+                updateTime: '2026-03-18 09:30:15',
+                stackerTasks: [
+                    {
+                        taskId: 'ST002',
+                        taskType: '开始化成',
+                        taskStatus: '执行中',
+                        exceptionReason: '-',
+                        palletCode: 'PLT240318001',
+                        stackerName: '堆垛机002',
+                        pickupPlatform: '化成缓存库台03',
+                        dropoffPlatform: '化成设备接驳库台01',
+                        pickupLocation: 'LOC001005012',
+                        dropoffLocation: 'LOC-FORM-001',
+                        workAreaName: 'A区-化成区域',
+                        createTime: '2026-03-18 09:10:05',
+                        startTime: '2026-03-18 09:12:40',
+                        endTime: '-'
+                    }
+                ],
+                conveyorTasks: []
+            },
+            {
+                id: 3,
+                cellBarcode: 'CELL002001',
+                channelNumber: '01',
+                palletCode: 'PLT240318002',
+                palletType: '注塑托盘',
+                boundQuantity: 36,
+                palletStatus: 'loaded',
+                productCode: 'P002',
+                currentProcess: '分容',
+                nextProcess: 'NG分选',
+                updateTime: '2026-03-18 09:25:22',
+                stackerTasks: [],
+                conveyorTasks: [
+                    {
+                        taskId: 'CV001',
+                        taskType: '分容转NG分选',
+                        taskStatus: '已完成',
+                        errorInfo: '-',
+                        palletCode: 'PLT240318002',
+                        startPointCode: 'PT-GRD-001',
+                        startPointName: '分容下料点',
+                        startStation: '滚筒线工位08',
+                        endPointCode: 'PT-NG-001',
+                        endPointName: 'NG分选入口点',
+                        endStation: '滚筒线工位03',
+                        createTime: '2026-03-18 09:02:16',
+                        startTime: '2026-03-18 09:05:10',
+                        endTime: '2026-03-18 09:08:44'
+                    }
+                ]
+            },
+            {
+                id: 4,
+                cellBarcode: 'CELL003001',
+                channelNumber: '01',
+                palletCode: 'PLT240318003',
+                palletType: '拘束托盘',
+                boundQuantity: 42,
+                palletStatus: 'loaded',
+                productCode: 'P001',
+                currentProcess: 'NG分选',
+                nextProcess: '包装',
+                updateTime: '2026-03-18 09:20:10',
+                stackerTasks: [],
+                conveyorTasks: [
+                    {
+                        taskId: 'CV002',
+                        taskType: 'NG分选转包装',
+                        taskStatus: '执行中',
+                        errorInfo: '-',
+                        palletCode: 'PLT240318003',
+                        startPointCode: 'PT-NG-002',
+                        startPointName: 'NG分选复判点',
+                        startStation: '滚筒线工位05',
+                        endPointCode: 'PT-PKG-001',
+                        endPointName: '包装缓存点',
+                        endStation: '滚筒线工位11',
+                        createTime: '2026-03-18 09:12:20',
+                        startTime: '2026-03-18 09:15:06',
+                        endTime: '-'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                cellBarcode: 'CELL004001',
+                channelNumber: '01',
+                palletCode: 'PLT240318004',
+                palletType: '注塑托盘',
+                boundQuantity: 0,
+                palletStatus: 'empty',
+                productCode: '',
+                currentProcess: '',
+                nextProcess: '',
+                updateTime: '2026-03-18 09:15:30',
+                stackerTasks: [],
+                conveyorTasks: []
+            }
+        ];
+
+        normalizeRouteProcessData();
+        let currentCellHistoryData = [...mockCellHistoryData];
+
+        // Tab切换功能
+        function switchTab(tabId) {
+            console.log('切换到Tab:', tabId);
+            
+            // 移除所有active类
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 添加active类到当前选中的tab
+            // 通过事件源找到被点击的tab项
+            const allTabs = document.querySelectorAll('.tab-item');
+            allTabs.forEach(tab => {
+                const onclick = tab.getAttribute('onclick');
+                if (onclick && onclick.includes(`'${tabId}'`)) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // 显示对应的内容
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+                console.log('显示内容区域:', tabId);
+            } else {
+                console.error('未找到内容区域:', tabId);
+            }
+        }
+
+        // 托盘查询功能
+        function queryPallets() {
+            const palletCode = document.getElementById('palletCodeQuery').value.trim();
+            const palletType = document.getElementById('palletTypeQuery').value;
+            const palletStatus = document.getElementById('palletStatusQuery').value;
+            const productCode = document.getElementById('productCodeQuery').value.trim();
+            const processRoute = document.getElementById('processRouteQuery').value;
+            const currentProcess = document.getElementById('currentProcessQuery').value;
+            const nextProcess = document.getElementById('nextProcessQuery').value;
+            const startTime = document.getElementById('startTimeQuery').value;
+            const endTime = document.getElementById('endTimeQuery').value;
+            const expectedOutStart = document.getElementById('expectedOutStartQuery').value;
+            const expectedOutEnd = document.getElementById('expectedOutEndQuery').value;
+            const inWarehouse = document.getElementById('inWarehouseQuery').value;
+
+            // 根据查询条件过滤数据
+            let filteredData = mockPalletData.filter(pallet => {
+                let match = true;
+
+                if (palletCode && !pallet.palletCode.toLowerCase().includes(palletCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (palletType && pallet.palletType !== (palletType === 'injection' ? '注塑托盘' : '拘束托盘')) {
+                    match = false;
+                }
+
+                if (palletStatus && pallet.status !== palletStatus) {
+                    match = false;
+                }
+
+                if (productCode && !pallet.productCode.toLowerCase().includes(productCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (processRoute && pallet.processRoute !== processRoute) {
+                    match = false;
+                }
+
+                if (currentProcess && pallet.currentProcess !== getProcessName(currentProcess)) {
+                    match = false;
+                }
+
+                if (nextProcess && pallet.nextProcess !== getProcessName(nextProcess)) {
+                    match = false;
+                }
+
+                // 时间范围过滤可以在这里添加更复杂的逻辑
+
+                return match;
+            });
+
+            currentPalletData = filteredData;
+            renderPalletTable(currentPalletData);
+
+            console.log('托盘查询条件:', { palletCode, palletType, palletStatus, productCode });
+            console.log('查询结果:', filteredData.length + '条记录');
+        }
+
+        // 电芯查询功能
+        function queryCells() {
+            const cellBarcode = document.getElementById('cellBarcodeQuery').value.trim();
+            const palletCode = document.getElementById('cellPalletCodeQuery').value.trim();
+            const palletType = document.getElementById('cellPalletTypeQuery').value;
+            const productCode = document.getElementById('cellProductCodeQuery').value.trim();
+            const processRoute = document.getElementById('cellProcessRouteQuery').value;
+            const currentProcess = document.getElementById('cellCurrentProcessQuery').value;
+            const nextProcess = document.getElementById('cellNextProcessQuery').value;
+            const inWarehouse = document.getElementById('cellInWarehouseQuery').value;
+            const startTime = document.getElementById('cellStartTimeQuery').value;
+            const endTime = document.getElementById('cellEndTimeQuery').value;
+            const expectedOutStart = document.getElementById('cellExpectedOutStartQuery').value;
+            const expectedOutEnd = document.getElementById('cellExpectedOutEndQuery').value;
+
+            // 根据查询条件过滤数据
+            let filteredData = mockCellData.filter(cell => {
+                let match = true;
+
+                if (cellBarcode && !cell.cellBarcode.toLowerCase().includes(cellBarcode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (palletCode && !cell.palletCode.toLowerCase().includes(palletCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (palletType && cell.palletType !== (palletType === 'injection' ? '注塑托盘' : '拘束托盘')) {
+                    match = false;
+                }
+
+                if (productCode && !cell.productCode.toLowerCase().includes(productCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (processRoute && cell.processRoute !== processRoute) {
+                    match = false;
+                }
+
+                if (currentProcess && cell.currentProcess !== getProcessName(currentProcess)) {
+                    match = false;
+                }
+
+                if (nextProcess && cell.nextProcess !== getProcessName(nextProcess)) {
+                    match = false;
+                }
+
+                if (inWarehouse && ((inWarehouse === 'yes' && !cell.inWarehouse) || (inWarehouse === 'no' && cell.inWarehouse))) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            currentCellData = filteredData;
+            renderCellTable(currentCellData);
+
+            console.log('电芯查询条件:', { cellBarcode, palletCode, palletType, productCode });
+            console.log('查询结果:', filteredData.length + '条记录');
+        }
+
+        function getProcessName(processValue) {
+            return processValue || '';
+        }
+
+        function resetPalletQuery() {
+            document.getElementById('palletCodeQuery').value = '';
+            document.getElementById('palletTypeQuery').value = '';
+            document.getElementById('palletStatusQuery').value = '';
+            document.getElementById('productCodeQuery').value = '';
+            document.getElementById('processRouteQuery').value = '';
+            document.getElementById('currentProcessQuery').value = '';
+            document.getElementById('nextProcessQuery').value = '';
+            document.getElementById('startTimeQuery').value = '';
+            document.getElementById('endTimeQuery').value = '';
+            document.getElementById('expectedOutStartQuery').value = '';
+            document.getElementById('expectedOutEndQuery').value = '';
+            document.getElementById('inWarehouseQuery').value = '';
+
+            // 重置为显示所有数据
+            currentPalletData = [...mockPalletData];
+            renderPalletTable(currentPalletData);
+        }
+
+        // 电芯历史流转查询功能
+        function queryCellHistory() {
+            const cellBarcode = document.getElementById('historyBarcodeQuery').value.trim();
+            const palletCode = document.getElementById('historyPalletCodeQuery').value.trim();
+            const palletType = document.getElementById('historyPalletTypeQuery').value;
+            const palletStatus = document.getElementById('historyPalletStatusQuery').value;
+            const productCode = document.getElementById('historyProductCodeQuery').value.trim();
+            const currentProcess = document.getElementById('historyCurrentProcessQuery').value;
+            const nextProcess = document.getElementById('historyNextProcessQuery').value;
+            const startTime = document.getElementById('historyStartTimeQuery').value;
+            const endTime = document.getElementById('historyEndTimeQuery').value;
+
+            // 根据查询条件过滤数据
+            let filteredData = mockCellHistoryData.filter(history => {
+                let match = true;
+
+                if (cellBarcode && !history.cellBarcode.toLowerCase().includes(cellBarcode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (palletCode && !history.palletCode.toLowerCase().includes(palletCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (palletType && history.palletType !== (palletType === 'injection' ? '注塑托盘' : '拘束托盘')) {
+                    match = false;
+                }
+
+                if (palletStatus && history.palletStatus !== palletStatus) {
+                    match = false;
+                }
+
+                if (productCode && !history.productCode.toLowerCase().includes(productCode.toLowerCase())) {
+                    match = false;
+                }
+
+                if (currentProcess && history.currentProcess !== getProcessName(currentProcess)) {
+                    match = false;
+                }
+
+                if (nextProcess && history.nextProcess !== getProcessName(nextProcess)) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            currentCellHistoryData = filteredData;
+            renderCellHistoryTable(currentCellHistoryData);
+
+            console.log('电芯历史流转查询条件:', { cellBarcode, palletCode, palletType, palletStatus, productCode });
+            console.log('查询结果:', filteredData.length + '条记录');
+        }
+
+        function resetCellHistoryQuery() {
+            document.getElementById('historyBarcodeQuery').value = '';
+            document.getElementById('historyPalletCodeQuery').value = '';
+            document.getElementById('historyPalletTypeQuery').value = '';
+            document.getElementById('historyPalletStatusQuery').value = '';
+            document.getElementById('historyProductCodeQuery').value = '';
+            document.getElementById('historyCurrentProcessQuery').value = '';
+            document.getElementById('historyNextProcessQuery').value = '';
+            document.getElementById('historyStartTimeQuery').value = '';
+            document.getElementById('historyEndTimeQuery').value = '';
+
+            // 重置为显示所有数据
+            currentCellHistoryData = [...mockCellHistoryData];
+            renderCellHistoryTable(currentCellHistoryData);
+        }
+
+        function renderCellHistoryTable(data) {
+            const tbody = document.getElementById('cellHistoryTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(history => {
+                const row = document.createElement('tr');
+                const statusText = getPalletStatusText(history.palletStatus);
+                const statusClass = history.palletStatus;
+
+                row.innerHTML = `
+                    <td>${history.cellBarcode}</td>
+                    <td>${history.channelNumber}</td>
+                    <td>${history.palletCode}</td>
+                    <td>${history.palletType}</td>
+                    <td>${history.boundQuantity}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${history.productCode}</td>
+                    <td>${history.currentProcess}</td>
+                    <td>${history.nextProcess}</td>
+                    <td>${history.updateTime}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getPalletStatusText(status) {
+            const statusMap = {
+                'empty': '空托',
+                'loaded': '实托',
+                'full': '实托（满）'
+            };
+            return statusMap[status] || status;
+        }
+
+        function resetCellQuery() {
+            document.getElementById('cellBarcodeQuery').value = '';
+            document.getElementById('cellPalletCodeQuery').value = '';
+            document.getElementById('cellPalletTypeQuery').value = '';
+            document.getElementById('cellProductCodeQuery').value = '';
+            document.getElementById('cellProcessRouteQuery').value = '';
+            document.getElementById('cellCurrentProcessQuery').value = '';
+            document.getElementById('cellNextProcessQuery').value = '';
+            document.getElementById('cellInWarehouseQuery').value = '';
+            document.getElementById('cellStartTimeQuery').value = '';
+            document.getElementById('cellEndTimeQuery').value = '';
+            document.getElementById('cellExpectedOutStartQuery').value = '';
+            document.getElementById('cellExpectedOutEndQuery').value = '';
+
+            // 重置为显示所有数据
+            currentCellData = [...mockCellData];
+            renderCellTable(currentCellData);
+        }
+
+        function renderPalletTable(data) {
+            const tbody = document.getElementById('palletTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(pallet => {
+                const row = document.createElement('tr');
+                const statusText = getStatusText(pallet.status);
+                const statusClass = pallet.status;
+
+                row.innerHTML = `
+                    <td>${pallet.palletCode}</td>
+                    <td>${pallet.palletType}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${pallet.currentLocation}</td>
+                    <td>${pallet.productCode}</td>
+                    <td>${pallet.processRoute}</td>
+                    <td>${pallet.currentProcess}</td>
+                    <td>${pallet.nextProcess}</td>
+                    <td>${pallet.updateTime}</td>
+                    <td>${pallet.inboundTime}</td>
+                    <td>${pallet.expectedOutTime}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderCellTable(data) {
+            const tbody = document.getElementById('cellTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(cell => {
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>${cell.cellBarcode}</td>
+                    <td><a href="#" class="pallet-code-link" onclick="showPalletDetail('${cell.palletCode}')">${cell.palletCode}</a></td>
+                    <td>${cell.palletType}</td>
+                    <td>${cell.channelNumber}</td>
+                    <td>${cell.productCode}</td>
+                    <td>${cell.currentLocation}</td>
+                    <td>${cell.processRoute}</td>
+                    <td>${cell.currentProcess}</td>
+                    <td>${cell.nextProcess}</td>
+                    <td>${cell.palletStatus}</td>
+                    <td>${cell.updateTime}</td>
+                    <td>${cell.inWarehouse ? cell.inboundTime : ''}</td>
+                    <td>${cell.inWarehouse ? cell.expectedOutTime : ''}</td>
+                    <td>
+                        <a href="#" class="pallet-code-link" onclick="showProcessResult('${cell.cellBarcode}')">工序结果</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'empty': '空托盘',
+                'loaded': '实托盘',
+                'full': '满托盘'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 显示托盘详情弹窗
+        function showPalletDetail(palletCode) {
+            // 模拟根据托盘编码获取详情数据
+            const palletDetail = getPalletDetailData(palletCode);
+            
+            // 填充详情信息
+            document.getElementById('detailPalletCode').textContent = palletDetail.palletCode;
+            document.getElementById('detailPalletType').textContent = palletDetail.palletType;
+            document.getElementById('detailProductName').textContent = palletDetail.productName;
+            document.getElementById('detailProductCode').textContent = palletDetail.productCode;
+            document.getElementById('detailBindingCount').textContent = palletDetail.bindingCount;
+            document.getElementById('detailPalletStatus').textContent = palletDetail.palletStatus;
+            document.getElementById('processRouteCode').textContent = palletDetail.processRoute;
+            document.getElementById('processCurrentStep').textContent = palletDetail.currentProcess;
+            document.getElementById('processNextStep').textContent = palletDetail.nextProcess;
+            document.getElementById('processCurrentLocation').textContent = palletDetail.currentLocation;
+            document.getElementById('processUpdateTime').textContent = palletDetail.updateTime;
+
+            // 生成通道明细表
+            generateChannelDetailTable(palletDetail.channelData);
+            
+            // 显示弹窗
+            document.getElementById('palletDetailModal').style.display = 'flex';
+        }
+
+        // 模拟获取托盘详情数据
+        function getPalletDetailData(palletCode) {
+            const palletDataMap = {
+                'PLT240318001': {
+                    palletCode: 'PLT240318001',
+                    palletType: '注塑托盘',
+                    productName: '锂电池18650',
+                    productCode: 'P001',
+                    bindingCount: 48,
+                    palletStatus: '实托（满）',
+                    processRoute: 'P001-LINE001',
+                    currentProcess: '化成',
+                    nextProcess: '分容',
+                    currentLocation: 'A区-01-05-12',
+                    updateTime: '2026-03-18 09:30:15',
+                    channelData: generateChannelData(48)
+                },
+                'PLT240318002': {
+                    palletCode: 'PLT240318002',
+                    palletType: '注塑托盘',
+                    productName: '锂电池21700',
+                    productCode: 'P002',
+                    bindingCount: 36,
+                    palletStatus: '实托（满）',
+                    processRoute: 'P002-LINE003',
+                    currentProcess: '分容',
+                    nextProcess: 'NG分选',
+                    currentLocation: 'B区-02-03-08',
+                    updateTime: '2026-03-18 09:25:22',
+                    channelData: generateChannelData(36)
+                }
+            };
+
+            const matchedPallet = currentPalletData.find(item => item.palletCode === palletCode)
+                || mockPalletData.find(item => item.palletCode === palletCode);
+
+            if (palletDataMap[palletCode] && matchedPallet) {
+                palletDataMap[palletCode].currentProcess = matchedPallet.currentProcess;
+                palletDataMap[palletCode].nextProcess = matchedPallet.nextProcess;
+            }
+            
+            return palletDataMap[palletCode] || {
+                palletCode: palletCode,
+                palletType: '注塑托盘',
+                productName: '未知产品',
+                productCode: 'UNKNOWN',
+                bindingCount: 0,
+                palletStatus: '空托',
+                processRoute: '',
+                currentProcess: '',
+                nextProcess: '',
+                currentLocation: '',
+                updateTime: '',
+                channelData: {}
+            };
+        }
+
+        function generateChannelData(count) {
+            const channelData = {};
+            for (let i = 1; i <= count; i++) {
+                channelData[i] = `CELL${String(i).padStart(6, '0')}`;
+            }
+            return channelData;
+        }
+
+        function generateChannelDetailTable(channelData) {
+            const tbody = document.getElementById('channelDetailTable');
+            tbody.innerHTML = '';
+
+            // 生成36行，每行包含2个通道
+            for (let i = 1; i <= 72; i += 2) {
+                const row = document.createElement('tr');
+                
+                const channel1 = i;
+                const channel2 = i + 1;
+                
+                row.innerHTML = `
+                    <td>${String(channel1).padStart(2, '0')}</td>
+                    <td>${channelData[channel1] || '-'}</td>
+                    <td>${String(channel2).padStart(2, '0')}</td>
+                    <td>${channelData[channel2] || '-'}</td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function closePalletDetailModal() {
+            document.getElementById('palletDetailModal').style.display = 'none';
+        }
+
+        // 显示工序结果弹窗
+        function showProcessResult(cellBarcode) {
+            // 根据电芯条码从当前电芯数据中获取信息
+            const cellData = currentCellData.find(cell => cell.cellBarcode === cellBarcode);
+            
+            if (cellData) {
+                // 填充基本信息
+                document.getElementById('processResultCellBarcode').textContent = cellData.cellBarcode;
+                document.getElementById('processResultPalletCode').textContent = cellData.palletCode;
+                document.getElementById('processResultPalletType').textContent = cellData.palletType;
+                document.getElementById('processResultChannelNo').textContent = cellData.channelNumber;
+                document.getElementById('processResultProductCode').textContent = cellData.productCode;
+                document.getElementById('processResultProcessRoute').textContent = cellData.processRoute;
+                document.getElementById('processResultCurrentProcess').textContent = cellData.currentProcess;
+            } else {
+                // 如果找不到数据，使用默认值
+                document.getElementById('processResultCellBarcode').textContent = cellBarcode;
+                document.getElementById('processResultPalletCode').textContent = '-';
+                document.getElementById('processResultPalletType').textContent = '-';
+                document.getElementById('processResultChannelNo').textContent = '-';
+                document.getElementById('processResultProductCode').textContent = '-';
+                document.getElementById('processResultProcessRoute').textContent = '-';
+                document.getElementById('processResultCurrentProcess').textContent = '-';
+            }
+
+            // 重置工序步骤导航
+            resetProcessSteps();
+            
+            // 显示弹窗
+            document.getElementById('processResultModal').style.display = 'flex';
+        }
+
+        // 工序步骤切换
+        function switchProcessStep(stepName) {
+            // 移除所有active类
+            document.querySelectorAll('.step-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 添加active类到当前选中的步骤
+            document.querySelector(`[data-step="${stepName}"]`).classList.add('active');
+            document.getElementById(`${stepName}-content`).classList.add('active');
+
+            console.log('切换到工序步骤:', stepName);
+        }
+
+        // 重置工序步骤导航
+        function resetProcessSteps() {
+            // 重置所有步骤为未完成状态
+            document.querySelectorAll('.step-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 默认激活常温静置3步骤（当前进行中的工序）
+            document.querySelector('[data-step="rest3"]').classList.add('active');
+            document.getElementById('rest3-content').classList.add('active');
+        }
+
+        function closeProcessResultModal() {
+            document.getElementById('processResultModal').style.display = 'none';
+        }
+
+        function getDisplayValue(value) {
+            return value === undefined || value === null || value === '' ? '-' : value;
+        }
+
+        function showCellHistoryDetail(recordId) {
+            const detail = currentCellHistoryData.find(item => item.id === recordId) ||
+                mockCellHistoryData.find(item => item.id === recordId);
+
+            if (!detail) {
+                return;
+            }
+
+            document.getElementById('historyDetailCellBarcode').textContent = getDisplayValue(detail.cellBarcode);
+            document.getElementById('historyDetailChannelNumber').textContent = getDisplayValue(detail.channelNumber);
+            document.getElementById('historyDetailPalletCode').textContent = getDisplayValue(detail.palletCode);
+            document.getElementById('historyDetailPalletType').textContent = getDisplayValue(detail.palletType);
+            document.getElementById('historyDetailBoundQuantity').textContent = getDisplayValue(detail.boundQuantity);
+            document.getElementById('historyDetailProductCode').textContent = getDisplayValue(detail.productCode);
+            document.getElementById('historyDetailCurrentProcess').textContent = getDisplayValue(detail.currentProcess);
+            document.getElementById('historyDetailNextProcess').textContent = getDisplayValue(detail.nextProcess);
+            document.getElementById('historyDetailUpdateTime').textContent = getDisplayValue(detail.updateTime);
+
+            const statusElement = document.getElementById('historyDetailPalletStatus');
+            statusElement.textContent = getDisplayValue(getPalletStatusText(detail.palletStatus));
+            statusElement.className = detail.palletStatus
+                ? `pallet-status-badge ${detail.palletStatus}`
+                : 'pallet-status-badge';
+
+            renderTaskTable(
+                'stackerTaskSection',
+                'stackerTaskTableBody',
+                detail.stackerTasks || [],
+                [
+                    'taskId',
+                    'taskType',
+                    'taskStatus',
+                    'exceptionReason',
+                    'palletCode',
+                    'stackerName',
+                    'pickupPlatform',
+                    'dropoffPlatform',
+                    'pickupLocation',
+                    'dropoffLocation',
+                    'workAreaName',
+                    'createTime',
+                    'startTime',
+                    'endTime'
+                ]
+            );
+
+            renderTaskTable(
+                'conveyorTaskSection',
+                'conveyorTaskTableBody',
+                detail.conveyorTasks || [],
+                [
+                    'taskId',
+                    'taskType',
+                    'taskStatus',
+                    'errorInfo',
+                    'palletCode',
+                    'startPointCode',
+                    'startPointName',
+                    'startStation',
+                    'endPointCode',
+                    'endPointName',
+                    'endStation',
+                    'createTime',
+                    'startTime',
+                    'endTime'
+                ]
+            );
+
+            const hasAnyTask = (detail.stackerTasks && detail.stackerTasks.length > 0) ||
+                (detail.conveyorTasks && detail.conveyorTasks.length > 0);
+            document.getElementById('historyNoTaskState').style.display = hasAnyTask ? 'none' : 'block';
+
+            document.getElementById('cellHistoryDetailModal').style.display = 'flex';
+        }
+
+        function renderTaskTable(sectionId, tbodyId, tasks, fields) {
+            const section = document.getElementById(sectionId);
+            const tbody = document.getElementById(tbodyId);
+
+            tbody.innerHTML = '';
+
+            if (!tasks || tasks.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const row = document.createElement('tr');
+                row.innerHTML = fields.map(field => `<td>${getDisplayValue(task[field])}</td>`).join('');
+                tbody.appendChild(row);
+            });
+
+            section.style.display = 'block';
+        }
+
+        function closeCellHistoryDetailModal() {
+            document.getElementById('cellHistoryDetailModal').style.display = 'none';
+        }
+
+        // 电芯历史流转查询功能
+        function queryCellHistory() {
+            const cellBarcode = document.getElementById('historyBarcodeQuery').value.trim();
+            const palletCode = document.getElementById('historyPalletCodeQuery').value.trim();
+            const palletType = document.getElementById('historyPalletTypeQuery').value;
+            const palletStatus = document.getElementById('historyPalletStatusQuery').value;
+            const productCode = document.getElementById('historyProductCodeQuery').value.trim();
+            const currentProcess = document.getElementById('historyCurrentProcessQuery').value;
+            const nextProcess = document.getElementById('historyNextProcessQuery').value;
+            const startTime = document.getElementById('historyStartTimeQuery').value;
+            const endTime = document.getElementById('historyEndTimeQuery').value;
+
+            // 过滤数据
+            let filteredData = [...mockCellHistoryData];
+
+            if (cellBarcode) {
+                filteredData = filteredData.filter(item => 
+                    item.cellBarcode.toLowerCase().includes(cellBarcode.toLowerCase())
+                );
+            }
+
+            if (palletCode) {
+                filteredData = filteredData.filter(item => 
+                    item.palletCode.toLowerCase().includes(palletCode.toLowerCase())
+                );
+            }
+
+            if (palletType) {
+                const typeMap = {
+                    'injection': '注塑托盘',
+                    'binding': '拘束托盘'
+                };
+                filteredData = filteredData.filter(item => 
+                    item.palletType === typeMap[palletType]
+                );
+            }
+
+            if (palletStatus) {
+                filteredData = filteredData.filter(item => 
+                    item.palletStatus === palletStatus
+                );
+            }
+
+            if (productCode) {
+                filteredData = filteredData.filter(item => 
+                    item.productCode.toLowerCase().includes(productCode.toLowerCase())
+                );
+            }
+
+            if (currentProcess) {
+                filteredData = filteredData.filter(item => item.currentProcess === currentProcess);
+            }
+
+            if (nextProcess) {
+                filteredData = filteredData.filter(item => item.nextProcess === nextProcess);
+            }
+
+            if (startTime && endTime) {
+                filteredData = filteredData.filter(item => {
+                    const itemDate = item.updateTime.split(' ')[0];
+                    return itemDate >= startTime && itemDate <= endTime;
+                });
+            } else if (startTime) {
+                filteredData = filteredData.filter(item => {
+                    const itemDate = item.updateTime.split(' ')[0];
+                    return itemDate >= startTime;
+                });
+            } else if (endTime) {
+                filteredData = filteredData.filter(item => {
+                    const itemDate = item.updateTime.split(' ')[0];
+                    return itemDate <= endTime;
+                });
+            }
+
+            currentCellHistoryData = filteredData;
+            renderCellHistoryTable(currentCellHistoryData);
+        }
+
+        function resetCellHistoryQuery() {
+            document.getElementById('historyBarcodeQuery').value = '';
+            document.getElementById('historyPalletCodeQuery').value = '';
+            document.getElementById('historyPalletTypeQuery').value = '';
+            document.getElementById('historyPalletStatusQuery').value = '';
+            document.getElementById('historyProductCodeQuery').value = '';
+            document.getElementById('historyCurrentProcessQuery').value = '';
+            document.getElementById('historyNextProcessQuery').value = '';
+            document.getElementById('historyStartTimeQuery').value = '';
+            document.getElementById('historyEndTimeQuery').value = '';
+            
+            currentCellHistoryData = [...mockCellHistoryData];
+            renderCellHistoryTable(currentCellHistoryData);
+        }
+
+        function renderCellHistoryTable(data) {
+            const tbody = document.getElementById('cellHistoryTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>${item.cellBarcode}</td>
+                    <td>${item.channelNumber}</td>
+                    <td>${item.palletCode}</td>
+                    <td>${item.palletType}</td>
+                    <td>${item.boundQuantity}</td>
+                    <td><span class="status-badge ${item.palletStatus}">${getPalletStatusText(item.palletStatus)}</span></td>
+                    <td>${getDisplayValue(item.productCode)}</td>
+                    <td>${getDisplayValue(item.currentProcess)}</td>
+                    <td>${getDisplayValue(item.nextProcess)}</td>
+                    <td>${item.updateTime}</td>
+                    <td><a href="#" class="history-view-link" onclick="showCellHistoryDetail(${item.id}); return false;">查看</a></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('信息报表页面已加载');
+            initializeProcessQuerySelects();
+            // 初始化托盘表格
+            renderPalletTable(currentPalletData);
+            // 初始化电芯表格
+            renderCellTable(currentCellData);
+            // 初始化电芯历史流转表格
+            renderCellHistoryTable(currentCellHistoryData);
+            
+            // 设置默认时间范围（今天）
+            const today = new Date();
+            const todayStr = formatDate(today);
+            document.getElementById('startTimeQuery').value = todayStr;
+            document.getElementById('endTimeQuery').value = todayStr;
+            document.getElementById('cellStartTimeQuery').value = todayStr;
+            document.getElementById('cellEndTimeQuery').value = todayStr;
+            document.getElementById('historyStartTimeQuery').value = todayStr;
+            document.getElementById('historyEndTimeQuery').value = todayStr;
+        });
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    </script>
+</body>
+</html>

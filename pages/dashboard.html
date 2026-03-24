@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统首页</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">系统首页</h2>
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="refreshDashboard()">刷新数据</button>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- 统计卡片区域 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon formation-icon">
+                        <span>化</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>化成工序</h3>
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">进行中任务</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon grading-icon">
+                        <span>分</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>分容工序</h3>
+                        <div class="stat-number">89</div>
+                        <div class="stat-label">进行中任务</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon warehouse-icon">
+                        <span>库</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>立库存储</h3>
+                        <div class="stat-number">2,345</div>
+                        <div class="stat-label">在库电芯数</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon equipment-icon">
+                        <span>设</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>设备状态</h3>
+                        <div class="stat-number">12/15</div>
+                        <div class="stat-label">正常运行</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 工艺流程监控 -->
+            <div class="dashboard-row">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>化成工艺流程监控</h3>
+                    </div>
+                    <div class="process-flow">
+                        <div class="process-step active">
+                            <div class="step-icon">入</div>
+                            <div class="step-label">人工投料</div>
+                            <div class="step-count">23</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step active">
+                            <div class="step-icon">温</div>
+                            <div class="step-label">高温静置1</div>
+                            <div class="step-count">18</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">换</div>
+                            <div class="step-label">换盘</div>
+                            <div class="step-count">12</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">化</div>
+                            <div class="step-label">化成</div>
+                            <div class="step-count">8</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">出</div>
+                            <div class="step-label">出料</div>
+                            <div class="step-count">5</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>分容工艺流程监控</h3>
+                    </div>
+                    <div class="process-flow">
+                        <div class="process-step active">
+                            <div class="step-icon">入</div>
+                            <div class="step-label">人工投料</div>
+                            <div class="step-count">15</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step active">
+                            <div class="step-icon">温</div>
+                            <div class="step-label">常温静置1</div>
+                            <div class="step-count">12</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">分</div>
+                            <div class="step-label">分容</div>
+                            <div class="step-count">8</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">DCR</div>
+                            <div class="step-label">DCR</div>
+                            <div class="step-count">6</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="process-step">
+                            <div class="step-icon">出</div>
+                            <div class="step-label">出料</div>
+                            <div class="step-count">3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 实时任务和告警 -->
+            <div class="dashboard-row">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>实时任务状态</h3>
+                        <a href="#" class="panel-link">查看全部</a>
+                    </div>
+                    <div class="task-list">
+                        <div class="task-item">
+                            <div class="task-status running"></div>
+                            <div class="task-info">
+                                <div class="task-name">TPTY01 - 化成工序</div>
+                                <div class="task-time">开始时间: 09:15:30</div>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 65%"></div>
+                                </div>
+                                <span>65%</span>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-status running"></div>
+                            <div class="task-info">
+                                <div class="task-name">TPTY02 - 分容工序</div>
+                                <div class="task-time">开始时间: 08:45:12</div>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 80%"></div>
+                                </div>
+                                <span>80%</span>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-status waiting"></div>
+                            <div class="task-info">
+                                <div class="task-name">VRTTY01 - 高温静置</div>
+                                <div class="task-time">等待开始</div>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                                <span>等待中</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>系统告警</h3>
+                        <a href="#" class="panel-link">查看全部</a>
+                    </div>
+                    <div class="alert-list">
+                        <div class="alert-item warning">
+                            <div class="alert-icon">⚠</div>
+                            <div class="alert-info">
+                                <div class="alert-title">设备温度异常</div>
+                                <div class="alert-desc">高温静置1设备温度超出正常范围</div>
+                                <div class="alert-time">10分钟前</div>
+                            </div>
+                        </div>
+                        <div class="alert-item info">
+                            <div class="alert-icon">ℹ</div>
+                            <div class="alert-info">
+                                <div class="alert-title">任务完成通知</div>
+                                <div class="alert-desc">TPTY03化成任务已完成</div>
+                                <div class="alert-time">25分钟前</div>
+                            </div>
+                        </div>
+                        <div class="alert-item error">
+                            <div class="alert-icon">✕</div>
+                            <div class="alert-info">
+                                <div class="alert-title">设备故障</div>
+                                <div class="alert-desc">分容设备2号机通讯中断</div>
+                                <div class="alert-time">1小时前</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function refreshDashboard() {
+            // 刷新仪表板数据
+            console.log('刷新仪表板数据');
+            // 这里可以添加实际的数据刷新逻辑
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化成管理</title>
+    <link rel="stylesheet" href="../styles/pages.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h2 class="page-title">化成管理</h2>
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="startFormation()">启动化成</button>
+                <button class="btn btn-warning" onclick="pauseFormation()">暂停任务</button>
+                <button class="btn btn-success" onclick="refreshFormation()">刷新</button>
+            </div>
+        </div>
+
+        <div class="formation-content">
+            <!-- 化成工艺流程图 -->
+            <div class="process-diagram">
+                <h3>化成工艺流程</h3>
+                <div class="formation-flow">
+                    <div class="flow-step" data-step="input">
+                        <div class="step-box active">
+                            <div class="step-title">人工投料</div>
+                            <div class="step-count">23批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step" data-step="temp1">
+                        <div class="step-box active">
+                            <div class="step-title">高温静置1</div>
+                            <div class="step-count">18批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step" data-step="change">
+                        <div class="step-box">
+                            <div class="step-title">换盘(注塑换夹)</div>
+                            <div class="step-count">12批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step" data-step="manual">
+                        <div class="step-box">
+                            <div class="step-title">人工投钉</div>
+                            <div class="step-count">8批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step" data-step="output">
+                        <div class="step-box">
+                            <div class="step-title">出料</div>
+                            <div class="step-count">5批次</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 下层流程 -->
+                <div class="formation-flow secondary">
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">构束</div>
+                            <div class="step-count">6批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box active">
+                            <div class="step-title">化成</div>
+                            <div class="step-count">4批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">解构束</div>
+                            <div class="step-count">3批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">换盘(构束换注塑)</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">人工投钉</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box">
+                            <div class="step-title">高温静置2</div>
+                            <div class="step-count">1批次</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 回流和NG处理 -->
+                <div class="formation-flow tertiary">
+                    <div class="flow-step">
+                        <div class="step-box warning">
+                            <div class="step-title">人工NG挑选</div>
+                            <div class="step-count">2批次</div>
+                        </div>
+                    </div>
+                    <div class="flow-connector">→</div>
+                    <div class="flow-step">
+                        <div class="step-box warning">
+                            <div class="step-title">人工投复测盘</div>
+                            <div class="step-count">1批次</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设备状态监控 -->
+            <div class="equipment-status">
+                <h3>化成设备状态</h3>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>化成设备01</h4>
+                            <span class="status-indicator running"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024001</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">进度:</span>
+                                <span class="value">65%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">温度:</span>
+                                <span class="value">45.2°C</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电流:</span>
+                                <span class="value">2.5A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>化成设备02</h4>
+                            <span class="status-indicator running"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024002</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">进度:</span>
+                                <span class="value">80%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">温度:</span>
+                                <span class="value">44.8°C</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">电流:</span>
+                                <span class="value">2.3A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>高温静置1</h4>
+                            <span class="status-indicator idle"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">待机中</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">温度:</span>
+                                <span class="value">60.1°C</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">湿度:</span>
+                                <span class="value">45%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h4>高温静置2</h4>
+                            <span class="status-indicator warning"></span>
+                        </div>
+                        <div class="equipment-info">
+                            <div class="info-item">
+                                <span class="label">当前任务:</span>
+                                <span class="value">BATCH2024003</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">温度:</span>
+                                <span class="value">65.5°C</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">告警:</span>
+                                <span class="value error">温度超限</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务列表 -->
+            <div class="task-management">
+                <h3>化成任务管理</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>任务编号</th>
+                            <th>批次号</th>
+                            <th>工艺步骤</th>
+                            <th>设备</th>
+                            <th>开始时间</th>
+                            <th>预计完成</th>
+                            <th>进度</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TASK001</td>
+                            <td>BATCH2024001</td>
+                            <td>化成</td>
+                            <td>化成设备01</td>
+                            <td>08:30:15</td>
+                            <td>12:30:15</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 65%"></div>
+                                </div>
+                                <span>65%</span>
+                            </td>
+                            <td><span class="status-badge running">进行中</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning">暂停</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TASK002</td>
+                            <td>BATCH2024002</td>
+                            <td>高温静置1</td>
+                            <td>高温静置1</td>
+                            <td>07:45:22</td>
+                            <td>11:45:22</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 90%"></div>
+                                </div>
+                                <span>90%</span>
+                            </td>
+                            <td><span class="status-badge running">进行中</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning">暂停</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TASK003</td>
+                            <td>BATCH2024003</td>
+                            <td>高温静置2</td>
+                            <td>高温静置2</td>
+                            <td>06:20:10</td>
+                            <td>10:20:10</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill error" style="width: 45%"></div>
+                                </div>
+                                <span>45%</span>
+                            </td>
+                            <td><span class="status-badge error">异常</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-danger">停止</button>
+                                <button class="btn btn-sm btn-primary">详情</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .formation-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .process-diagram {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .process-diagram h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+        }
+
+        .formation-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .formation-flow.secondary {
+            margin-top: 30px;
+        }
+
+        .formation-flow.tertiary {
+            margin-top: 20px;
+            justify-content: flex-start;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .step-box {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .step-box.active {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .step-box.warning {
+            background-color: #fff3e0;
+            border-color: #ff9800;
+        }
+
+        .step-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .step-count {
+            font-size: 14px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .flow-connector {
+            font-size: 18px;
+            color: #666;
+            margin: 0 10px;
+        }
+
+        .equipment-status {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .equipment-status h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+        }
+
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .equipment-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .equipment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .equipment-header h4 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.running {
+            background-color: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.idle {
+            background-color: #6c757d;
+        }
+
+        .status-indicator.warning {
+            background-color: #ffc107;
+        }
+
+        .equipment-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-item .label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .info-item .value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .info-item .value.error {
+            color: #dc3545;
+        }
+
+        .task-management {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .task-management h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+        }
+
+        .progress-fill.error {
+            background-color: #dc3545;
+        }
+
+        .status-badge.running {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge.error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .formation-flow {
+                flex-direction: column;
+            }
+            
+            .flow-connector {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+            
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        function startFormation() {
+            alert('启动化成任务');
+        }
+
+        function pauseFormation() {
+            alert('暂停化成任务');
+        }
+
+        function refreshFormation() {
+            console.log('刷新化成数据');
+        }
+    </script>
+</body>
+</html>
